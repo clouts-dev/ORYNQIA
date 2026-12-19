@@ -9,9 +9,9 @@
 </style>
 </head>
 <body>
-<header class="top"><a class="brand" href="/"><span class="logo">C</span> CLOVEN AI</a><div class="account-actions"><a class="account-link" href="/clovenai/auth.html?mode=login">Log in</a><a class="account-link primary" href="/clovenai/auth.html">Sign up</a><a class="back" href="/">← ORYNQIA</a></div></header>
+<header class="top"><a class="brand" href="/"><span class="logo">C</span> CLOVEN AI</a><div class="account-actions"><a class="account-link" href="https://one.orynqia.name.ng/?mode=login&return=https%3A%2F%2Fclovenai.orynqia.name.ng%2F">Log in</a><a class="account-link primary" href="https://one.orynqia.name.ng/?return=https%3A%2F%2Fclovenai.orynqia.name.ng%2F">Sign up</a><a class="back" href="/">← ORYNQIA</a></div></header>
 <main class="wrap">
-<aside class="side"><h3>Your learning space</h3><a class="new" href="/">＋ New conversation</a><div class="side-label">STUDY ASSISTANT</div><div class="side-item active">✦ Ask CLOVEN AI</div><div class="side-item">▤ Exam preparation</div><div class="side-item">◎ Course & career guide</div><div class="side-item">◷ Study planner</div><div class="side-label">YOUR LIBRARY</div><div class="side-item">☆ Saved explanations</div><div class="side-item">◷ Recent conversations</div><div class="side-note"><strong>Your student account</strong><br><a href="/clovenai/auth.html">Sign up or log in</a> to prepare for your personalised CLOVEN AI learning space. Chat history and profile features will be connected as the platform is completed.</div></aside>
+<aside class="side"><h3>Your learning space</h3><a class="new" href="/">＋ New conversation</a><div class="side-label">STUDY ASSISTANT</div><div class="side-item active">✦ Ask CLOVEN AI</div><div class="side-item">▤ Exam preparation</div><div class="side-item">◎ Course & career guide</div><div class="side-item">◷ Study planner</div><div class="side-label">YOUR LIBRARY</div><div class="side-item">☆ Saved explanations</div><div class="side-item">◷ Recent conversations</div><div class="side-note"><strong>Your student account</strong><br><a href="https://one.orynqia.name.ng/?return=https%3A%2F%2Fclovenai.orynqia.name.ng%2F">Sign up or log in</a> to prepare for your personalised CLOVEN AI learning space. Chat history and profile features will be connected as the platform is completed.</div></aside>
 <section class="chat">
 <div class="chat-head"><div class="assistant"><div class="orb">✦</div><div><strong>CLOVEN AI</strong><small>Your academic companion by ORYNQIA</small></div></div><span class="tag">Setup in progress</span></div>
 <div class="content"><div class="welcome"><div class="big-orb">✦</div><h1>Hello, learner.</h1><p>I'm CLOVEN AI — being built to help you understand difficult topics, prepare for examinations and make informed academic decisions.</p></div>
@@ -27,4 +27,10 @@
 </section>
 </main>
 <script>document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{const n=document.querySelector('.notice');n.innerHTML='<strong>Suggested question selected</strong>'+b.dataset.prompt+'. The AI engine is not connected yet; this prompt is ready for the next integration stage.';}));</script>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const sb=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const {data:{session}}=await sb.auth.getSession();
+if(session){const actions=document.querySelector('.account-actions');if(actions)actions.innerHTML='<span class="account-link">Signed in: '+(session.user.email||'Student')+'</span><a class="account-link primary" href="https://orynqia.name.ng/dashboard.html">Student dashboard</a><a class="back" href="https://orynqia.name.ng">← ORYNQIA</a>';}
+</script>
 </body></html>
