@@ -15,14 +15,17 @@
 <section class="intro"><h1>CBT Practice Centre</h1><p>Choose an examination, academic stream and four subjects. Practise with published questions from the ORYNQIA question bank, then review your score and explanations. Free accounts can practise up to 10 Wounds to Wings questions; Premium members unlock the full available set.</p></section>
 <section class="panel" id="setup">
 <h2 style="margin-top:0;color:var(--navy)">Set up your practice</h2>
+<div class="field" style="margin-bottom:16px"><label for="practiceMode">Practice type</label><select id="practiceMode"><option value="general">General CBT — four subjects</option><option value="wounds">Wounds to Wings — Literature-in-English</option></select></div>
 <div class="setup">
 <div class="field"><label for="exam">Examination</label><select id="exam"><option>JAMB UTME</option><option>WAEC</option><option>NECO</option><option>GCE</option><option>Post-UTME</option><option>SAT</option><option>TOEFL</option></select></div>
+<div id="generalFields" style="display:contents">
 <div class="field"><label for="stream">Academic stream</label><select id="stream"><option value="Science">Science</option><option value="Art">Art / Humanities</option><option value="Commercial">Commercial</option><option value="General">General</option></select></div>
 <div class="field"><label for="duration">Time limit</label><select id="duration"><option value="5">5 minutes (quick test)</option><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="60">60 minutes</option></select></div>
 <div class="field"><label for="subject1">Subject 1</label><select id="subject1"></select></div>
 <div class="field"><label for="subject2">Subject 2</label><select id="subject2"></select></div>
 <div class="field"><label for="subject3">Subject 3</label><select id="subject3"></select></div>
 <div class="field"><label for="subject4">Subject 4</label><select id="subject4"></select></div>
+</div>
 </div>
 <button class="primary start" id="start">Load questions and start CBT</button>
 <div class="status" id="status" role="status">Choose four different subjects. Questions will be loaded from the live ORYNQIA database.</div>
@@ -45,7 +48,7 @@ const streams={
  Commercial:['Use of English','Mathematics','Economics','Commerce','Financial Accounting','Government','Geography','Office Practice'],
  General:['Use of English','Mathematics','Civic Education','General Studies','Biology','Economics','Government','Geography']
 };
-let questions=[],current=0,answers={},remaining=1800,clock=null,finished=false;
+let questions=[],current=0,answers={},remaining=1800,clock=null,finished=false,activeSubjects=[];
 let isPremium=false;
 function fillSubjects(){const choices=streams[$('stream').value];for(let n=1;n<=4;n++){const el=$('subject'+n),old=el.value;el.innerHTML='<option value="">Choose subject</option>'+choices.map(s=>'<option>'+s+'</option>').join('');if(choices.includes(old))el.value=old;}}
 function selectedSubjects(){return [1,2,3,4].map(n=>$('subject'+n).value).filter(Boolean)}
@@ -54,20 +57,26 @@ function setStatus(message,error=false){$('status').textContent=message;$('statu
 function correctIndex(value){const s=String(value??'').trim().toUpperCase();if(['A','B','C','D','E'].includes(s))return s.charCodeAt(0)-65;const n=Number(s);return Number.isInteger(n)&&n>=0&&n<=4?n:-1;}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function loadQuestions(){
- const picked=selectedSubjects();if(picked.length!==4||new Set(picked).size!==4){setStatus('Please choose four different subjects from your academic stream.',true);return;}
+ const prescribed=$('practiceMode').value==='wounds';
+ const picked=prescribed?['Literature-in-English']:selectedSubjects();
+ if(!prescribed&&(picked.length!==4||new Set(picked).size!==4)){setStatus('Please choose four different subjects from your academic stream.',true);return;}
+ activeSubjects=picked;
+ if(prescribed){$('exam').value='JAMB UTME';}
  $('start').disabled=true;setStatus('Checking your membership and loading available questions…');
   const {data:{user}}=await db.auth.getUser();
   isPremium=false;
   if(user){const {data:subs}=await db.from('subscriptions').select('status,ends_at').eq('user_id',user.id).eq('status','active').limit(10);isPremium=(subs||[]).some(s=>!s.ends_at||new Date(s.ends_at)>new Date());}
   
  try{
-  const {data,error}=await db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation').eq('is_published',true).in('rights_status',['licensed','permission_granted','original','public_domain']).eq('exam',$('exam').value).in('subject',picked).order('year',{ascending:false}).limit(100);
+  let query=db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation').eq('is_published',true).in('rights_status',['licensed','permission_granted','original','public_domain']).eq('exam',$('exam').value).in('subject',picked).order('year',{ascending:false}).limit(100);
+  if(prescribed)query=query.eq('year',2027).like('source_name','Wounds to Wings%');
+  const {data,error}=await query;
   if(error)throw error;
   const valid=(data||[]).map(q=>({...q,options:[q.option_a,q.option_b,q.option_c,q.option_d,q.option_e].filter(v=>v!==null&&v!==undefined&&String(v).trim()!==''),answer:correctIndex(q.correct_option)})).filter(q=>q.question_text&&q.answer>=0&&q.options.length>=2);
   if(!valid.length){setStatus('No published, rights-cleared questions are available yet for this exam and subject combination. Please choose another combination or check back after questions are added.',true);return;}
   questions=shuffle(valid);current=0;answers={};finished=false;remaining=Number($('duration').value)*60;
   $('setup').style.display='none';$('result').style.display='none';$('examArea').style.display='grid';
-  $('examTitle').textContent=$('exam').value+' · '+picked.join(', ');setStatus('');
+  $('examTitle').textContent=$('exam').value+' · '+(prescribed?'Wounds to Wings — Literature-in-English':picked.join(', '));setStatus(prescribed?(isPremium?'Premium access: all available Wounds to Wings questions loaded.':'Free access: your available Wounds to Wings preview questions are loaded.'):'');
   render();updateTimer();clock=setInterval(tick,1000);window.scrollTo(0,0);
  }catch(err){console.error(err);setStatus('We could not load the question bank. Please refresh and try again. '+(err.message||''),true);}
  finally{$('start').disabled=false;}
@@ -76,12 +85,13 @@ function render(){const q=questions[current];$('progress').textContent='Question
 function nav(){$('navigator').innerHTML=questions.map((q,i)=>'<button class="qnum '+(answers[i]!==undefined?'done ':'')+(i===current?'current':'')+'" data-i="'+i+'">'+(i+1)+'</button>').join('');document.querySelectorAll('.qnum').forEach(b=>b.addEventListener('click',()=>{current=Number(b.dataset.i);render()}));}
 function updateTimer(){$('timer').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');}
 function tick(){remaining--;updateTimer();if(remaining<=0)submitTest();}
-async function submitTest(){if(finished)return;finished=true;clearInterval(clock);let score=0;questions.forEach((q,i)=>{if(answers[i]===q.answer)score++});const percent=Math.round(score/questions.length*100);const item={date:new Date().toISOString(),exam:$('exam').value,subject:selectedSubjects().join(', '),score,total:questions.length,percent};let history=[];try{history=JSON.parse(localStorage.getItem('orynqiaPracticeHistory')||'[]')}catch{}history.unshift(item);localStorage.setItem('orynqiaPracticeHistory',JSON.stringify(history.slice(0,30)));
+async function submitTest(){if(finished)return;finished=true;clearInterval(clock);let score=0;questions.forEach((q,i)=>{if(answers[i]===q.answer)score++});const percent=Math.round(score/questions.length*100);const item={date:new Date().toISOString(),exam:$('exam').value,subject:activeSubjects.join(', '),score,total:questions.length,percent};let history=[];try{history=JSON.parse(localStorage.getItem('orynqiaPracticeHistory')||'[]')}catch{}history.unshift(item);localStorage.setItem('orynqiaPracticeHistory',JSON.stringify(history.slice(0,30)));
  try{const {data:{user}}=await db.auth.getUser();if(user){const {error}=await db.from('practice_attempts').insert({user_id:user.id,exam:item.exam,subject:item.subject,score:item.score,total:item.total});if(error)console.warn('Could not sync practice result:',error.message)}}catch(err){console.warn('Practice history remains saved on this device:',err.message)}
  $('examArea').style.display='none';$('result').style.display='block';$('result').innerHTML='<h2 style="color:var(--navy);margin-top:0">Your practice result</h2><div class="score">'+score+'/'+questions.length+'</div><p><strong>'+percent+'%</strong> · '+(percent>=70?'Good work! Keep practising.':'Keep learning. Review the explanations below.')+'</p><p class="muted small">'+escapeHtml(item.exam)+' · '+escapeHtml(item.subject)+' · '+new Date(item.date).toLocaleString()+'</p><h3>Answer review</h3>'+questions.map((q,i)=>'<div class="review"><strong>'+ (i+1)+'. '+escapeHtml(q.question_text)+'</strong><p class="'+(answers[i]===q.answer?'correct':'wrong')+'">'+(answers[i]===undefined?'Not answered':answers[i]===q.answer?'Correct':'Your answer: '+escapeHtml(q.options[answers[i]]))+' · Correct answer: '+String.fromCharCode(65+q.answer)+'. '+escapeHtml(q.options[q.answer])+'</p><div class="explanation"><strong>Explanation:</strong> '+escapeHtml(q.explanation||'No explanation has been added for this question yet.')+'</div></div>').join('')+'<button class="primary" id="again">Practise again</button>';
  $('again').addEventListener('click',()=>location.reload());window.scrollTo(0,0);
 }
 $('stream').addEventListener('change',fillSubjects);fillSubjects();
+$('practiceMode').addEventListener('change',()=>{const prescribed=$('practiceMode').value==='wounds';$('generalFields').style.display=prescribed?'none':'contents';if(prescribed){$('exam').value='JAMB UTME';$('exam').disabled=true;setStatus('Wounds to Wings practice uses JAMB Literature-in-English questions. Free students can access 10 questions; Premium students can access the full available set.');}else{$('exam').disabled=false;setStatus('Choose four different subjects. Questions will be loaded from the live ORYNQIA database.');}});
 $('start').addEventListener('click',loadQuestions);$('prev').addEventListener('click',()=>{if(current>0){current--;render()}});$('next').addEventListener('click',()=>{if(current<questions.length-1){current++;render()}else $('navigator').scrollIntoView({behavior:'smooth'})});$('submit').addEventListener('click',()=>{if(confirm('Submit your test now?'))submitTest();});
 </script>
 </body></html>
