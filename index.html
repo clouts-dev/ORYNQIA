@@ -1,100 +1,89 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
-<meta name="description" content="ORYNQIA — prepare for JAMB, WAEC, NECO, GCE, Post-UTME, SAT and TOEFL with CBT practice and study resources.">
-<title>ORYNQIA — Student Learning Hub</title><link rel="icon" href="./favicon.svg">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102f46">
+<meta name="description" content="ORYNQIA is your Nigerian education hub for CBT practice, past questions, study resources, admission updates and student opportunities.">
+<title>ORYNQIA — Learn. Practise. Connect. Succeed.</title><link rel="icon" href="./favicon.svg">
 <style>
-:root{--red:#b52b25;--ink:#20252d;--muted:#727984;--line:#e9eaed;--paper:#f7f7f8;--white:#fff;--navy:#173a50;--blue:#eaf4fb;--shadow:0 5px 22px #1b25300b}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit;text-decoration:none}button,input{font:inherit}
-.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:20;gap:22px}
-.brand{display:flex;align-items:center;gap:9px;font-weight:950;letter-spacing:-.045em;color:#173a50;font-size:1.45rem;white-space:nowrap}.brandmark{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:linear-gradient(145deg,#17445c,#2b91a0);color:#fff;font-size:1.2rem;letter-spacing:-.08em}
-.search{width:min(420px,38vw);height:42px;border:1px solid #eff0f2;border-radius:24px;background:#fafafa;display:flex;align-items:center;padding:0 15px;gap:10px;color:#8a9099}.search input{border:0;outline:0;background:transparent;width:100%;color:var(--ink)}.auth-actions{display:flex;gap:12px;align-items:center}.login,.create{padding:12px 20px;border-radius:25px;font-weight:800;font-size:.88rem}.login{border:1px solid #ddd;background:#fff;color:var(--red)}.create{background:#252525;color:#fff}
-.sidebar{position:fixed;z-index:15;left:0;top:72px;bottom:0;width:82px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:10px 7px;gap:4px}.side-link{width:66px;min-height:65px;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#707780;font-size:.7rem;font-weight:650;text-align:center}.side-link .ico{font-size:1.25rem;line-height:1.2}.side-link:hover,.side-link.active{background:#fff4f2;color:var(--red)}
-main{margin-left:82px;padding:18px 24px 48px}.content{max-width:1240px;margin:0 auto}.notice{width:max-content;max-width:100%;margin:0 auto 26px;padding:13px 18px;border-radius:13px;background:#e9f4fc;color:#23536e;display:flex;align-items:center;gap:12px;font-size:.9rem}.notice-icon{width:31px;height:31px;border-radius:50%;background:#a7d8f2;color:#14506e;display:grid;place-items:center;font-weight:900}
-.banners{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 34px}.banner{min-height:88px;border-radius:15px;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow:hidden;position:relative}.banner h3{font-size:1.05rem;margin:0 0 4px}.banner p{font-size:.78rem;margin:0;line-height:1.45}.banner .arrow{font-size:1.7rem;opacity:.75}.banner.one{background:#fff0bf;color:#794c06}.banner.two{background:#e5f2f8;color:#174b65}.banner.three{background:#e6f3e9;color:#245b3c}
-.columns{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,.9fr);gap:22px;align-items:start}.panel{background:#fff;border:1px solid #eee;border-radius:19px;box-shadow:var(--shadow);overflow:hidden}.panel-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px}.panel-head h2{font-size:1.02rem;margin:0}.panel-head a{font-size:.8rem;color:var(--red);font-weight:800}.test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 17px 18px}.test-card{min-height:91px;border-radius:14px;padding:16px;display:flex;align-items:center;gap:13px;transition:transform .18s,box-shadow .18s}.test-card:hover{transform:translateY(-2px);box-shadow:0 7px 20px #00000012}.test-card:nth-child(1){background:#fff4e9}.test-card:nth-child(2){background:#edf2f4}.test-card:nth-child(3){background:#f0efff}.test-card:nth-child(4){background:#eff7e7}.test-card:nth-child(5){background:#eaf4fc}.test-card:nth-child(6){background:#fff0f0}.test-icon{width:43px;height:43px;flex:0 0 43px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:1.25rem}.test-card h3{font-size:.87rem;margin:0 0 4px}.test-card p{font-size:.75rem;line-height:1.4;color:#626b75;margin:0}
-.right-stack{display:grid;gap:17px}.resource-list{padding:0 17px 16px}.resource{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #f0f0f0}.resource:first-child{border-top:0}.resource-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:#f2f5f7;font-size:1.1rem}.resource strong{display:block;font-size:.83rem;margin-bottom:3px}.resource small{font-size:.73rem;color:var(--muted)}.resource .go{margin-left:auto;color:var(--red);font-weight:900}
-.premium{margin:0 16px 16px;padding:17px;border-radius:14px;background:linear-gradient(130deg,#17384d,#246b75);color:white}.premium h3{margin:0 0 6px;font-size:.95rem}.premium p{font-size:.76rem;line-height:1.5;color:#d9e9ed;margin:0 0 12px}.premium a{display:inline-block;background:#fff;color:#17384d;padding:9px 13px;border-radius:9px;font-size:.76rem;font-weight:850}
-.section{margin-top:24px}.section-title{display:flex;align-items:center;justify-content:space-between;margin:0 2px 13px}.section-title h2{font-size:1rem;margin:0}.section-title a{font-size:.8rem;color:var(--red);font-weight:800}.exam-shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.exam{background:#fff;border:1px solid #eee;border-radius:14px;padding:15px;display:flex;align-items:center;gap:11px}.exam .letter{width:37px;height:37px;border-radius:11px;background:#eef4f8;color:#28566c;display:grid;place-items:center;font-weight:900}.exam strong{display:block;font-size:.82rem}.exam small{display:block;color:var(--muted);font-size:.7rem;margin-top:3px}
-footer{margin:35px 0 0;text-align:center;color:#9298a0;font-size:.76rem}
-@media(max-width:950px){.columns{grid-template-columns:1fr}.right-stack{grid-template-columns:repeat(2,minmax(0,1fr))}.exam-shortcuts{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:700px){.topbar{height:64px;padding:0 14px;gap:10px}.brand{font-size:1.18rem}.brandmark{width:31px;height:31px}.search{width:auto;flex:1;max-width:230px;height:38px}.auth-actions{gap:6px}.login,.create{padding:9px 11px;font-size:.75rem}.sidebar{top:auto;bottom:0;left:0;right:0;width:auto;height:65px;border-right:0;border-top:1px solid var(--line);flex-direction:row;justify-content:space-around;padding:4px 5px;background:#fff}.side-link{width:auto;min-width:52px;min-height:54px;font-size:.62rem}.side-link .ico{font-size:1.05rem}main{margin:0;padding:15px 13px 85px}.notice{font-size:.77rem;padding:10px 12px;margin-bottom:17px}.banners{grid-template-columns:1fr;gap:9px;margin-bottom:20px}.banner{min-height:72px;padding:12px 15px}.banner h3{font-size:.95rem}.banner p{font-size:.73rem}.test-grid{gap:9px;padding:0 11px 13px}.test-card{padding:11px;gap:9px;min-height:86px}.test-icon{width:34px;height:34px;flex-basis:34px;font-size:1rem}.test-card h3{font-size:.76rem}.test-card p{font-size:.68rem}.panel-head{padding:15px 14px 12px}.right-stack{grid-template-columns:1fr}.exam-shortcuts{gap:8px}.exam{padding:11px;gap:8px}.exam strong{font-size:.75rem}.exam small{font-size:.65rem}}
-@media(max-width:390px){.search{max-width:125px}.login{display:none}.test-grid{grid-template-columns:1fr}.exam-shortcuts{grid-template-columns:1fr 1fr}}
+:root{--navy:#102f46;--blue:#176b87;--teal:#16a6a1;--ink:#172b3a;--muted:#647482;--line:#e5edf1;--bg:#f4f8fa;--white:#fff;--gold:#f3b84b;--shadow:0 12px 34px #17384b0d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit;text-decoration:none}button,input{font:inherit}
+.top{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1280px)/2));gap:22px;position:sticky;top:0;z-index:30}.brand{display:flex;align-items:center;gap:10px;font-size:1.42rem;font-weight:950;letter-spacing:-.05em;color:var(--navy);white-space:nowrap}.mark{width:39px;height:39px;border-radius:13px;background:linear-gradient(145deg,#123c57,#16a6a1);display:grid;place-items:center;color:white;font-weight:950;font-size:1.25rem;box-shadow:0 5px 14px #176b8733}.nav{display:flex;align-items:center;gap:23px;font-size:.87rem;font-weight:750;color:#526473}.nav a:hover{color:var(--teal)}.actions{display:flex;align-items:center;gap:9px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border-radius:11px;font-size:.84rem;font-weight:850;border:1px solid var(--line);background:white}.btn.primary{background:var(--navy);color:white;border-color:var(--navy)}.btn.teal{background:var(--teal);color:#fff;border-color:var(--teal)}.mobile-menu{display:none}
+main{max-width:1280px;margin:auto;padding:28px 24px 65px}.hero{position:relative;overflow:hidden;border-radius:27px;background:linear-gradient(115deg,#102f46 0%,#15546b 62%,#168f91 100%);color:white;padding:54px 56px;min-height:360px;display:grid;grid-template-columns:1.35fr .8fr;align-items:center;gap:25px;box-shadow:0 18px 45px #102f4626}.hero:after{content:"";position:absolute;width:410px;height:410px;border:1px solid #ffffff20;border-radius:50%;right:-100px;top:-190px;box-shadow:0 0 0 45px #ffffff08,0 0 0 95px #ffffff06}.eyebrow{display:inline-flex;align-items:center;gap:8px;background:#ffffff18;border:1px solid #ffffff2b;border-radius:30px;padding:8px 13px;font-size:.76rem;font-weight:850;letter-spacing:.04em}.dot{width:7px;height:7px;border-radius:50%;background:#7de0c7}.hero h1{font-size:clamp(2.2rem,4.2vw,3.8rem);line-height:1.05;letter-spacing:-.055em;margin:19px 0 14px;max-width:700px}.hero h1 span{color:#8de0d2}.hero p{max-width:650px;color:#d5e8ed;line-height:1.7;font-size:1.02rem;margin:0 0 25px}.hero-actions{display:flex;flex-wrap:wrap;gap:11px}.hero .btn{padding:13px 19px}.hero .btn.light{background:#fff;color:var(--navy);border-color:#fff}.hero .btn.ghost{background:#ffffff12;color:#fff;border-color:#ffffff55}.hero-art{position:relative;z-index:1;display:grid;place-items:center;min-height:245px}.orbit{width:245px;height:245px;border:1px solid #ffffff55;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#ffffff18,transparent 68%)}.orbit:before,.orbit:after{content:"";position:absolute;border:1px dashed #ffffff55;border-radius:50%;inset:23px}.orbit:after{inset:48px;border-style:solid}.book{width:112px;height:130px;border-radius:12px 18px 18px 12px;background:linear-gradient(145deg,#fff,#d9f5ef);color:var(--navy);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;box-shadow:13px 15px 30px #061b2c55;transform:rotate(-7deg);font-size:2rem}.book strong{font-size:.75rem;letter-spacing:.12em}.float{position:absolute;background:#fff;color:var(--navy);border-radius:12px;padding:10px 13px;font-size:.76rem;font-weight:900;box-shadow:0 9px 24px #061b2c35}.f1{top:28px;right:0}.f2{bottom:28px;left:-7px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 35px}.stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px 18px;display:flex;align-items:center;gap:12px}.stat-icon{width:41px;height:41px;border-radius:12px;background:#eaf5f7;display:grid;place-items:center;font-size:1.2rem}.stat strong{display:block;font-size:.91rem}.stat small{display:block;color:var(--muted);font-size:.73rem;margin-top:3px}
+.section{margin-top:37px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:0 1px 16px}.kicker{font-size:.7rem;font-weight:950;letter-spacing:.13em;color:var(--teal);text-transform:uppercase}.section h2{font-size:1.55rem;letter-spacing:-.035em;margin:5px 0 0;color:var(--navy)}.section-head p{margin:6px 0 0;color:var(--muted);font-size:.87rem}.more{font-size:.82rem;color:var(--blue);font-weight:900;white-space:nowrap}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.feature{background:#fff;border:1px solid var(--line);border-radius:18px;padding:21px;box-shadow:var(--shadow);transition:transform .18s,border-color .18s;min-height:190px;display:flex;flex-direction:column}.feature.link:hover{transform:translateY(-3px);border-color:#9ccbd0}.feature-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.feature-icon{width:47px;height:47px;border-radius:14px;background:#eaf5f7;display:grid;place-items:center;font-size:1.35rem}.status{font-size:.66rem;font-weight:900;border-radius:30px;padding:6px 9px;background:#e7f7ef;color:#21734c}.status.soon{background:#fff5df;color:#946316}.feature h3{font-size:1rem;margin:0 0 7px;color:var(--navy)}.feature p{font-size:.81rem;line-height:1.55;color:var(--muted);margin:0 0 14px}.feature .arrow{margin-top:auto;color:var(--blue);font-size:.8rem;font-weight:900}.split{display:grid;grid-template-columns:1fr 1fr;gap:17px}.wide-card{background:#fff;border:1px solid var(--line);border-radius:19px;padding:24px;display:flex;gap:17px;align-items:flex-start}.wide-icon{flex:0 0 52px;width:52px;height:52px;border-radius:15px;background:#edf5f8;display:grid;place-items:center;font-size:1.5rem}.wide-card h3{margin:1px 0 7px;color:var(--navy);font-size:1rem}.wide-card p{margin:0 0 13px;color:var(--muted);font-size:.82rem;line-height:1.6}.exam-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}.exam{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:11px}.exam b{width:36px;height:36px;border-radius:11px;background:#edf5f8;color:var(--blue);display:grid;place-items:center}.exam strong{font-size:.81rem;display:block}.exam small{font-size:.68rem;color:var(--muted);display:block;margin-top:3px}.cta{margin-top:38px;background:linear-gradient(110deg,#e5f4f3,#edf5fa);border:1px solid #d5e9e9;border-radius:21px;padding:27px 30px;display:flex;align-items:center;justify-content:space-between;gap:20px}.cta h2{margin:0 0 7px;color:var(--navy);font-size:1.35rem}.cta p{margin:0;color:#586c78;font-size:.86rem;line-height:1.5}.footer{margin-top:42px;border-top:1px solid var(--line);padding:24px 0 0;display:flex;justify-content:space-between;gap:20px;color:#788792;font-size:.76rem}.footer-links{display:flex;gap:17px;flex-wrap:wrap}
+@media(max-width:900px){.nav{display:none}.hero{padding:40px 34px;grid-template-columns:1fr .65fr}.cards{grid-template-columns:repeat(2,1fr)}.exam-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.top{height:65px;padding:0 14px}.brand{font-size:1.2rem}.mark{width:34px;height:34px}.actions .btn{padding:9px 11px;font-size:.75rem}.actions .login{display:none}main{padding:15px 13px 45px}.hero{padding:29px 22px;border-radius:20px;grid-template-columns:1fr;min-height:0}.hero h1{font-size:2.35rem}.hero p{font-size:.9rem}.hero-art{display:none}.stats{grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0 25px}.stat{padding:12px;gap:9px}.stat-icon{width:35px;height:35px}.stat strong{font-size:.8rem}.stat small{font-size:.66rem}.section{margin-top:28px}.section h2{font-size:1.3rem}.section-head{align-items:flex-start}.cards{grid-template-columns:1fr;gap:10px}.feature{min-height:0;padding:17px}.feature-top{margin-bottom:11px}.feature-icon{width:41px;height:41px}.split{grid-template-columns:1fr}.wide-card{padding:18px}.exam-grid{gap:8px}.exam{padding:10px;gap:8px}.exam strong{font-size:.74rem}.exam small{font-size:.62rem}.cta{padding:21px;align-items:flex-start;flex-direction:column}.footer{flex-direction:column}.footer-links{gap:13px}}
 </style>
 </head>
 <body>
-<header class="topbar">
-<a class="brand" href="./"><span class="brandmark">O</span> ORYNQIA</a>
-<form class="search" id="searchForm"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search questions, subjects..." aria-label="Search ORYNQIA"></form>
-<div class="auth-actions"><a class="login" href="./auth.html">Log In</a><a class="create" href="./auth.html">Create Account</a></div>
+<header class="top">
+<a class="brand" href="./"><span class="mark">O</span> ORYNQIA</a>
+<nav class="nav" aria-label="Main navigation"><a href="#exams">Exams</a><a href="./question-bank.html">Question Bank</a><a href="#study">Study Tools</a><a href="#opportunities">Opportunities</a></nav>
+<div class="actions"><a class="btn login" href="./auth.html">Log in</a><a class="btn primary" href="./auth.html">Create account</a></div>
 </header>
-<aside class="sidebar" aria-label="Main navigation">
-<a class="side-link active" href="./"><span class="ico">⌂</span>Home</a>
-<a class="side-link" href="./question-bank.html"><span class="ico">♧</span>Study</a>
-<a class="side-link" href="./cbt.html"><span class="ico">▣</span>Test</a>
-<a class="side-link" href="./question-bank.html"><span class="ico">▤</span>Past Qs</a>
-<a class="side-link" href="./dashboard.html"><span class="ico">◉</span>Dashboard</a>
-<a class="side-link" href="./auth.html"><span class="ico">♙</span>Account</a>
-</aside>
-<main><div class="content">
-<div class="notice"><span class="notice-icon">i</span><span><strong>Welcome to ORYNQIA.</strong> Your smarter exam preparation starts here.</span></div>
-<section class="banners" aria-label="Featured study links">
-<a class="banner one" href="./cbt.html"><div><h3>JAMB CBT Practice</h3><p>Build speed and confidence with timed practice.</p></div><span class="arrow">→</span></a>
-<a class="banner two" href="./question-bank.html"><div><h3>Past Questions Library</h3><p>Explore available questions by exam and subject.</p></div><span class="arrow">→</span></a>
-<a class="banner three" href="./dashboard.html"><div><h3>Your Learning Dashboard</h3><p>Track practice history and learning progress.</p></div><span class="arrow">→</span></a>
-</section>
-<div class="columns">
+<main>
+<section class="hero">
 <div>
-<section class="panel">
-<div class="panel-head"><h2>Take a test</h2><a href="./cbt.html">Open CBT Centre ↗</a></div>
-<div class="test-grid">
-<a class="test-card" href="./cbt.html"><span class="test-icon">🖥️</span><div><h3>CBT Simulator</h3><p>Create a timed practice session for your exam.</p></div></a>
-<a class="test-card" href="./cbt.html"><span class="test-icon">🎓</span><div><h3>JAMB CBT Simulator</h3><p>Practise UTME subjects in CBT format.</p></div></a>
-<a class="test-card" href="./cbt.html"><span class="test-icon">📘</span><div><h3>WAEC CBT Practice</h3><p>Prepare with available WAEC practice questions.</p></div></a>
-<a class="test-card" href="./cbt.html"><span class="test-icon">📝</span><div><h3>NECO CBT Practice</h3><p>Build confidence for your NECO examination.</p></div></a>
-<a class="test-card" href="./cbt.html"><span class="test-icon">📖</span><div><h3>Wounds to Wings</h3><p>Practise JAMB Literature prescribed-text questions.</p></div></a>
-<a class="test-card" href="./question-bank.html"><span class="test-icon">🔎</span><div><h3>Browse Question Bank</h3><p>Find published questions by year and subject.</p></div></a>
+<div class="eyebrow"><span class="dot"></span> YOUR NIGERIAN EDUCATION HUB</div>
+<h1>Learn. Practise.<br><span>Connect. Succeed.</span></h1>
+<p>Prepare for your next exam, build confidence with CBT practice, discover study resources and stay informed about admission opportunities — all in one place.</p>
+<div class="hero-actions"><a class="btn teal" href="./cbt.html">Start CBT practice&nbsp; →</a><a class="btn light" href="./question-bank.html">Explore question bank</a><a class="btn ghost" href="./auth.html">Join ORYNQIA</a></div>
+</div>
+<div class="hero-art" aria-hidden="true"><div class="orbit"><div class="book">✦<strong>ORYNQIA</strong></div><span class="float f1">🎯 Exam ready</span><span class="float f2">📚 Keep learning</span></div></div>
+</section>
+<section class="stats" aria-label="Platform highlights">
+<div class="stat"><span class="stat-icon">🖥️</span><span><strong>CBT practice</strong><small>Timed exam preparation</small></span></div>
+<div class="stat"><span class="stat-icon">📖</span><span><strong>Study resources</strong><small>Questions and materials</small></span></div>
+<div class="stat"><span class="stat-icon">🤖</span><span><strong>CLOVEN AI</strong><small>Guided learning vision</small></span></div>
+<div class="stat"><span class="stat-icon">🎓</span><span><strong>Student opportunities</strong><small>News and scholarships</small></span></div>
+</section>
+<section class="section" id="exams">
+<div class="section-head"><div><div class="kicker">Prepare with confidence</div><h2>Examination practice centre</h2><p>Choose an examination and build your skills with available practice questions.</p></div><a class="more" href="./cbt.html">Open CBT centre →</a></div>
+<div class="cards">
+<a class="feature link" href="./cbt.html"><div class="feature-top"><span class="feature-icon">🎓</span><span class="status">Available</span></div><h3>JAMB UTME CBT</h3><p>Practise four-subject combinations, select courses and review your performance.</p><span class="arrow">Start JAMB practice →</span></a>
+<a class="feature link" href="./cbt.html"><div class="feature-top"><span class="feature-icon">📝</span><span class="status">Practice centre</span></div><h3>WAEC, NECO & GCE</h3><p>Access the CBT practice centre for supported examinations and subjects.</p><span class="arrow">Explore practice →</span></a>
+<a class="feature link" href="./cbt.html"><div class="feature-top"><span class="feature-icon">🏫</span><span class="status">Available</span></div><h3>General CBT & Post-UTME</h3><p>Build exam speed and confidence with timed practice sessions.</p><span class="arrow">Open simulator →</span></a>
 </div>
 </section>
 <section class="section">
-<div class="section-title"><h2>Explore examinations</h2><a href="./question-bank.html">View question bank →</a></div>
-<div class="exam-shortcuts">
-<a class="exam" href="./question-bank.html"><span class="letter">J</span><span><strong>JAMB UTME</strong><small>University entrance</small></span></a>
-<a class="exam" href="./question-bank.html"><span class="letter">W</span><span><strong>WAEC</strong><small>Senior school exams</small></span></a>
-<a class="exam" href="./question-bank.html"><span class="letter">N</span><span><strong>NECO</strong><small>National examination</small></span></a>
-<a class="exam" href="./question-bank.html"><span class="letter">G</span><span><strong>GCE</strong><small>Certificate preparation</small></span></a>
-<a class="exam" href="./question-bank.html"><span class="letter">P</span><span><strong>Post-UTME</strong><small>Admission screening</small></span></a>
-<a class="exam" href="./question-bank.html"><span class="letter">S</span><span><strong>SAT</strong><small>College admissions</small></span></a>
-<a class="exam" href="./question-bank.html"><span class="letter">T</span><span><strong>TOEFL</strong><small>English proficiency</small></span></a>
-<a class="exam" href="./question-bank.html"><span class="letter">＋</span><span><strong>All subjects</strong><small>Browse resources</small></span></a>
+<div class="section-head"><div><div class="kicker">Browse by examination</div><h2>Explore exam categories</h2><p>Find the preparation path that matches your next goal.</p></div></div>
+<div class="exam-grid">
+<a class="exam" href="./question-bank.html"><b>J</b><span><strong>JAMB UTME</strong><small>University entrance</small></span></a>
+<a class="exam" href="./question-bank.html"><b>W</b><span><strong>WAEC</strong><small>Senior school certificate</small></span></a>
+<a class="exam" href="./question-bank.html"><b>N</b><span><strong>NECO</strong><small>National examination</small></span></a>
+<a class="exam" href="./question-bank.html"><b>G</b><span><strong>GCE</strong><small>Certificate preparation</small></span></a>
+<a class="exam" href="./question-bank.html"><b>P</b><span><strong>Post-UTME</strong><small>Admission screening</small></span></a>
+<a class="exam" href="./question-bank.html"><b>A</b><span><strong>NABTEB</strong><small>Technical examinations</small></span></a>
+<a class="exam" href="./question-bank.html"><b>S</b><span><strong>SAT</strong><small>College admissions</small></span></a>
+<a class="exam" href="./question-bank.html"><b>T</b><span><strong>TOEFL</strong><small>English proficiency</small></span></a>
 </div>
 </section>
-</div>
-<aside class="right-stack">
-<section class="panel">
-<div class="panel-head"><h2>Study resources</h2><a href="./question-bank.html">Explore</a></div>
-<div class="resource-list">
-<a class="resource" href="./question-bank.html"><span class="resource-icon">📚</span><span><strong>Past questions</strong><small>Search available question sets</small></span><span class="go">›</span></a>
-<a class="resource" href="./dashboard.html"><span class="resource-icon">📄</span><span><strong>PDF study materials</strong><small>Access your eligible downloads</small></span><span class="go">›</span></a>
-<a class="resource" href="./dashboard.html"><span class="resource-icon">📈</span><span><strong>Performance & progress</strong><small>Review your practice activity</small></span><span class="go">›</span></a>
-</div>
-<div class="premium"><h3>Unlock more with Premium</h3><p>Get access to eligible premium question sets and study material downloads.</p><a href="./auth.html">Explore student access →</a></div>
-</section>
-<section class="panel">
-<div class="panel-head"><h2>Quick links</h2></div>
-<div class="resource-list">
-<a class="resource" href="./dashboard.html"><span class="resource-icon">👤</span><span><strong>Student dashboard</strong><small>Your account and learning activity</small></span><span class="go">›</span></a>
-<a class="resource" href="./faq.html"><span class="resource-icon">❔</span><span><strong>Help centre</strong><small>Answers to common questions</small></span><span class="go">›</span></a>
-<a class="resource" href="./contact.html"><span class="resource-icon">✉️</span><span><strong>Contact ORYNQIA</strong><small>Get in touch with us</small></span><span class="go">›</span></a>
+<section class="section" id="study">
+<div class="section-head"><div><div class="kicker">Learn beyond the exam</div><h2>Study tools and resources</h2><p>Everything you need to organise your learning journey.</p></div><a class="more" href="./question-bank.html">Browse resources →</a></div>
+<div class="cards">
+<a class="feature link" href="./question-bank.html"><div class="feature-top"><span class="feature-icon">📚</span><span class="status">Available</span></div><h3>Question bank & archives</h3><p>Explore published, rights-cleared practice questions by exam and subject.</p><span class="arrow">Browse questions →</span></a>
+<a class="feature link" href="./dashboard.html"><div class="feature-top"><span class="feature-icon">📄</span><span class="status">Available</span></div><h3>PDF study materials</h3><p>Find eligible study downloads and premium learning materials in your dashboard.</p><span class="arrow">Open my dashboard →</span></a>
+<div class="feature"><div class="feature-top"><span class="feature-icon">🤖</span><span class="status soon">Coming soon</span></div><h3>CLOVEN AI study assistant</h3><p>Step-by-step explanations, academic guidance and course/career counselling.</p></div>
+<div class="feature"><div class="feature-top"><span class="feature-icon">🎥</span><span class="status soon">Coming soon</span></div><h3>Video lessons & study guides</h3><p>Topic-based lessons, syllabus guides, reading support and revision resources.</p></div>
+<div class="feature"><div class="feature-top"><span class="feature-icon">📊</span><span class="status soon">Planned</span></div><h3>Learning analytics</h3><p>Track progress, identify weak topics and build a more effective study routine.</p></div>
+<div class="feature"><div class="feature-top"><span class="feature-icon">🧮</span><span class="status soon">Planned</span></div><h3>Exam calculator & bookmarks</h3><p>Useful exam tools and saved questions for focused revision.</p></div>
 </div>
 </section>
-</aside>
+<section class="section" id="opportunities">
+<div class="section-head"><div><div class="kicker">Stay informed</div><h2>News, admissions & opportunities</h2><p>Discover the next step in your education journey.</p></div></div>
+<div class="split">
+<div class="wide-card"><span class="wide-icon">📰</span><div><h3>Education news & admission updates</h3><p>Our planned news centre will bring together JAMB updates, school announcements and admission information.</p><span class="status soon">Coming soon</span></div></div>
+<div class="wide-card"><span class="wide-icon">🏅</span><div><h3>Scholarship directory</h3><p>Discover local and international opportunities, save listings and track application progress.</p><span class="status soon">Coming soon</span></div></div>
 </div>
-<footer>© <span id="year"></span> ORYNQIA. Learn smart. Prepare better. Achieve more.</footer>
-</div></main>
-<script>
-document.getElementById('year').textContent=new Date().getFullYear();
-document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('searchInput').value.trim();location.href='./question-bank.html'+(q?'?q='+encodeURIComponent(q):'')});
-</script>
+</section>
+<section class="section">
+<div class="section-head"><div><div class="kicker">Learn together</div><h2>A community for every student</h2><p>Connect with learners, share knowledge and grow together.</p></div></div>
+<div class="split">
+<div class="wide-card"><span class="wide-icon">💬</span><div><h3>Academic Q&A and discussions</h3><p>Ask questions, explain concepts and learn from other students.</p><span class="status soon">Coming soon</span></div></div>
+<div class="wide-card"><span class="wide-icon">👥</span><div><h3>Groups, friends and study events</h3><p>Build study circles, connect with classmates and join academic events.</p><span class="status soon">Coming soon</span></div></div>
+</div>
+</section>
+<section class="cta"><div><h2>Your next academic milestone starts here.</h2><p>Create your free ORYNQIA account to practise, save your progress and access your student dashboard.</p></div><a class="btn primary" href="./auth.html">Create your account →</a></section>
+<footer class="footer"><span>© <span id="year"></span> ORYNQIA. Learn smart. Prepare better. Achieve more.</span><div class="footer-links"><a href="./about.html">About</a><a href="./faq.html">Help centre</a><a href="./contact.html">Contact</a><a href="./auth.html">Student account</a></div></footer>
+</main>
+<script>document.getElementById('year').textContent=new Date().getFullYear();</script>
 </body></html>
