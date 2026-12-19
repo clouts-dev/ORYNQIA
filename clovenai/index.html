@@ -17,16 +17,19 @@
 </section></main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const sb=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const sb=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 // Complete the central ORYNQIA token handoff before checking the session.
 const hashParams = new URLSearchParams(location.hash.startsWith('#') ? location.hash.slice(1) : location.hash);
 let session = null;
+let sessionHandoffError = null;
 if (hashParams.get('access_token') && hashParams.get('refresh_token')) {
   const { data, error } = await sb.auth.setSession({
     access_token: hashParams.get('access_token'),
     refresh_token: hashParams.get('refresh_token')
   });
-  if (!error) {
+  if (error) {
+    sessionHandoffError = error.message;
+  } else {
     session = data.session;
     history.replaceState(null, '', location.pathname + location.search);
   }
@@ -44,7 +47,7 @@ const sendButton=document.getElementById('sendButton');
 const engineStatus=document.getElementById('engineStatus');
 const chatFine=document.getElementById('chatFine');
 function addBubble(role,text){const el=document.createElement('div');el.style.cssText='padding:12px 14px;border-radius:12px;line-height:1.65;font-size:.86rem;white-space:pre-wrap;'+(role==='user'?'background:#eaf7f5;margin-left:12%':'background:#f3f7f8;margin-right:12%');el.textContent=text;chatLog.appendChild(el);el.scrollIntoView({behavior:'smooth',block:'nearest'});}
-if(session){messageInput.disabled=false;document.getElementById('sendButton').disabled=false;engineStatus.textContent='Ready when deployed';chatFine.textContent='Your messages are linked to your ORYNQIA account.';}else{messageInput.disabled=true;sendButton.disabled=true;engineStatus.textContent='Sign in required';}
+if(session){messageInput.disabled=false;document.getElementById('sendButton').disabled=false;engineStatus.textContent='Ready when deployed';chatFine.textContent='Your messages are linked to your ORYNQIA account.';}else{messageInput.disabled=true;sendButton.disabled=true;engineStatus.textContent='Sign in required';if(sessionHandoffError){chatFine.textContent='We could not complete sign-in: '+sessionHandoffError+' Please return to ORYNQIA login and try again.';}}
 chatForm.addEventListener('submit',async(event)=>{event.preventDefault();if(!session){chatFine.textContent='Please sign in through your ORYNQIA account first.';return;}const message=messageInput.value.trim();if(!message)return;addBubble('user',message);messageInput.value='';sendButton.disabled=true;sendButton.textContent='…';chatFine.textContent='CLOVEN AI is thinking…';try{const {data,error}=await sb.functions.invoke('cloven-chat',{body:{message,mode:activeMode,conversationId:activeConversation}});if(error)throw error;if(data?.error)throw new Error(data.error);activeConversation=data.conversationId;addBubble('assistant',data.answer);engineStatus.textContent='Connected · '+(data.provider==='groq'?'Groq':'OpenAI');chatFine.textContent='Powered by CLOVEN AI · '+data.provider;}catch(err){chatFine.textContent=err.message||'Unable to reach CLOVEN AI. Please try again.';}finally{sendButton.disabled=false;sendButton.textContent='↑';messageInput.focus();}});
 
 const link=document.getElementById('accountLink');
