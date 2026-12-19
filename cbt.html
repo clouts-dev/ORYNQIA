@@ -12,7 +12,7 @@
 <body>
 <header><div class="nav"><a class="brand" href="./">ORYNQIA</a><a href="./">← Back to homepage</a></div></header>
 <main>
-<section class="intro"><h1>CBT Practice Centre</h1><p>Choose an examination, academic stream and four subjects. Practise with published questions from the ORYNQIA question bank, then review your score and explanations.</p></section>
+<section class="intro"><h1>CBT Practice Centre</h1><p>Choose an examination, academic stream and four subjects. Practise with published questions from the ORYNQIA question bank, then review your score and explanations. Free accounts can practise up to 10 Wounds to Wings questions; Premium members unlock the full available set.</p></section>
 <section class="panel" id="setup">
 <h2 style="margin-top:0;color:var(--navy)">Set up your practice</h2>
 <div class="setup">
@@ -46,6 +46,7 @@ const streams={
  General:['Use of English','Mathematics','Civic Education','General Studies','Biology','Economics','Government','Geography']
 };
 let questions=[],current=0,answers={},remaining=1800,clock=null,finished=false;
+let isPremium=false;
 function fillSubjects(){const choices=streams[$('stream').value];for(let n=1;n<=4;n++){const el=$('subject'+n),old=el.value;el.innerHTML='<option value="">Choose subject</option>'+choices.map(s=>'<option>'+s+'</option>').join('');if(choices.includes(old))el.value=old;}}
 function selectedSubjects(){return [1,2,3,4].map(n=>$('subject'+n).value).filter(Boolean)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -54,7 +55,11 @@ function correctIndex(value){const s=String(value??'').trim().toUpperCase();if([
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function loadQuestions(){
  const picked=selectedSubjects();if(picked.length!==4||new Set(picked).size!==4){setStatus('Please choose four different subjects from your academic stream.',true);return;}
- $('start').disabled=true;setStatus('Loading published questions from the ORYNQIA question bank…');
+ $('start').disabled=true;setStatus('Checking your membership and loading available questions…');
+  const {data:{user}}=await db.auth.getUser();
+  isPremium=false;
+  if(user){const {data:subs}=await db.from('subscriptions').select('status,ends_at').eq('user_id',user.id).eq('status','active').limit(10);isPremium=(subs||[]).some(s=>!s.ends_at||new Date(s.ends_at)>new Date());}
+  
  try{
   const {data,error}=await db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation').eq('is_published',true).in('rights_status',['licensed','permission_granted','original','public_domain']).eq('exam',$('exam').value).in('subject',picked).order('year',{ascending:false}).limit(100);
   if(error)throw error;
@@ -62,7 +67,7 @@ async function loadQuestions(){
   if(!valid.length){setStatus('No published, rights-cleared questions are available yet for this exam and subject combination. Please choose another combination or check back after questions are added.',true);return;}
   questions=shuffle(valid);current=0;answers={};finished=false;remaining=Number($('duration').value)*60;
   $('setup').style.display='none';$('result').style.display='none';$('examArea').style.display='grid';
-  $('examTitle').textContent=$('exam').value+' · '+picked.join(', ');
+  $('examTitle').textContent=$('exam').value+' · '+picked.join(', ');setStatus('');
   render();updateTimer();clock=setInterval(tick,1000);window.scrollTo(0,0);
  }catch(err){console.error(err);setStatus('We could not load the question bank. Please refresh and try again. '+(err.message||''),true);}
  finally{$('start').disabled=false;}
