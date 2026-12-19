@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a43"><title>CBT Practice | ORYNQIA</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--teal:#18a999;--ink:#182b3a;--muted:#607487;--paper:#f4f7fb;--line:#e1e9f0;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px Inter,system-ui,Segoe UI,sans-serif}a{color:inherit;text-decoration:none}
+header{background:#fff;border-bottom:1px solid var(--line)}.nav{max-width:1100px;margin:auto;padding:17px 22px;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900;letter-spacing:.08em;color:var(--navy);font-size:1.2rem}.nav a:last-child{color:var(--blue);font-weight:700}
+main{max-width:1100px;margin:34px auto;padding:0 20px}.intro h1{color:var(--navy);margin:0 0 8px;font-size:clamp(2rem,5vw,3rem)}.intro p{color:var(--muted);line-height:1.6;margin:0 0 24px}.notice{background:#fff8e8;border:1px solid #f1d99e;color:#775b16;padding:13px 16px;border-radius:12px;margin-bottom:22px;font-size:.9rem}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:24px;box-shadow:0 8px 30px #102a4308}.setup{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.field label{display:block;font-weight:750;color:var(--navy);font-size:.9rem;margin-bottom:7px}.field select{width:100%;padding:13px;border:1px solid #cbd8e4;border-radius:10px;background:white;font:inherit;color:var(--ink)}
+button{border:0;border-radius:10px;padding:13px 18px;font:inherit;font-weight:750;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#edf3f8;color:var(--navy)}button:disabled{opacity:.45;cursor:not-allowed}.start{margin-top:20px;width:100%}
+.exam-layout{display:none;grid-template-columns:minmax(0,1fr) 260px;gap:18px}.exam-head{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:15px}.timer{font-weight:850;color:#b54708;background:#fff2e7;padding:9px 12px;border-radius:9px;font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.qtext{font-size:1.2rem;line-height:1.6;font-weight:700;margin:24px 0}.option{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;padding:14px;margin:10px 0;cursor:pointer}.option:has(input:checked){border-color:var(--blue);background:#f0f7fd}.option input{margin-top:4px;accent-color:var(--blue)}.controls{display:flex;justify-content:space-between;gap:10px;margin-top:25px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:13px}.qnum{padding:10px 0;background:#edf2f6;color:var(--ink);border-radius:8px}.qnum.done{background:#d8f2ec;color:#087e78}.qnum.current{outline:2px solid var(--blue)}.side h3{margin:0;color:var(--navy)}.result{display:none;margin-top:20px}.score{font-size:2.5rem;font-weight:900;color:var(--navy)}.review{border-top:1px solid var(--line);padding:16px 0;line-height:1.55}.correct{color:#087e55;font-weight:750}.wrong{color:#b42318;font-weight:750}.explanation{background:#f3f8fc;padding:12px;border-radius:9px;margin-top:9px;color:#42596b}.small{font-size:.82rem}.foot{text-align:center;color:var(--muted);font-size:.85rem;padding:35px 10px}
+@media(max-width:760px){.setup{grid-template-columns:1fr}.exam-layout{grid-template-columns:1fr}.side{order:-1}.grid{grid-template-columns:repeat(8,1fr)}.panel{padding:18px}.controls button{padding:12px}}
+</style>
+</head>
+<body>
+<header><div class="nav"><a class="brand" href="./">ORYNQIA</a><a href="./">← Back to homepage</a></div></header>
+<main>
+<section class="intro"><h1>CBT Practice Centre</h1><p>Choose an examination and practise in a timed computer-based test environment. Review your answers and explanations after submitting.</p></section>
+<div class="notice"><strong>Demo question set:</strong> These starter questions are for testing the CBT experience only. They are not represented as official past questions. Verified past questions will be added to the question bank when source material is available.</div>
+<section class="panel" id="setup">
+<h2 style="margin-top:0;color:var(--navy)">Set up your practice</h2>
+<div class="setup">
+<div class="field"><label for="exam">Examination</label><select id="exam"><option>JAMB UTME</option><option>WAEC</option><option>NECO</option><option>GCE</option><option>Post-UTME</option><option>SAT</option><option>TOEFL</option></select></div>
+<div class="field"><label for="subject">Subject / section</label><select id="subject"><option>Use general practice</option><option>English Language</option><option>Mathematics</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option>Government</option><option>Economics</option></select></div>
+<div class="field"><label for="duration">Time limit</label><select id="duration"><option value="5">5 minutes (quick test)</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></div>
+</div><button class="primary start" id="start">Start practice test</button>
+<p class="muted small">Your practice result is saved in this browser on this device. Student accounts and cross-device syncing will be connected in a later stage.</p>
+</section>
+<section class="exam-layout" id="examArea">
+<div class="panel">
+<div class="exam-head"><div><strong id="examTitle">Practice test</strong><div class="muted small" id="progress">Question 1 of 5</div></div><div class="timer" id="timer">05:00</div></div>
+<div id="question"></div>
+<div class="controls"><button class="secondary" id="prev">← Previous</button><button class="primary" id="next">Next →</button></div>
+</div>
+<aside class="panel side"><h3>Question navigator</h3><p class="muted small">Select a number to move to that question.</p><div class="grid" id="navigator"></div><button class="primary start" id="submit">Submit test</button></aside>
+</section>
+<section class="panel result" id="result"></section>
+<div class="foot">ORYNQIA · Learn smart. Prepare better. Achieve more.</div>
+</main>
+<script>
+const questions=[
+{subject:"English Language",q:"Choose the word nearest in meaning to “diligent”.",o:["Careless","Hardworking","Impatient","Uncertain"],a:1,e:"Diligent means showing careful and persistent effort; hardworking is the closest option."},
+{subject:"Mathematics",q:"If 3x + 5 = 20, what is the value of x?",o:["3","5","8","15"],a:1,e:"Subtract 5 from both sides: 3x = 15. Divide by 3 to get x = 5."},
+{subject:"Biology",q:"Which cell structure is mainly responsible for releasing energy during aerobic respiration?",o:["Ribosome","Nucleus","Mitochondrion","Cell wall"],a:2,e:"Mitochondria are the main sites of aerobic respiration and ATP production in eukaryotic cells."},
+{subject:"Chemistry",q:"What is the chemical symbol for sodium?",o:["S","So","Na","N"],a:2,e:"The symbol Na comes from the Latin name natrium."},
+{subject:"Physics",q:"What is the SI unit of force?",o:["Joule","Watt","Pascal","Newton"],a:3,e:"Force is measured in newtons (N), named after Isaac Newton."}
+];
+let current=0,answers={},remaining=300,clock=null,finished=false;
+const $=id=>document.getElementById(id);
+function render(){const q=questions[current];$("progress").textContent=`Question ${current+1} of ${questions.length}`;$("question").innerHTML=`<div class="qtext">${current+1}. ${q.q}</div>`+q.o.map((v,i)=>`<label class="option"><input type="radio" name="answer" value="${i}" ${answers[current]===i?"checked":""}><span><b>${String.fromCharCode(65+i)}.</b> ${v}</span></label>`).join("");document.querySelectorAll('input[name="answer"]').forEach(el=>el.addEventListener("change",e=>{answers[current]=Number(e.target.value);nav()}));$("prev").disabled=current===0;$("next").textContent=current===questions.length-1?"Review answers":"Next →";nav()}
+function nav(){$("navigator").innerHTML=questions.map((q,i)=>`<button class="qnum ${answers[i]!==undefined?"done":""} ${i===current?"current":""}" data-i="${i}">${i+1}</button>`).join("");document.querySelectorAll(".qnum").forEach(b=>b.addEventListener("click",()=>{current=Number(b.dataset.i);render()}))}
+function tick(){remaining--;const m=String(Math.floor(remaining/60)).padStart(2,"0"),s=String(remaining%60).padStart(2,"0");$("timer").textContent=m+":"+s;if(remaining<=0)submitTest()}
+function submitTest(){if(finished)return;finished=true;clearInterval(clock);let score=0;questions.forEach((q,i)=>{if(answers[i]===q.a)score++});const percent=Math.round(score/questions.length*100);const item={date:new Date().toISOString(),exam:$("exam").value,subject:$("subject").value,score,total:questions.length,percent};let history=[];try{history=JSON.parse(localStorage.getItem("orynqiaPracticeHistory")||"[]")}catch{}history.unshift(item);localStorage.setItem("orynqiaPracticeHistory",JSON.stringify(history.slice(0,30)));$("examArea").style.display="none";$("result").style.display="block";$("result").innerHTML=`<h2 style="color:var(--navy);margin-top:0">Your practice result</h2><div class="score">${score}/${questions.length}</div><p><strong>${percent}%</strong> · ${percent>=70?"Good work! Keep practising.":"Keep learning. Review the explanations below."}</p><p class="muted small">${item.exam} · ${item.subject} · ${new Date(item.date).toLocaleString()}</p><h3>Answer review</h3>`+questions.map((q,i)=>`<div class="review"><strong>${i+1}. ${q.q}</strong><p class="${answers[i]===q.a?"correct":"wrong"}">${answers[i]===undefined?"Not answered":answers[i]===q.a?"Correct":"Your answer: "+q.o[answers[i]]} · Correct answer: ${String.fromCharCode(65+q.a)}. ${q.o[q.a]}</p><div class="explanation"><strong>Explanation:</strong> ${q.e}</div></div>`).join("")+`<button class="primary" onclick="location.reload()">Practise again</button>`;window.scrollTo(0,0)}
+$("start").addEventListener("click",()=>{remaining=Number($("duration").value)*60;current=0;answers={};finished=false;$("setup").style.display="none";$("result").style.display="none";$("examArea").style.display="grid";$("examTitle").textContent=$("exam").value+" · "+$("subject").value;render();tick();clock=setInterval(tick,1000);window.scrollTo(0,0)});
+$("prev").addEventListener("click",()=>{if(current>0){current--;render()}});$("next").addEventListener("click",()=>{if(current<questions.length-1){current++;render()}else $("navigator").scrollIntoView({behavior:"smooth"})});$("submit").addEventListener("click",()=>{if(confirm("Submit your test now?"))submitTest()});
+</script>
+</body></html>
