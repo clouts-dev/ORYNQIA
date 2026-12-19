@@ -2,7 +2,7 @@
 -- Free tier: first 10 published original practice questions.
 -- Premium tier: all published, rights-cleared questions in this prescribed-text set.
 alter table public.exam_questions
-  add column if not exists access_level text not null default 'free'
+  add column if not exists access_level text not null default 'premium'
   check (access_level in ('free','premium'));
 
 with ranked as (
