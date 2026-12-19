@@ -63,17 +63,18 @@ async function loadQuestions(){
  activeSubjects=picked;
  if(prescribed){$('exam').value='JAMB UTME';}
  $('start').disabled=true;setStatus('Checking your membership and loading available questions…');
-  const {data:{user}}=await db.auth.getUser();
-  isPremium=false;
-  if(user){const {data:subs}=await db.from('subscriptions').select('status,ends_at').eq('user_id',user.id).eq('status','active').limit(10);isPremium=(subs||[]).some(s=>!s.ends_at||new Date(s.ends_at)>new Date());}
-  
  try{
+  const {data:{user},error:authError}=await db.auth.getUser();
+  if(authError)throw authError;
+  isPremium=false;
+  if(user){const {data:subs,error:subError}=await db.from('subscriptions').select('status,ends_at').eq('user_id',user.id).eq('status','active').limit(10);if(subError)throw subError;isPremium=(subs||[]).some(s=>!s.ends_at||new Date(s.ends_at)>new Date());}
+
   let query=db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation').eq('is_published',true).in('rights_status',['licensed','permission_granted','original','public_domain']).eq('exam',$('exam').value).in('subject',picked).order('year',{ascending:false}).limit(100);
-  if(prescribed)query=query.eq('year',2027).like('source_name','Wounds to Wings%');
+  if(prescribed)query=query.eq('year',2027).eq('subject','Literature-in-English');
   const {data,error}=await query;
   if(error)throw error;
   const valid=(data||[]).map(q=>({...q,options:[q.option_a,q.option_b,q.option_c,q.option_d,q.option_e].filter(v=>v!==null&&v!==undefined&&String(v).trim()!==''),answer:correctIndex(q.correct_option)})).filter(q=>q.question_text&&q.answer>=0&&q.options.length>=2);
-  if(!valid.length){setStatus('No published, rights-cleared questions are available yet for this exam and subject combination. Please choose another combination or check back after questions are added.',true);return;}
+  if(!valid.length){setStatus(prescribed?'The Wounds to Wings questions are in the database, but this account is not receiving any rows from the question-access policy. Please contact ORYNQIA support or try signing out and back in.':'No published, rights-cleared questions are available yet for this exam and subject combination. Please choose another combination or check back after questions are added.',true);return;}
   questions=shuffle(valid);current=0;answers={};finished=false;remaining=Number($('duration').value)*60;
   $('setup').style.display='none';$('result').style.display='none';$('examArea').style.display='grid';
   $('examTitle').textContent=$('exam').value+' · '+(prescribed?'Wounds to Wings — Literature-in-English':picked.join(', '));setStatus(prescribed?(isPremium?'Premium access: all available Wounds to Wings questions loaded.':'Free access: your available Wounds to Wings preview questions are loaded.'):'');
