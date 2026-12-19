@@ -1,1 +1,48 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=https://one.orynqia.name.ng/?return=https%3A%2F%2Forynqia.name.ng%2Fdashboard.html"><title>Continue to ONE Account</title><script>location.replace('https://one.orynqia.name.ng/?return='+encodeURIComponent('https://orynqia.name.ng/dashboard.html'));</script></head><body><p>Continue to <a href="https://one.orynqia.name.ng/">ONE Account</a> to sign in or register.</p></body></html>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102c42">
+<title>ORYNQIA — Sign in or Register</title>
+<style>
+:root{--navy:#102c42;--teal:#13a69d;--ink:#172d3c;--muted:#71808b;--line:#e5edf0}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 15%,#e1f3f0,transparent 34%),linear-gradient(135deg,#edf4f7,#f9fbfc);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);display:grid;place-items:center;padding:22px}a{color:var(--teal);text-decoration:none}.card{width:min(100%,480px);background:#fff;border:1px solid var(--line);border-radius:23px;padding:31px;box-shadow:0 20px 65px #17384b14}.brand{display:flex;align-items:center;gap:11px;font-weight:950;color:var(--navy);font-size:1.25rem;letter-spacing:-.04em}.logo{height:42px;width:42px;border-radius:14px;background:linear-gradient(145deg,#123c57,#16aaa0);color:white;display:grid;place-items:center;font-size:1.1rem}.eyebrow{font-size:.68rem;letter-spacing:.15em;font-weight:950;color:var(--teal);margin-top:26px}h1{font-size:1.85rem;letter-spacing:-.055em;color:var(--navy);margin:7px 0}.intro{color:var(--muted);font-size:.88rem;line-height:1.65;margin:0 0 22px}.tabs{display:flex;gap:8px;margin-bottom:18px}.tabs button{flex:1;padding:11px;border:1px solid var(--line);border-radius:10px;background:#f7fafb;color:#526775;font-weight:850;cursor:pointer}.tabs button.active{background:var(--navy);color:white;border-color:var(--navy)}label{display:block;font-size:.78rem;font-weight:850;color:#344b5b;margin:14px 0 7px}input{width:100%;padding:13px;border:1px solid #dce5e9;border-radius:10px;font:inherit;font-size:.9rem}input:focus{outline:2px solid #c7e9e5;border-color:var(--teal)}.submit{width:100%;padding:13px;border:0;border-radius:10px;background:var(--teal);color:white;font-weight:900;margin-top:19px;cursor:pointer}.submit:disabled{opacity:.6;cursor:wait}.links{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:.78rem}.msg{display:none;padding:12px;border-radius:10px;background:#edf5f8;color:#365363;font-size:.82rem;line-height:1.55;margin-top:16px}.msg.error{background:#fff0ef;color:#9b2c24}.msg.success{background:#eaf8f1;color:#17623e}.fine{font-size:.72rem;color:#8a989f;line-height:1.55;margin-top:21px}.service{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px}.service span{font-size:.68rem;font-weight:800;color:#526b78;background:#f0f6f7;padding:7px 9px;border-radius:30px}.footer{margin-top:23px;font-size:.76rem;color:#839199;text-align:center}@media(max-width:480px){.card{padding:23px}}
+</style></head><body>
+<main class="card">
+<a class="brand" href="https://orynqia.name.ng"><span class="logo">1</span> ORYNQIA</a>
+<div class="eyebrow">ONE ORYNQIA ACCOUNT</div>
+<h1 id="heading">Create your ORYNQIA account</h1>
+<p class="intro" id="intro">Use one student account across ORYNQIA, CLOVEN AI, CBT practice and the learning services connected to our platform.</p>
+<div id="formPanel">
+<div class="tabs"><button id="signupTab" class="active" type="button">Sign up</button><button id="loginTab" type="button">Log in</button></div>
+<form id="authForm">
+<div id="nameField"><label for="name">Full name</label><input id="name" type="text" autocomplete="name" maxlength="100" placeholder="Your full name"></div>
+<label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+<label for="password">Password</label><input id="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
+<button class="submit" id="submitBtn" type="submit">Create account</button>
+</form>
+<div class="links"><a href="#" id="forgot">Forgot password?</a><a href="https://orynqia.name.ng">Back to ORYNQIA</a></div>
+</div>
+<div id="message" class="msg" role="status" aria-live="polite"></div>
+<div class="service"><span>ORYNQIA</span><span>CLOVEN AI</span><span>CBT Practice</span><span>Student services</span></div>
+<p class="fine">Your account is securely managed by ORYNQIA. Register on the main ORYNQIA website and use your account across connected services. Never share your password or verification code.</p>
+<div class="footer">ORYNQIA Account</div>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const supabase=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);let mode='signup';
+const params=new URLSearchParams(location.search);
+const allowedOrigins=['https://orynqia.name.ng','https://clovenai.orynqia.name.ng'];
+function getReturn(){let raw=params.get('return')||'https://orynqia.name.ng/dashboard.html';try{const u=new URL(raw);if(!allowedOrigins.includes(u.origin))return 'https://orynqia.name.ng/dashboard.html';return u.href}catch{return 'https://orynqia.name.ng/dashboard.html'}}
+const returnUrl=getReturn();
+function msg(t,type=''){ $('message').textContent=t;$('message').className='msg '+type;$('message').style.display='block'}
+function handoff(session){if(!session?.access_token||!session?.refresh_token)return;const target=new URL(returnUrl);target.hash=new URLSearchParams({access_token:session.access_token,refresh_token:session.refresh_token,token_type:'bearer',type:'signup'}).toString();location.replace(target.href)}
+function setMode(m){mode=m;$('signupTab').classList.toggle('active',m==='signup');$('loginTab').classList.toggle('active',m==='login');$('nameField').style.display=m==='signup'?'block':'none';$('name').required=m==='signup';$('heading').textContent=m==='signup'?'Create your ORYNQIA account':'Welcome back';$('intro').textContent=m==='signup'?'Use one student account across ORYNQIA, CLOVEN AI, CBT practice and connected learning services.':'Log in once and continue to the ORYNQIA service you were visiting.';$('submitBtn').textContent=m==='signup'?'Create account':'Log in';$('password').autocomplete=m==='signup'?'new-password':'current-password';$('message').style.display='none'}
+$('signupTab').addEventListener('click',()=>setMode('signup'));$('loginTab').addEventListener('click',()=>setMode('login'));
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('submitBtn');btn.disabled=true;btn.textContent='Please wait…';try{const email=$('email').value.trim(),password=$('password').value;if(mode==='signup'){const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:$('name').value.trim()},emailRedirectTo:location.origin+'/auth.html?return='+encodeURIComponent(returnUrl)}});if(error)throw error;if(data.session){msg('Your account is ready. Taking you back to your service…','success');handoff(data.session)}else{msg('Your account has been created. Check your email and click the confirmation link. You will return here to complete sign-in.','success')}}else{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;msg('Login successful. Redirecting securely…','success');handoff(data.session)}}catch(e){msg(e.message||'Something went wrong. Please try again.','error')}finally{btn.disabled=false;btn.textContent=mode==='signup'?'Create account':'Log in'}});
+$('forgot').addEventListener('click',async e=>{e.preventDefault();const email=$('email').value.trim();if(!email){msg('Enter your email address above first, then click Forgot password.','error');$('email').focus();return}try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/auth.html?return='+encodeURIComponent(returnUrl)+'&mode=reset'});if(error)throw error;msg('If an account exists for that email, a password reset link has been sent. Check your inbox.','success')}catch(e){msg(e.message,'error')}});
+if(params.get('mode')==='reset'){ $('heading').textContent='Choose a new password';$('intro').textContent='Enter a new password for your ORYNQIA account.';$('formPanel').innerHTML='<form id="resetForm"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="8" required placeholder="At least 8 characters"><button class="submit" type="submit">Update password</button></form>';document.getElementById('resetForm').addEventListener('submit',async e=>{e.preventDefault();const {data,error}=await supabase.auth.updateUser({password:document.getElementById('newPassword').value});if(error)msg(error.message,'error');else{msg('Password updated. You can now log in.','success');setMode('login')}})}
+const {data:{session}}=await supabase.auth.getSession();
+if(session&&location.hash.includes('access_token')){handoff(session)}
+else if(session&&!params.has('mode')){handoff(session)}
+if(params.get('mode')==='login')setMode('login');
+if(location.hash.includes('error_description'))msg(decodeURIComponent(location.hash.split('error_description=')[1]?.split('&')[0]||'Email confirmation failed.'),'error');
+</script></body></html>
