@@ -50,7 +50,7 @@ const streams={
 };
 let questions=[],current=0,answers={},remaining=1800,clock=null,finished=false,activeSubjects=[];
 let isPremium=false;
-function fillSubjects(){const choices=streams[$('stream').value];for(let n=1;n<=4;n++){const el=$('subject'+n),old=el.value;el.innerHTML='<option value="">Choose subject</option>'+choices.map(s=>'<option>'+s+'</option>').join('');if(choices.includes(old))el.value=old;}}
+function fillSubjects(){const choices=streams[$('stream').value];for(let n=1;n<=4;n++){const el=$('subject'+n),old=el.value;el.innerHTML='<option value="">Choose subject</option>'+choices.map(s=>'<option>'+s+'</option>').join('');if(choices.includes(old))el.value=old;else if(n===1&&$('practiceMode').value==='single')el.value=choices[0];}}
 function selectedSubjects(){return [1,2,3,4].map(n=>$('subject'+n).value).filter(Boolean)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function setStatus(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
