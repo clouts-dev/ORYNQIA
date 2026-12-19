@@ -6,14 +6,21 @@
 <header class="top"><div class="nav"><a class="brand" href="./index.html">ORYNQIA</a><div class="navlinks"><a href="./cbt.html">CBT Practice</a><a href="./index.html">Website</a><button id="logout" class="ghost">Log out</button></div></div></header>
 <main class="wrap" id="app"><div class="notice">Loading your student dashboard…</div></main>
 <script type="module">
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const supabase=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF');
+let supabase;
+try {
+ const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+ supabase=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+} catch (e) {
+ document.getElementById('app').innerHTML='<div class="notice error"><b>Dashboard could not connect.</b><br>The Supabase client library did not load. Check your internet connection, then refresh this page.</div>';
+ throw e;
+}
 const app=document.getElementById('app');let user=null,attempts=[];
 const exams=['JAMB UTME','WAEC','NECO','GCE','Post-UTME','SAT','TOEFL'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function notice(s,type=''){const el=document.getElementById('notice');if(el){el.textContent=s;el.className='notice '+type;el.classList.remove('hidden')}}
 async function init(){
- const {data:{session}}=await supabase.auth.getSession();if(!session){location.href='./auth.html';return}user=session.user;
+ const sessionResult=await Promise.race([supabase.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('The sign-in check took too long. Please refresh and sign in again.')),12000))]);
+ const session=sessionResult?.data?.session;if(!session){location.href='./auth.html';return}user=session.user;
  const [{data:profile,error:pErr},{data:hist,error:hErr},{data:subs},{data:materials}]=await Promise.all([
   supabase.from('profiles').select('*').eq('id',user.id).maybeSingle(),
   supabase.from('practice_attempts').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),
@@ -41,5 +48,5 @@ async function init(){
 async function saveProfile(e){e.preventDefault();const full_name=document.getElementById('fullName').value.trim(),target_exam=document.getElementById('targetExam').value;const {error}=await supabase.from('profiles').upsert({id:user.id,full_name,target_exam,updated_at:new Date().toISOString()});notice(error?'Could not save profile: '+error.message:'Your profile has been saved.',''+(error?'error':'success'))}
 async function downloadMaterial(id){const {data:m,error}=await supabase.from('study_materials').select('file_path,title').eq('id',id).single();if(error){notice(error.message,'error');return}const {data,error:storageError}=await supabase.storage.from('study-pdfs').createSignedUrl(m.file_path,60);if(storageError){notice('Download unavailable. Check premium access and PDF storage settings. '+storageError.message,'error');return}const a=document.createElement('a');a.href=data.signedUrl;a.download=m.title||'orynqia-study-material';a.click()}
 document.getElementById('logout').addEventListener('click',async()=>{await supabase.auth.signOut();location.href='./auth.html'});
-init().catch(e=>{app.innerHTML='<div class="notice error">Unable to load dashboard: '+esc(e.message)+'</div>'});
+init().catch(e=>{app.innerHTML='<div class="notice error"><b>Unable to load your dashboard.</b><br>'+esc(e?.message||'An unexpected error occurred.')+'<p><button onclick="location.reload()">Try again</button> <a class="btn ghost" href="./auth.html">Sign in again</a></p></div>'});
 </script></body></html>
