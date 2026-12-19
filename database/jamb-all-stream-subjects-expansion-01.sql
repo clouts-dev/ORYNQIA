@@ -37,11 +37,5 @@ values
 ('JAMB UTME',2026,'Store Management','Inventory control','The document used to request goods from a store for use by a department is commonly called a _____.','stores requisition','invoice','statement of account','credit note',null,'A','A stores requisition authorises or requests the issue of items from the store.','ORYNQIA Original Practice','original',true,'free'),
 ('JAMB UTME',2026,'Bookkeeping','Double-entry','In double-entry bookkeeping, every transaction affects at least _____.','one account only','two accounts','five accounts','no account',null,'B','Each transaction has equal debit and credit effects in at least two accounts.','ORYNQIA Original Practice','original',true,'free');
 
--- Ensure all ORYNQIA-created JAMB practice questions in this batch are free.
-UPDATE public.exam_questions
-SET access_level = 'free'
-WHERE exam = 'JAMB UTME'
-  AND source_name = 'ORYNQIA Original Practice'
-  AND subject IN ('Physics','Agricultural Science','Geography','Further Mathematics','Computer Studies','Technical Drawing','Health Science','Animal Husbandry','Food and Nutrition','Physical and Health Education','Literature-in-English','Government','Christian Religious Studies','Islamic Religious Studies','History','Civic Education','French','Arabic','Music','Visual Arts','Home Management','Economics','Commerce','Financial Accounting','Office Practice','Marketing','Business Studies','Insurance','Store Management','Bookkeeping');
 
 commit;
