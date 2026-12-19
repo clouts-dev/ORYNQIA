@@ -18,7 +18,23 @@
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const sb=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const {data:{session}}=await sb.auth.getSession();
+// Complete the central ORYNQIA token handoff before checking the session.
+const hashParams = new URLSearchParams(location.hash.startsWith('#') ? location.hash.slice(1) : location.hash);
+let session = null;
+if (hashParams.get('access_token') && hashParams.get('refresh_token')) {
+  const { data, error } = await sb.auth.setSession({
+    access_token: hashParams.get('access_token'),
+    refresh_token: hashParams.get('refresh_token')
+  });
+  if (!error) {
+    session = data.session;
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+}
+if (!session) {
+  const { data } = await sb.auth.getSession();
+  session = data.session;
+}
 let activeMode='general';
 let activeConversation=null;
 const messageInput=document.getElementById('message');
