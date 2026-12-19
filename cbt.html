@@ -12,19 +12,19 @@
 <body>
 <header><div class="nav"><a class="brand" href="./">ORYNQIA</a><a href="./">← Back to homepage</a></div></header>
 <main>
-<section class="intro"><h1>CBT Practice Centre</h1><p>Choose an examination, academic stream and four subjects. Practise with published questions from the ORYNQIA question bank, then review your score and explanations. Free accounts can practise up to 10 Wounds to Wings questions; Premium members unlock the full available set.</p></section>
+<section class="intro"><h1>CBT Practice Centre</h1><p>Choose an examination, academic stream and either one subject or four subjects. Practise with published questions from the ORYNQIA question bank, then review your score and explanations. Free accounts can practise up to 10 Wounds to Wings questions; Premium members unlock the full available set.</p></section>
 <section class="panel" id="setup">
 <h2 style="margin-top:0;color:var(--navy)">Set up your practice</h2>
-<div class="field" style="margin-bottom:16px"><label for="practiceMode">Practice type</label><select id="practiceMode"><option value="general">General CBT — four subjects</option><option value="wounds">Wounds to Wings — Literature-in-English</option></select></div>
+<div class="field" style="margin-bottom:16px"><label for="practiceMode">Practice type</label><select id="practiceMode"><option value="general">General CBT — four subjects</option><option value="single">Single-subject practice</option><option value="wounds">Wounds to Wings — Literature-in-English</option></select></div>
 <div class="setup">
 <div class="field"><label for="exam">Examination</label><select id="exam"><option>JAMB UTME</option><option>WAEC</option><option>NECO</option><option>GCE</option><option>Post-UTME</option><option>SAT</option><option>TOEFL</option></select></div>
 <div id="generalFields" style="display:contents">
 <div class="field"><label for="stream">Academic stream</label><select id="stream"><option value="Science">Science</option><option value="Art">Art / Humanities</option><option value="Commercial">Commercial</option><option value="General">General</option></select></div>
 <div class="field"><label for="duration">Time limit</label><select id="duration"><option value="5">5 minutes (quick test)</option><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="60">60 minutes</option></select></div>
-<div class="field"><label for="subject1">Subject 1</label><select id="subject1"></select></div>
-<div class="field"><label for="subject2">Subject 2</label><select id="subject2"></select></div>
-<div class="field"><label for="subject3">Subject 3</label><select id="subject3"></select></div>
-<div class="field"><label for="subject4">Subject 4</label><select id="subject4"></select></div>
+<div class="field subject-field"><label for="subject1">Subject 1</label><select id="subject1"></select></div>
+<div class="field subject-field" id="subject2Field"><label for="subject2">Subject 2</label><select id="subject2"></select></div>
+<div class="field subject-field" id="subject3Field"><label for="subject3">Subject 3</label><select id="subject3"></select></div>
+<div class="field subject-field" id="subject4Field"><label for="subject4">Subject 4</label><select id="subject4"></select></div>
 </div>
 </div>
 <button class="primary start" id="start">Load questions and start CBT</button>
@@ -43,10 +43,10 @@ import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2
 const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF');
 const $=id=>document.getElementById(id);
 const streams={
- Science:['Use of English','Mathematics','Biology','Chemistry','Physics','Agricultural Science','Geography','Further Mathematics','Computer Studies'],
- Art:['Use of English','Literature in English','Government','Christian Religious Studies','Islamic Religious Studies','History','Geography','Civic Education','French'],
- Commercial:['Use of English','Mathematics','Economics','Commerce','Financial Accounting','Government','Geography','Office Practice'],
- General:['Use of English','Mathematics','Civic Education','General Studies','Biology','Economics','Government','Geography']
+ Science:['Use of English','Mathematics','Biology','Chemistry','Physics','Agricultural Science','Geography','Further Mathematics','Computer Studies','Technical Drawing','Health Science','Animal Husbandry','Food and Nutrition','Physical and Health Education'],
+ Art:['Use of English','Literature-in-English','Government','Christian Religious Studies','Islamic Religious Studies','History','Geography','Civic Education','French','Arabic','Music','Visual Arts','Home Management'],
+ Commercial:['Use of English','Mathematics','Economics','Commerce','Financial Accounting','Government','Geography','Office Practice','Marketing','Business Studies','Insurance','Store Management','Bookkeeping'],
+ General:['Use of English','Mathematics','Biology','Chemistry','Physics','Agricultural Science','Economics','Commerce','Financial Accounting','Government','Literature-in-English','Christian Religious Studies','Islamic Religious Studies','History','Geography','Civic Education','Computer Studies','French','Further Mathematics','Technical Drawing']
 };
 let questions=[],current=0,answers={},remaining=1800,clock=null,finished=false,activeSubjects=[];
 let isPremium=false;
@@ -57,9 +57,11 @@ function setStatus(message,error=false){$('status').textContent=message;$('statu
 function correctIndex(value){const s=String(value??'').trim().toUpperCase();if(['A','B','C','D','E'].includes(s))return s.charCodeAt(0)-65;const n=Number(s);return Number.isInteger(n)&&n>=0&&n<=4?n:-1;}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function loadQuestions(){
- const prescribed=$('practiceMode').value==='wounds';
+ const mode=$('practiceMode').value;
+ const prescribed=mode==='wounds';
  const picked=prescribed?['Literature-in-English']:selectedSubjects();
- if(!prescribed&&(picked.length!==4||new Set(picked).size!==4)){setStatus('Please choose four different subjects from your academic stream.',true);return;}
+ const required=mode==='single'?1:4;
+ if(!prescribed&&(picked.length!==required||(mode==='general'&&new Set(picked).size!==4))){setStatus(mode==='single'?'Please choose one subject.':'Please choose four different subjects from your academic stream.',true);return;}
  activeSubjects=picked;
  if(prescribed){$('exam').value='JAMB UTME';}
  $('start').disabled=true;setStatus('Checking your membership and loading available questions…');
@@ -92,7 +94,7 @@ async function submitTest(){if(finished)return;finished=true;clearInterval(clock
  $('again').addEventListener('click',()=>location.reload());window.scrollTo(0,0);
 }
 $('stream').addEventListener('change',fillSubjects);fillSubjects();
-$('practiceMode').addEventListener('change',()=>{const prescribed=$('practiceMode').value==='wounds';$('generalFields').style.display=prescribed?'none':'contents';if(prescribed){$('exam').value='JAMB UTME';$('exam').disabled=true;setStatus('Wounds to Wings practice uses JAMB Literature-in-English questions. Free students can access 10 questions; Premium students can access the full available set.');}else{$('exam').disabled=false;setStatus('Choose four different subjects. Questions will be loaded from the live ORYNQIA database.');}});
+$('practiceMode').addEventListener('change',()=>{const prescribed=$('practiceMode').value==='wounds';$('generalFields').style.display=prescribed?'none':'contents';if(prescribed){$('exam').value='JAMB UTME';$('exam').disabled=true;setStatus('Wounds to Wings practice uses JAMB Literature-in-English questions. Free students can access 10 questions; Premium students can access the full available set.');}else{$('exam').disabled=false;const single=$('practiceMode').value==='single';for(let n=2;n<=4;n++)$('subject'+n+'Field').style.display=single?'none':'block';setStatus(single?'Choose one subject to practise.':'Choose four different subjects. Questions will be loaded from the live ORYNQIA database.');}});
 $('start').addEventListener('click',loadQuestions);$('prev').addEventListener('click',()=>{if(current>0){current--;render()}});$('next').addEventListener('click',()=>{if(current<questions.length-1){current++;render()}else $('navigator').scrollIntoView({behavior:'smooth'})});$('submit').addEventListener('click',()=>{if(confirm('Submit your test now?'))submitTest();});
 </script>
 </body></html>
