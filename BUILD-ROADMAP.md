@@ -170,3 +170,8 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Map and test existing profile, course, marketplace, payment, question-bank, support and social data flows before adding overlapping tables.
 - Implement missing user-to-user connections, private messaging, notifications and moderation using the existing central Supabase identity.
 - Continue replacing preview-only pages with database-backed workflows; do not count a page as complete until its authorization, data writes, empty/error states and end-to-end tests pass.
+
+### Database policy performance optimisation — 20 December 2026
+- Updated seven existing RLS policies across payments, subscriptions and support tickets/replies to wrap `auth.uid()` in a scalar subquery. This preserves each policy's ownership/admin checks while allowing PostgreSQL to evaluate the auth function once per statement rather than once per row.
+- Re-ran Supabase issue checks. The `auth_rls_initplan` warning group is no longer present.
+- Remaining findings: leaked-password protection is disabled in Auth settings; multiple-permissive-policy warnings remain across several established admin/user workflows. Those policies are not being blindly merged because their combined predicates need table-by-table authorization review.
