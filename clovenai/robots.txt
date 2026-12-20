@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://clovenai.orynqia.name.ng/sitemap.xml
