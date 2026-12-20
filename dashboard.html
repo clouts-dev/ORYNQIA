@@ -97,6 +97,7 @@ footer{color:#7183a8}
 :root:not(.theme-light) .notice.success{background:#103b36;color:#baf7df}
 @media(max-width:700px){:root:not(.theme-light) .sidebar{background:#070d20;border-color:#17284b}}
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
 </head>
 <body>
 <div class="orynqia-whatsapp-channel" role="region" aria-label="ORYNQIA WhatsApp channel" style="width:100%;margin:0;padding:11px 16px;text-align:center;font:600 14px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:#174c32;background:#eaf8ef;border-bottom:1px solid #cdebd7;"><span>Stay connected with ORYNQIA — </span><a href="https://whatsapp.com/channel/0029VbElSoe05MUjAHctg51H" target="_blank" rel="noopener noreferrer" style="display:inline-block;color:#087b45;font-weight:850;text-decoration:underline;">Join our WhatsApp Channel ↗</a></div>
@@ -234,4 +235,5 @@ document.getElementById('cookieReject').addEventListener('click',()=>{localStora
 document.getElementById('cookieManage').addEventListener('click',()=>{hideCookieBanner();document.getElementById('accountNav').click()});
 </script>
 
-<aside class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie preferences" aria-live="polite"><strong>ORYNQIA uses cookies</strong><p>We use essential storage to keep your account secure and remember your session. With your permission, optional analytics cookies may help us improve the learning experience. You can change this choice anytime in Account settings.</p><div class="cookie-actions"><button class="accept" id="cookieAccept">Accept all</button><button class="reject" id="cookieReject">Reject optional</button><button class="settings" id="cookieManage">Manage choices</button></div></aside><script src="./assets/orynqia-experience.js" defer></script></body></html>
+<aside class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie preferences" aria-live="polite"><strong>ORYNQIA uses cookies</strong><p>We use essential storage to keep your account secure and remember your session. With your permission, optional analytics cookies may help us improve the learning experience. You can change this choice anytime in Account settings.</p><div class="cookie-actions"><button class="accept" id="cookieAccept">Accept all</button><button class="reject" id="cookieReject">Reject optional</button><button class="settings" id="cookieManage">Manage choices</button></div></aside><script src="./assets/orynqia-experience.js" defer></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(e=>console.warn('ORYNQIA offline support unavailable:',e)));}</script>
+</body></html>
