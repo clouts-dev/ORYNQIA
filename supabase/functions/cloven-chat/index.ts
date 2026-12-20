@@ -129,7 +129,7 @@ Deno.serve(async (req) => {
   let isPremium = false;
   const { data: subscriptionRows, error: subscriptionError } = await supabase
     .from("subscriptions")
-    .select("status,ends_at,plan_name")
+    .select("status,starts_at,ends_at,plan_name")
     .eq("user_id", user.id)
     .eq("status", "active")
     .order("ends_at", { ascending: false })
@@ -137,8 +137,10 @@ Deno.serve(async (req) => {
   if (subscriptionError) {
     console.error("[CLOVEN AI] Subscription check failed:", subscriptionError.message);
   } else {
-    isPremium = (subscriptionRows || []).some((item: { status: string; ends_at: string | null }) =>
-      item.status === "active" && (!item.ends_at || new Date(item.ends_at).getTime() > Date.now())
+    isPremium = (subscriptionRows || []).some((item: { status: string; starts_at: string | null; ends_at: string | null }) =>
+      item.status === "active" &&
+      (!item.starts_at || new Date(item.starts_at).getTime() <= Date.now()) &&
+      (!item.ends_at || new Date(item.ends_at).getTime() > Date.now())
     );
   }
 
