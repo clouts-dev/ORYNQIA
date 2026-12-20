@@ -49,6 +49,10 @@ body.theme-light .brand,body.theme-light .section h2,body.theme-light .tile stro
 .section-head h2,.tile strong,.service strong,.right-panel h2,.hero h1,.hero h2{color:#fff!important}
 body.theme-light .hero,body.theme-light .hero-card,body.theme-light .maincol,body.theme-light .content,body.theme-light .section,body.theme-light .tile,body.theme-light .service,body.theme-light .panel,body.theme-light .right-panel,body.theme-light .sidebar,body.theme-light .side-nav{background:#fff!important;color:#1d2b45!important;border-color:#e2e9f2!important}
 body.theme-light .section-head h2,body.theme-light .tile strong,body.theme-light .service strong,body.theme-light .right-panel h2,body.theme-light .hero h1,body.theme-light .hero h2{color:#12345c!important}
+
+/* Reopen the full promotions carousel after dismissing it */
+.campaign-reopen{position:fixed;right:18px;bottom:18px;z-index:120;background:linear-gradient(100deg,#075cff,#159cff);color:#fff;border:1px solid #66baff;border-radius:999px;padding:12px 17px;font-weight:900;box-shadow:0 8px 30px #006cff55;cursor:pointer}
+.campaign-reopen:hover{filter:brightness(1.12);transform:translateY(-1px)}
 </style>
 <script>if(location.hostname.toLowerCase()==="clovenai.orynqia.name.ng"&&!location.pathname.startsWith("/clovenai/")){location.replace("/clovenai/"+location.search+location.hash);}if(location.hostname.toLowerCase()==="one.orynqia.name.ng"){location.replace("https://orynqia.name.ng/auth.html");}</script>
 <style>.blot-splash{position:fixed;inset:0;z-index:3000;background:radial-gradient(ellipse at 50% 35%,#071b50 0%,#03091d 48%,#01030b 100%);display:grid;place-items:center;color:#fff;opacity:1;transition:opacity .45s ease}.blot-splash.hide{opacity:0;pointer-events:none}.blot-splash-inner{text-align:center;padding:25px}.blot-splash-mark{width:72px;height:72px;margin:0 auto 20px;border:2px solid #75bdff;border-radius:22px;display:grid;place-items:center;font-size:30px;font-weight:950;box-shadow:0 0 45px #2874e566}.blot-splash h1{font-size:clamp(30px,7vw,54px);letter-spacing:2px;margin:0}.blot-splash p{color:#a9caff!important;letter-spacing:4px;font-size:11px;font-weight:900;margin-top:12px} .blot-splash{background:radial-gradient(ellipse at 50% 35%,#071b50 0%,#03091d 48%,#01030b 100%)}.blot-loading{width:min(260px,70vw);height:5px;background:#1b2e59;border-radius:9px;margin:26px auto 12px;overflow:hidden}.blot-loading span{display:block;height:100%;width:0;background:linear-gradient(90deg,#087bff,#55d5ff);animation:blotLoad 5s linear forwards}@keyframes blotLoad{to{width:100%}}.blot-splash small{color:#a9caff;letter-spacing:.5px}</style>
@@ -269,6 +273,7 @@ body.theme-light{background:#f4f7ff!important;color:#102044!important}body.theme
  </div>
 </div>
 
+<button class="campaign-reopen" id="campaignReopen" type="button">✦ Explore promotions</button>
 <script>
 (function(){
  const overlay=document.getElementById('campaignOverlay');if(!overlay)return;
@@ -276,6 +281,7 @@ body.theme-light{background:#f4f7ff!important;color:#102044!important}body.theme
  let current=0;
  function show(n){current=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('active',i===current));dots.forEach((d,i)=>d.classList.toggle('active',i===current));}
  function close(){overlay.classList.remove('open')}
+ const reopen=document.getElementById('campaignReopen');if(reopen)reopen.addEventListener('click',()=>{show(0);overlay.classList.add('open')});
  document.getElementById('campaignClose').addEventListener('click',close);
  document.getElementById('campaignNext').addEventListener('click',()=>show(current+1));
  document.getElementById('campaignPrev').addEventListener('click',()=>show(current-1));
