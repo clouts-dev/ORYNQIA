@@ -181,3 +181,14 @@ Do not mark any next-phase item complete until its database, access policies, UI
 
 ### Central account and identity
 - **Profile bootstrap implemented:** the existing central `auth.html` account flow now safely creates a missing `public.profiles` row after signup, login, and email-confirmation session recovery. It uses the existing profile table and insert-only conflict handling, preserving profile details already saved by the user. Live end-to-end signup/login verification remains pending.
+
+
+### Student Connect — implementation update, 20 December 2026
+- Added a dedicated `student-connect.html` workspace linked from the ecosystem dashboard and community navigation.
+- Added an opt-in directory backed by `student_directory`. It is off by default and exposes only the fields the student deliberately submits; email, phone and private `profiles` records are not queried by the directory.
+- Added connection requests with recipient-only accept/decline controls, accepted-connection conversations, participant-only private messages, and database-generated notifications for requests, acceptances and messages.
+- Added RLS to all five new tables and verified it is enabled. Verified directory rows are visible only when explicitly published; connection and message policies require the relevant participant; notification reads and updates are owner-scoped.
+- Tightened column grants so clients cannot change connection sender/recipient fields or edit notification content; users can only update request status and notification read time.
+- Render deployment for commit `fc39254ebf0366742205958819df249c323db077` reached `live`.
+- Live URL: `https://orynqia.name.ng/student-connect.html`.
+- Remaining validation: test two real accounts end-to-end (opt-in, request, accept, message, notification, opt-out) and test abuse-report/moderation handling before treating the workflow as fully production-validated.
