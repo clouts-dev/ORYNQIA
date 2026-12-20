@@ -19,4 +19,4 @@ async function loadVendorOrders(){const {data,error}=await db.from('marketplace_
 $('refresh').onclick=loadProducts;$('category').onchange=loadProducts;$('search').addEventListener('keydown',e=>{if(e.key==='Enter')loadProducts()});
 $('productForm').addEventListener('submit',async e=>{e.preventDefault();if(!user){location.href='../auth.html?next='+encodeURIComponent('/services/shop.html');return}const v=Object.fromEntries(new FormData(e.target).entries());$('sellerStatus').textContent='Submitting for admin review…';const {error}=await db.from('marketplace_products').insert({vendor_id:user.id,title:v.title,description:v.description,category:v.category,price:Number(v.price),stock:Number(v.stock),image_urls:v.image_url?[v.image_url]:[],approval_status:'pending'});$('sellerStatus').textContent=error?'Could not submit: '+error.message:'Listing submitted. It will appear after admin approval.';if(!error)e.target.reset()});
 init();
-</script></body></html>
+</script><script src="./assets/orynqia-experience.js" defer></script></body></html>
