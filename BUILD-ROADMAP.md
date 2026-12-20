@@ -262,3 +262,12 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - CBT now stores only free original/public-domain question packs locally after the student successfully loads them online. Premium and licensed questions are not copied into the offline pack.
 - When offline, CBT can start from a previously saved free question pack. Offline scores are saved locally; automatic background upload of offline attempts has not yet been implemented.
 - The PWA shell and offline CBT changes reached a Render deployment marked `live`. Actual Android install prompt behaviour and airplane-mode testing still need verification on a physical Android device.
+
+
+### Textbook authoring and online reader foundation — 20 December 2026
+- Audited the existing 80-volume textbook catalogue and confirmed there were no textbook chapters before this pass. The catalogue remains draft-only until actual content is authored and reviewed.
+- Authored the first original JAMB UTME Chemistry chapter: “IUPAC Nomenclature: Naming Organic Compounds”. It includes learning objectives, parent-chain roots, numbering rules, substituents, functional-group naming patterns, worked examples and common examination errors.
+- Added 3 worked examples and 8 original self-test questions with answer explanations to the chapter record.
+- Added `textbook-reader.html` with chapter reading layout and an interactive self-test; added a “Read online” action to published textbook cards. PDF download remains available when a published volume has a stored PDF.
+- The Chemistry textbook and chapter remain unpublished drafts. This is deliberate: the current chapter read policy is administrator-only for draft volumes, and the published-chapter policy must be hardened to enforce Premium membership at the database/RLS layer before any premium chapter is published. Do not rely on browser-only membership checks as content protection.
+- Next: review the first chapter, complete database-level Premium access control for chapters, then author further syllabus-mapped chapters and generate downloadable PDFs from approved content.
