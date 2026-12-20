@@ -202,3 +202,12 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Expanded the notification panel to show the latest 50 items, filter unread notifications and mark all notifications read.
 - Database access verification: RLS enabled, policies present, authenticated select/insert grants present, anonymous select denied.
 - Remaining validation: exercise report submission and admin review with two real accounts; verify notification filtering/mark-all-read in a browser; check all report categories and invalid values are rejected by the database.
+
+
+### Student Connect user blocking — 20 December 2026
+- Added `student_user_blocks` with one-way ownership: each account can view, create and remove only its own blocks. Self-blocking and duplicate blocks are prevented.
+- Added a private-schema security-definer helper that checks both directions of a block without exposing the block list to the other account. Execution is restricted to authenticated users and the function uses a fixed `pg_catalog` search path.
+- Updated directory, connection-request, conversation and message RLS policies so either direction of a block hides the two profiles from one another and prevents new requests, conversation access and message reads/sends.
+- Added block actions on directory cards and active conversations, plus a private blocked-accounts list with unblock controls.
+- Verified policy definitions and grants: RLS enabled; authenticated users can select/insert/delete only through owner-scoped policies; anonymous table reads are denied. Security advisor still reports the previously known leaked-password protection warning; no new security finding was returned.
+- Remaining validation: test block/unblock with two real accounts and confirm existing conversation access is denied for both participants after a block; browser-level checks remain outstanding.
