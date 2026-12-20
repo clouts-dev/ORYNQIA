@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "ORYNQIA — Learn, Practise and Achieve",
+  "short_name": "ORYNQIA",
+  "description": "Exam preparation, CBT practice and learning resources.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#050817",
+  "theme_color": "#050817",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "/orynqia-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
