@@ -79,7 +79,7 @@ function init(){
  const schedule=()=>setTimeout(open,250);
  const promo=document.getElementById('campaignOverlay');
  if(promo){
-  setTimeout(()=>{if(promo.classList.contains('open')){promo.addEventListener('orynqia:promo-closed',schedule,{once:true});const observer=new MutationObserver(()=>{if(!promo.classList.contains('open')){observer.disconnect();schedule()}});observer.observe(promo,{attributes:true,attributeFilter:['class']});}else schedule();},900);
+  setTimeout(()=>{if(promo.classList.contains('open'))promo.addEventListener('orynqia:promo-closed',schedule,{once:true});else schedule();},900);
  }else setTimeout(open,900);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
