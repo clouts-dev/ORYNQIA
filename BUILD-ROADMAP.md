@@ -31,6 +31,8 @@ Never put Supabase service-role keys, Paystack secret keys, or AI provider keys 
 ## Verified implementation update — 20 December 2026
 
 ### Student dashboard and ecosystem entry points
+- **Role-aware dashboard deployed:** the main dashboard now reads the signed-in user's existing `user_roles` records and displays role labels plus only the matching vendor, tutor, courier and administrator workspace shortcuts. Entrepreneur workspace links adapt to approved entrepreneur role; general application links remain available. No duplicate role or profile tables were added.
+
 - Added a visible ORYNQIA ecosystem hub to `dashboard.html` with links to Student Community, Study Groups, Student Q&A, CBT, Past Questions, CLOVEN AI, Ecosystem Directory and Account & Settings.
 - Updated `ecosystem-dashboard.html` so Student Connect / ORYNQIA Social route to the live community centre; added direct Study Groups and Student Q&A links.
 - Added `community.html`, authenticated through the existing Supabase session (no separate registration system).
