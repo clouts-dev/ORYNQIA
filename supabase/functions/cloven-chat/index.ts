@@ -115,6 +115,24 @@ Deno.serve(async (req) => {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) return json({ error: "Your session has expired. Please sign in again." }, 401);
 
+  // Check the signed-in user's shared ORYNQIA Premium subscription on the server.
+  // If the lookup fails, keep basic chat available but fail closed for Premium features.
+  let isPremium = false;
+  const { data: subscriptionRows, error: subscriptionError } = await supabase
+    .from("subscriptions")
+    .select("status,ends_at,plan_name")
+    .eq("user_id", user.id)
+    .eq("status", "active")
+    .order("ends_at", { ascending: false })
+    .limit(10);
+  if (subscriptionError) {
+    console.error("[CLOVEN AI] Subscription check failed:", subscriptionError.message);
+  } else {
+    isPremium = (subscriptionRows || []).some((item: { status: string; ends_at: string | null }) =>
+      item.status === "active" && (!item.ends_at || new Date(item.ends_at).getTime() > Date.now())
+    );
+  }
+
   let body: { message?: string; mode?: string; conversationId?: string | null };
   try { body = await req.json(); } catch { return json({ error: "Invalid request." }, 400); }
 
@@ -194,19 +212,19 @@ Deno.serve(async (req) => {
 
   let generatedImage: { base64: string; mimeType: string; alt: string } | null = null;
   let onlineImages: Array<{ title: string; url: string; source: string; sourceUrl: string }> = [];
-  if (visual?.needed) {
+  let premiumFeatureNotice: string | null = null;\n  if (visual?.needed) {
     const imageSearch = visual.search || message.slice(0, 100);
     const tasks: Promise<void>[] = [];
-    if (cloudflareToken && cloudflareAccountId && visual.prompt) {
+    if (isPremium && cloudflareToken && cloudflareAccountId && visual.prompt) {
       tasks.push(generateEducationalImage(visual.prompt, cloudflareToken, cloudflareAccountId)
         .then((image) => { generatedImage = image; })
         .catch((error) => console.error("[CLOVEN AI] Image generation skipped:", error)));
     }
-    tasks.push(searchEducationalImages(imageSearch)
+    if (!isPremium) premiumFeatureNotice = "AI-generated educational illustrations are a Premium feature. Your free plan can still view related educational reference images.";\n    tasks.push(searchEducationalImages(imageSearch)
       .then((images) => { onlineImages = images; })
       .catch((error) => console.error("[CLOVEN AI] Image search skipped:", error)));
     await Promise.all(tasks);
   }
 
-  return json({ answer, conversationId, provider: providerUsed, generatedImage, onlineImages });
+  return json({ answer, conversationId, provider: providerUsed, membership: isPremium ? "premium" : "free", generatedImage, onlineImages, premiumFeatureNotice });
 });
