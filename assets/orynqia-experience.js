@@ -3,17 +3,28 @@ const KEY='orynqia_tour_v1_done:'+location.pathname.toLowerCase();
 const path=location.pathname.toLowerCase();
 const isAI=/clovenai/.test(path);
 const pageName=path.includes('textbooks')?'Textbook Library':path.includes('community')?'Student Community':path.includes('cbt')?'CBT Practice':path.includes('question-bank')?'Question Bank':path.includes('learn')?'Virtual Classroom':path.includes('admin')?'Admin Workspace':path.includes('pricing')?'Premium & Payments':path.includes('ecosystem')?'Ecosystem Directory':path.includes('dashboard')?'Student Dashboard':isAI?'CLOVEN AI':'ORYNQIA';
-const steps=isAI?[
+const isHome=path==='/'||path.endsWith('/index.html');
+const steps=isHome?[
+ ['Welcome to ORYNQIA','This is your learning and student-services home. This guide walks you through the homepage, dashboard shortcuts, learning tools and the wider ecosystem.'],
+ ['Main navigation','Use Home to return here, Study to explore learning resources, Test for CBT practice, Past Questions for the question bank, Dashboard for your student workspace, Account for your profile and Ecosystem to discover connected services.'],
+ ['Study and examination tools','Choose an examination and subject to prepare. Open CBT Practice for timed tests, Question Bank for topic and year-based practice, and Textbooks for study guides and formula resources.'],
+ ['Quick Study Links','The Quick Study Links panel opens the Question Bank, PDF resources, CLOVEN AI, examination and admission news, scholarships and online learning.'],
+ ['Your student account','Log in or register to access your dashboard, track your practice history, save learning progress, manage your account and see your available downloads.'],
+ ['Premium membership','Open ORYNQIA Premium to review subscription benefits and prices. Premium-only downloads and features require an active, verified subscription.'],
+ ['Discover the ecosystem','Explore student community, groups, virtual learning, campus marketplace, scholarships, opportunities, referrals, tutoring and campus delivery. Each service card opens its own page; availability labels tell you what is live or still in development.'],
+ ['Homepage promotions and help','Use the promotion cards to jump to CBT, CLOVEN AI, Premium, the ecosystem, the founder page and student opportunities. The Help button reopens this guide whenever you need it.']
+]:isAI?[
  ['Welcome to CLOVEN AI','Your academic assistant is designed to help you understand topics, practise and study more confidently.'],
  ['Choose your learning focus','Start with a subject or ask a clear question. Include your exam, topic and level for more relevant explanations.'],
+ ['Use RECENTS','Open a saved chat from RECENTS. Use the × beside a chat to delete just that conversation, or Delete all to clear all your saved chats and their messages. These actions affect only your own account.'],
  ['Learn step by step','Ask follow-up questions, request examples and tell CLOVEN AI when you need a simpler explanation.'],
- ['Keep your study organised','Use your dashboard and study tools to return to your learning activity. Always review important answers against trusted learning materials.']
+ ['Keep your study organised','Use the account and ORYNQIA dashboard links to return to your learning activity. Always review important answers against trusted learning materials.']
 ]:[
- ['Welcome to '+pageName,'This quick tour shows you the main areas and how to get help. You can replay it any time from the Help button.'],
- ['Find your next action','Use the page navigation and main action buttons to open the feature you need. On the dashboard, your learning tools and ecosystem services are grouped together.'],
+ ['Welcome to '+pageName,'This quick tour shows you the main areas and how to use this page. You can replay it any time from the Help button.'],
+ ['Find your next action','Use the page navigation, links and main action buttons to open the feature you need. Read the labels and availability notes before starting.'],
  ['Scroll through the sections','ORYNQIA reveals key content as you move down the page. Use the progress line at the top to see how far you have explored.'],
  ['Save your progress','Sign in before saving practice attempts, joining groups, enrolling in classes or managing your account.'],
- ['Need help later?','Select Help → Take a tour whenever you want to see these instructions again. You can close this guide at any time.']
+ ['Need help later?','Select Help → Take a tour whenever you want to see these instructions. You can close this guide at any time.']
 ];
 const css=`
 #orynqia-reading-progress{position:fixed;z-index:99990;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,#087bff,#26d7d0);box-shadow:0 0 12px #087bff66;pointer-events:none}
@@ -56,16 +67,20 @@ function init(){
  let index=0,previousFocus=null;
  const card=backdrop.querySelector('#orynqia-tour-card'),title=backdrop.querySelector('#orynqia-tour-title'),copy=backdrop.querySelector('#orynqia-tour-copy'),count=backdrop.querySelector('#orynqia-tour-count'),bar=backdrop.querySelector('.track span'),back=backdrop.querySelector('[data-act="back"]'),next=backdrop.querySelector('[data-act="next"]');
  function render(){const s=steps[index];count.textContent='STEP '+(index+1)+' OF '+steps.length;title.textContent=s[0];copy.textContent=s[1];bar.style.width=((index+1)/steps.length*100)+'%';back.disabled=index===0;back.style.opacity=index===0?'.45':'1';next.textContent=index===steps.length-1?'Finish':'Next'}
- function close(){backdrop.classList.remove('orynqia-open');localStorage.setItem(KEY,'1');if(previousFocus)previousFocus.focus()}
+ function close(){backdrop.classList.remove('orynqia-open');if(previousFocus)previousFocus.focus()}
  function open(){previousFocus=document.activeElement;index=0;render();backdrop.classList.add('orynqia-open');card.querySelector('.close').focus()}
  launch.addEventListener('click',open);
  backdrop.addEventListener('click',e=>{if(e.target===backdrop)close()});
  card.querySelector('.close').addEventListener('click',close);
- card.querySelector('[data-act="skip"]').addEventListener('click',()=>{localStorage.setItem(KEY,'1');close()});
+ card.querySelector('[data-act="skip"]').addEventListener('click',close);
  back.addEventListener('click',()=>{if(index>0){index--;render()}});
- next.addEventListener('click',()=>{if(index<steps.length-1){index++;render()}else{localStorage.setItem(KEY,'1');close()}});
+ next.addEventListener('click',()=>{if(index<steps.length-1){index++;render()}else close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&backdrop.classList.contains('orynqia-open'))close()});
- if(!localStorage.getItem(KEY))setTimeout(open,1400);
+ const schedule=()=>setTimeout(open,250);
+ const promo=document.getElementById('campaignOverlay');
+ if(promo){
+  setTimeout(()=>{if(promo.classList.contains('open')){promo.addEventListener('orynqia:promo-closed',schedule,{once:true});const observer=new MutationObserver(()=>{if(!promo.classList.contains('open')){observer.disconnect();schedule()}});observer.observe(promo,{attributes:true,attributeFilter:['class']});}else schedule();},900);
+ }else setTimeout(open,900);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
