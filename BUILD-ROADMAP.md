@@ -55,3 +55,58 @@ Never put Supabase service-role keys, Paystack secret keys, or AI provider keys 
 5. Admin dashboard, global search, PWA/offline sync, analytics and full security/performance test pass.
 
 Do not mark any next-phase item complete until its database, access policies, UI and end-to-end behaviour are implemented and tested.
+
+
+## Extended platform implementation update — 20 December 2026
+
+### Student dashboard / navigation
+- Applied the dark, near-black royal-blue dashboard theme based on the supplied top-bar and sidebar screenshots.
+- Added student-facing entry points for the textbook library, campus market, vendor dashboard, tutor studio, courier dashboard, entrepreneur hub, referral hub, community, groups, Q&A and administrator console (admin link is role-gated).
+- The dashboard already includes Account & Settings, theme selection, cookie consent (accept/reject/manage), profile details, email change, password change, session sign-out and preferences.
+- Homepage campaign popup now includes a student opportunities slide linking to central sign-in/registration and the opportunities hub.
+
+### Roles and permissions
+- Added `user_roles` and a private-schema admin-check function.
+- Verified the existing email-confirmed account `oluwafemoliboy@gmail.com` has the `admin` role. No password was created or changed.
+- Added role application / approval flows for tutors, vendors, campus couriers and entrepreneurs. Administrator approval grants the relevant platform role.
+- Added role-protected administrator dashboard and approval queues.
+
+### Marketplace and campus earning
+- Added `marketplace_products` and `marketplace_orders`; sellers submit listings and admins approve/reject them.
+- Order records calculate 80% vendor amount and 20% ORYNQIA platform fee. Orders remain awaiting payment until a verified payment flow is connected.
+- Added vendor dashboard.
+- Added courier applications, availability and assigned-delivery dashboard; admins can dispatch verified-paid orders to approved available couriers.
+- Added entrepreneur application hub for content creators, online teachers, affiliate marketers, digital service providers and other campus businesses.
+- No multi-level recruitment commissions are activated. Referral links can be created, but attribution, verified-payment commissions, refunds and payouts are not yet connected. Any future commission plan should reward genuine direct customer purchases, not recruitment fees or endless downline recruitment.
+
+### Virtual learning
+- Added tutor course creation, lesson notes/video links, free-course enrolment and virtual-session scheduling.
+- Added admin course approval.
+- Added student virtual classroom page.
+- Paid course checkout and video-hosting integration remain pending; paid courses are not falsely marked as paid or enrolled.
+
+### Textbooks, formulas and past-question archives
+- Added 80 planned textbook catalogue records across JAMB UTME, WAEC, NECO, NABTEB, GCE, Post-UTME, SAT and TOEFL subjects. Each has a 320-page target and remains in draft.
+- Added chapter structure for detailed lessons, formulas, worked examples and practice questions.
+- Added premium-only private Storage access for published textbook PDFs; administrators can upload PDFs and review/publish completed volumes.
+- Added question-import tracking and a CSV importer that requires source and rights status; imported questions remain unpublished until admin review.
+- Current verified question database remains 70 questions: 50 JAMB UTME records for 2026 and 20 for 2027. It does not yet contain the requested 2010–2025 archive.
+- No 300-page textbooks have been completed or published yet. The 80 catalogue records are a production plan, not completed books.
+- Created an original 11-question JAMB UTME 2026 sampler PDF in the ChatGPT conversation; it is not yet uploaded to the private ORYNQIA Storage bucket.
+
+### New routes
+- `/admin.html`
+- `/opportunities.html`
+- `/textbooks.html`
+- `/learn.html`
+- `/tutor-dashboard.html`
+- `/vendor-dashboard.html`
+- `/courier-dashboard.html`
+- Existing `/services/shop.html` rebuilt as the campus market.
+
+### Verification and outstanding work
+- JavaScript syntax checks passed for the new and modified dashboard, admin, opportunities, marketplace, textbook, tutor and learning pages.
+- Supabase RLS is enabled on all new tables and role-based access is enforced through policies.
+- Marketplace payment processing, Paystack verification for orders, seller payouts, refund workflows, referral attribution and referral commission payouts are still pending.
+- The Supabase security advisor continues to flag the pre-existing public SECURITY DEFINER function `public.rls_auto_enable()`, leaked-password protection disabled, and some existing policy/performance warnings. These require a dedicated review.
+- GitHub Actions deployment was still queued at the latest check; production deployment and live end-to-end browser testing are not yet verified.
