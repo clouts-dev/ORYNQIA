@@ -184,15 +184,15 @@ async function loadQuestions(){
    if(Array.isArray(saved?.questions)&&saved.questions.length){
     valid=saved.questions;offlineMode=true;isPremium=false;
    }else throw err;
-  }catch(cacheError){throw err;}
+  }catch(cacheError){setStatus('We could not load questions online, and no saved offline question pack is available for this selection. Connect to the internet and load these questions once first. '+(err.message||''),true);$('start').disabled=false;return;}
  }
- if(!valid.length){setStatus(prescribed?'No eligible Wounds to Wings questions are available for this account yet.':'No published, rights-cleared questions are available for this exam and subject combination yet.',true);return;}
+ if(!valid.length){setStatus(prescribed?'No eligible Wounds to Wings questions are available for this account yet.':'No published, rights-cleared questions are available for this exam and subject combination yet.',true);$('start').disabled=false;return;}
  questions=shuffle(valid);current=0;answers={};finished=false;remaining=Number($('duration').value)*60;examStartedAt=new Date();
  $('setup').style.display='none';$('result').style.display='none';$('examArea').style.display='grid';
  $('examTitle').textContent=exam+' · '+(prescribed?'Wounds to Wings — Literature-in-English':picked.join(', '));
  if(offlineMode)setStatus('Offline practice is active. These free original/public-domain questions were saved on this device. Your score will stay on this device until you reconnect.');
  else setStatus(prescribed?(isPremium?'Premium access: all available Wounds to Wings questions loaded.':'Free access: your available Wounds to Wings preview questions are loaded.'):'');
- render();updateTimer();clock=setInterval(tick,1000);window.scrollTo(0,0);
+ render();updateTimer();clock=setInterval(tick,1000);window.scrollTo(0,0);$('start').disabled=false;
 }
 function render(){const q=questions[current];$('progress').textContent='Question '+(current+1)+' of '+questions.length+' · '+q.subject+' · '+q.year;$('question').innerHTML='<div class="qtext">'+(current+1)+'. '+escapeHtml(q.question_text)+'</div>'+q.options.map((v,i)=>'<label class="option"><input type="radio" name="answer" value="'+i+'" '+(answers[current]===i?'checked':'')+'><span><b>'+String.fromCharCode(65+i)+'.</b> '+escapeHtml(v)+'</span></label>').join('');document.querySelectorAll('input[name="answer"]').forEach(el=>el.addEventListener('change',e=>{answers[current]=Number(e.target.value);nav()}));$('prev').disabled=current===0;$('next').textContent=current===questions.length-1?'Review answers':'Next →';nav();}
 function nav(){$('navigator').innerHTML=questions.map((q,i)=>'<button class="qnum '+(answers[i]!==undefined?'done ':'')+(i===current?'current':'')+'" data-i="'+i+'">'+(i+1)+'</button>').join('');document.querySelectorAll('.qnum').forEach(b=>b.addEventListener('click',()=>{current=Number(b.dataset.i);render()}));}
