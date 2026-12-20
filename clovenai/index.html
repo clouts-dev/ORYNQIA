@@ -240,6 +240,13 @@ function addVisuals(data){
     });
     if(gallery.children.length)chatLog.appendChild(gallery);
   }
+
+  if(data.premiumFeatureNotice){
+    const premiumNote=document.createElement('div');
+    premiumNote.style.cssText='margin:8px 12% 12px 0;padding:11px 13px;border:1px solid #eadcb8;border-radius:10px;background:#fffaf0;color:#765b27;font-size:.75rem;line-height:1.55';
+    premiumNote.textContent='✦ '+data.premiumFeatureNotice+' Upgrade: https://orynqia.name.ng/pricing.html';
+    chatLog.appendChild(premiumNote);
+  }
 }
 if(session){messageInput.disabled=false;document.getElementById('sendButton').disabled=false;engineStatus.textContent='Ready when deployed';chatFine.textContent='Your messages are linked to your ORYNQIA account.';}else{messageInput.disabled=true;sendButton.disabled=true;engineStatus.textContent='Sign in required';if(sessionHandoffError){chatFine.textContent='We could not complete sign-in: '+sessionHandoffError+' Please return to ORYNQIA login and try again.';}}
 chatForm.addEventListener('submit',async(event)=>{event.preventDefault();if(!session){chatFine.textContent='Please sign in through your ORYNQIA account first.';return;}const message=messageInput.value.trim();if(!message)return;addBubble('user',message);messageInput.value='';sendButton.disabled=true;sendButton.textContent='…';chatFine.textContent='CLOVEN AI is thinking…';const startedAt=performance.now();const thinking=document.createElement('div');thinking.className='thinking-indicator';thinking.innerHTML='<span class="thinking-dots"><i></i><i></i><i></i></span><span>CLOVEN AI is thinking…</span>';chatLog.appendChild(thinking);thinking.scrollIntoView({behavior:'smooth',block:'nearest'});try{const {data,error}=await sb.functions.invoke('cloven-chat',{body:{message,mode:activeMode,conversationId:activeConversation}});if(error)throw error;if(data?.error)throw new Error(data.error);activeConversation=data.conversationId;thinking.remove();addBubble('assistant',data.answer);addVisuals(data);const elapsed=Math.max(1,Math.round((performance.now()-startedAt)/1000));const timing=document.createElement('div');timing.className='response-time';timing.textContent='Thought for '+elapsed+' second'+(elapsed===1?'':'s');chatLog.appendChild(timing);engineStatus.textContent='Connected · '+(data.provider==='groq'?'Groq':'OpenAI');chatFine.textContent='Powered by CLOVEN AI · '+data.provider;}catch(err){thinking.remove();chatFine.textContent=err.message||'Unable to reach CLOVEN AI. Please try again.';}finally{sendButton.disabled=false;sendButton.textContent='↑';messageInput.focus();}});
