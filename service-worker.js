@@ -1,5 +1,5 @@
 const CACHE_NAME='orynqia-shell-v1';
-const SHELL=['/','/index.html','/offline.html','/auth.html','/dashboard.html','/cbt.html','/question-bank.html','/practice-history.html','/textbooks.html','/manifest.webmanifest','/favicon.svg','/orynqia-logo.svg'];
+const SHELL=['/','/index.html','/offline.html','/auth.html','/dashboard.html','/cbt.html','/question-bank.html','/practice-history.html','/textbooks.html','/manifest.webmanifest','/favicon.svg','/orynqia-logo.svg','/pwa-icon-192.svg','/pwa-icon-512.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{const cache=await caches.open(CACHE_NAME);await Promise.allSettled(SHELL.map(url=>cache.add(url)));await self.skipWaiting();})());
 });
