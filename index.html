@@ -18,6 +18,11 @@
 @media(max-width:1050px){.shell{grid-template-columns:190px minmax(0,1fr) 245px;gap:11px}.brand{min-width:170px}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.topbar{gap:10px;padding:0 12px}.brand{min-width:auto;font-size:19px}.search{max-width:none}.shell{grid-template-columns:190px minmax(0,1fr)}.rightcol{grid-column:2;grid-template-columns:repeat(2,minmax(0,1fr))}.premium{grid-column:span 2}.sidebar{top:78px}.mobile-toggle{display:block}.side-links{display:none}.sidebar.open .side-links{display:block}.shell{margin-top:12px}}
 @media(max-width:560px){.topbar{height:auto;min-height:62px;flex-wrap:wrap;padding:9px 11px;gap:8px}.brand{flex:1}.account{margin-left:0}.account a{padding:8px 9px;font-size:11px}.search{order:3;flex-basis:100%;max-width:none}.shell{display:flex;flex-direction:column;padding:0 10px;width:100%;margin:10px auto}.sidebar{position:static;width:100%;padding:8px 0}.sidebar-head{display:flex;align-items:center;justify-content:space-between;padding:0 12px}.side-title{padding:6px 12px}.side-links{max-height:55vh;overflow:auto}.center,.rightcol{width:100%}.rightcol{display:grid;grid-template-columns:1fr 1fr}.premium{grid-column:span 2}.welcome{padding:14px}.announcement{padding:15px}.tiles{grid-template-columns:1fr 1fr}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cookie-banner{display:block;padding:13px}.cookie-actions{margin-top:10px}.cookie-actions button{flex:1}}
+
+/* ORYNQIA welcome campaign popup */
+.campaign-overlay{position:fixed;inset:0;z-index:2000;background:rgba(8,25,39,.68);display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(5px)}
+.campaign-overlay.open{display:flex}.campaign-modal{position:relative;width:min(760px,100%);background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 25px 90px #06182766;animation:campaignIn .28s ease-out}.campaign-close{position:absolute;right:13px;top:13px;z-index:3;width:38px;height:38px;border:0;border-radius:50%;background:#fff;color:#17384b;font-size:24px;cursor:pointer;box-shadow:0 2px 12px #0002}.campaign-slide{display:none;min-height:390px;grid-template-columns:1.05fr .95fr}.campaign-slide.active{display:grid}.campaign-art{min-height:390px;padding:34px 30px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative;overflow:hidden}.campaign-art:before,.campaign-art:after{content:'';position:absolute;border-radius:50%;background:#ffffff16}.campaign-art:before{width:260px;height:260px;right:-85px;top:-90px}.campaign-art:after{width:180px;height:180px;left:-70px;bottom:-70px}.campaign-art>*{position:relative;z-index:1}.campaign-brand{font-size:12px;font-weight:900;letter-spacing:2px}.campaign-symbol{font-size:82px;line-height:1;text-shadow:0 8px 24px #0002}.campaign-art h2{font-size:clamp(30px,5vw,48px);line-height:1.02;margin:0 0 10px;font-weight:950;letter-spacing:-1.5px}.campaign-art p{font-size:14px;line-height:1.55;margin:0;max-width:330px;color:#ffffffdf}.campaign-copy{padding:45px 34px 30px;display:flex;flex-direction:column;justify-content:center}.campaign-kicker{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#119b86;text-transform:uppercase}.campaign-copy h3{font-size:25px;line-height:1.15;color:#17384b;margin:10px 0}.campaign-copy p{font-size:14px;line-height:1.7;color:#647582;margin:0 0 20px}.campaign-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:9px;background:#123b5d;color:#fff;font-weight:800;font-size:13px;width:max-content;max-width:100%}.campaign-cta:hover{background:#13a89e}.campaign-foot{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;border-top:1px solid #edf1f3;background:#fbfcfd}.campaign-dots{display:flex;gap:7px}.campaign-dot{width:8px;height:8px;border:0;border-radius:50%;background:#c8d3d9;padding:0;cursor:pointer}.campaign-dot.active{width:23px;border-radius:8px;background:#13a89e}.campaign-controls{display:flex;gap:8px}.campaign-controls button{border:1px solid #dce5ea;background:#fff;color:#17384b;border-radius:7px;padding:8px 12px;font-weight:800;cursor:pointer}.campaign-controls button:last-child{background:#123b5d;color:#fff;border-color:#123b5d}@keyframes campaignIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:620px){.campaign-overlay{padding:10px}.campaign-modal{max-height:92vh;overflow:auto}.campaign-slide,.campaign-slide.active{grid-template-columns:1fr}.campaign-art{min-height:225px;padding:23px}.campaign-symbol{font-size:56px}.campaign-art h2{font-size:34px}.campaign-copy{padding:25px 23px}.campaign-copy h3{font-size:22px}.campaign-foot{position:sticky;bottom:0}}
 </style>
 <script>if(location.hostname.toLowerCase()==="clovenai.orynqia.name.ng"&&!location.pathname.startsWith("/clovenai/")){location.replace("/clovenai/"+location.search+location.hash);}if(location.hostname.toLowerCase()==="one.orynqia.name.ng"){location.replace("https://orynqia.name.ng/auth.html");}</script>
 </head>
@@ -102,4 +107,57 @@
 <aside class="cookie-banner" id="cookieBanner" aria-label="Cookie preferences"><div><strong>We value your privacy</strong><p>ORYNQIA uses essential cookies to keep the website working. Optional analytics and personalisation cookies remain off unless you choose to allow them. <a href="./privacy.html">Read our privacy information</a>.</p></div><div class="cookie-actions"><button type="button" id="cookieReject">Reject optional</button><button type="button" class="accept" id="cookieAccept">Accept all</button></div></aside>
 <script>(function(){const key='orynqia_cookie_choice_v1',banner=document.getElementById('cookieBanner');try{if(!localStorage.getItem(key))banner.style.display='flex';document.getElementById('cookieAccept').addEventListener('click',()=>{localStorage.setItem(key,'accepted_optional');banner.style.display='none'});document.getElementById('cookieReject').addEventListener('click',()=>{localStorage.setItem(key,'essential_only');banner.style.display='none'});}catch(e){banner.style.display='none'}})();</script>
 <div class="orynqia-whatsapp-channel" style="margin:22px auto 0;padding:15px 18px;text-align:center;font:600 14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#35515f;background:#f0faf4;border-top:1px solid #d9eee1;"><span>Stay connected with ORYNQIA — </span><a href="https://whatsapp.com/channel/0029VbElSoe05MUjAHctg51H" target="_blank" rel="noopener noreferrer" style="display:inline-block;color:#087b45;font-weight:800;text-decoration:underline;">Join our WhatsApp Channel ↗</a></div>
+
+<div class="campaign-overlay" id="campaignOverlay" role="dialog" aria-modal="true" aria-label="Discover ORYNQIA">
+ <div class="campaign-modal">
+  <button class="campaign-close" id="campaignClose" aria-label="Close promotion">×</button>
+  <section class="campaign-slide active">
+   <div class="campaign-art" style="background:linear-gradient(145deg,#075b35,#13a86b 58%,#f0c72e)">
+    <div class="campaign-brand">ORYNQIA · EXAM SUCCESS</div><div class="campaign-symbol">📚</div>
+    <div><h2>YOUR 4-WEEK JAMB PLAN</h2><p>Study smart. Practise daily. Build confidence before exam day.</p></div>
+   </div>
+   <div class="campaign-copy"><span class="campaign-kicker">Start preparing today</span><h3>Turn your revision into results.</h3><p>Explore exam practice, past-question resources and a structured study routine. Use the CBT centre to practise and review your progress.</p><a class="campaign-cta" href="./cbt.html">Explore CBT practice →</a></div>
+  </section>
+  <section class="campaign-slide">
+   <div class="campaign-art" style="background:linear-gradient(145deg,#102b54,#176b9a 58%,#13a89e)">
+    <div class="campaign-brand">MEET YOUR STUDY PARTNER</div><div class="campaign-symbol">🤖</div>
+    <div><h2>LEARN WITH CLOVEN AI</h2><p>Ask questions. Understand topics. Plan your next academic move.</p></div>
+   </div>
+   <div class="campaign-copy"><span class="campaign-kicker">ORYNQIA's academic assistant</span><h3>Don't just memorise. Understand.</h3><p>Get topic explanations, exam-preparation guidance, study plans, writing help and academic support in one workspace.</p><a class="campaign-cta" href="https://clovenai.orynqia.name.ng/">Try CLOVEN AI →</a></div>
+  </section>
+  <section class="campaign-slide">
+   <div class="campaign-art" style="background:linear-gradient(145deg,#39235f,#7546a8 58%,#e1a83b)">
+    <div class="campaign-brand">GO FURTHER WITH ORYNQIA</div><div class="campaign-symbol">✦👑</div>
+    <div><h2>UNLOCK PREMIUM</h2><p>One shared membership across eligible ORYNQIA learning services.</p></div>
+   </div>
+   <div class="campaign-copy"><span class="campaign-kicker">More learning value</span><h3>Make more of your study time.</h3><p>Explore shared Premium plans for eligible advanced learning features and study resources. Check the plan details before upgrading.</p><a class="campaign-cta" href="./pricing.html">View Premium plans →</a></div>
+  </section>
+  <section class="campaign-slide">
+   <div class="campaign-art" style="background:linear-gradient(145deg,#123b5d,#176b9a 55%,#13a89e)">
+    <div class="campaign-brand">ONE CONNECTED DIGITAL WORLD</div><div class="campaign-symbol">🌐</div>
+    <div><h2>EXPLORE THE ORYNQIA ECOSYSTEM</h2><p>Learning, student tools and digital services under one home.</p></div>
+   </div>
+   <div class="campaign-copy"><span class="campaign-kicker">Discover what is here</span><h3>Your starting point for what comes next.</h3><p>Explore the ORYNQIA ecosystem, find available services and see what's being developed. Some services are still marked as planned.</p><a class="campaign-cta" href="./ecosystem-dashboard.html">Explore the ecosystem →</a></div>
+  </section>
+  <div class="campaign-foot"><div class="campaign-dots" id="campaignDots"><button class="campaign-dot active" aria-label="Promotion 1"></button><button class="campaign-dot" aria-label="Promotion 2"></button><button class="campaign-dot" aria-label="Promotion 3"></button><button class="campaign-dot" aria-label="Promotion 4"></button></div><div class="campaign-controls"><button type="button" id="campaignPrev">Back</button><button type="button" id="campaignNext">Next →</button></div></div>
+ </div>
+</div>
+
+<script>
+(function(){
+ const overlay=document.getElementById('campaignOverlay');if(!overlay)return;
+ const slides=[...overlay.querySelectorAll('.campaign-slide')],dots=[...overlay.querySelectorAll('.campaign-dot')];
+ let current=0;
+ function show(n){current=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('active',i===current));dots.forEach((d,i)=>d.classList.toggle('active',i===current));}
+ function close(){overlay.classList.remove('open');try{sessionStorage.setItem('orynqia_campaign_seen','1')}catch(e){}}
+ document.getElementById('campaignClose').addEventListener('click',close);
+ document.getElementById('campaignNext').addEventListener('click',()=>show(current+1));
+ document.getElementById('campaignPrev').addEventListener('click',()=>show(current-1));
+ dots.forEach((d,i)=>d.addEventListener('click',()=>show(i)));
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+ document.addEventListener('keydown',e=>{if(!overlay.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')show(current+1);if(e.key==='ArrowLeft')show(current-1)});
+ let seen=false;try{seen=sessionStorage.getItem('orynqia_campaign_seen')==='1'}catch(e){}
+ if(!seen)setTimeout(()=>overlay.classList.add('open'),1200);
+})();
+</script>
 </body></html>
