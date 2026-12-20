@@ -177,3 +177,7 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Updated seven existing RLS policies across payments, subscriptions and support tickets/replies to wrap `auth.uid()` in a scalar subquery. This preserves each policy's ownership/admin checks while allowing PostgreSQL to evaluate the auth function once per statement rather than once per row.
 - Re-ran Supabase issue checks. The `auth_rls_initplan` warning group is no longer present.
 - Remaining findings: leaked-password protection is disabled in Auth settings; multiple-permissive-policy warnings remain across several established admin/user workflows. Those policies are not being blindly merged because their combined predicates need table-by-table authorization review.
+
+
+### Central account and identity
+- **Profile bootstrap implemented:** the existing central `auth.html` account flow now safely creates a missing `public.profiles` row after signup, login, and email-confirmation session recovery. It uses the existing profile table and insert-only conflict handling, preserving profile details already saved by the user. Live end-to-end signup/login verification remains pending.
