@@ -66,4 +66,4 @@ else{
 document.getElementById('year').textContent=new Date().getFullYear();
 document.getElementById('logout').addEventListener('click',async()=>{await db.auth.signOut();location.replace('./auth.html');});
 document.getElementById('studentSearchForm')?.addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('studentSearchInput').value.trim();location.href='./question-bank.html'+(q?'?q='+encodeURIComponent(q):'')});
-</script></body></html>
+</script><script src="./assets/orynqia-experience.js" defer></script></body></html>
