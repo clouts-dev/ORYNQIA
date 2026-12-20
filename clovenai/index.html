@@ -23,7 +23,7 @@
 @media(max-width:760px){.assistant-message table{font-size:.75rem}.assistant-message th,.assistant-message td{padding:7px 8px}}
 @media(max-width:760px){.top{height:62px;padding:0 12px}.top-actions a{font-size:.68rem;padding:8px}.layout{display:block;margin:12px auto;padding:0 10px}.side{display:none}.workspace{min-height:calc(100vh - 88px)}.head{padding:12px}.body{padding:25px 15px}.welcome h1{font-size:1.55rem}.grid,.prompts{grid-template-columns:1fr}.composer{padding:12px}.status{font-size:.6rem}}
 </style></head><body>
-<header class="top"><a class="brand" href="https://orynqia.name.ng"><span class="logo">✦</span>CLOVEN AI</a><nav class="top-actions"><a class="outline" href="https://orynqia.name.ng/pricing.html">Plans & pricing</a><a class="primary" id="accountLink" href="https://orynqia.name.ng/auth.html?return=https%3A%2F%2Fclovenai.orynqia.name.ng%2F&mode=login">Log in / Sign up</a><a class="outline" href="https://orynqia.name.ng">ORYNQIA</a></nav></header>
+<header class="top"><a class="brand" href="https://orynqia.name.ng"><span class="logo">✦</span>CLOVEN AI</a><nav class="top-actions"><a class="outline" href="https://orynqia.name.ng/pricing.html">Plans & pricing</a><a class="primary" id="accountLink" href="https://orynqia.name.ng/auth.html?return=https%3A%2F%2Fclovenai.orynqia.name.ng%2F&mode=login">Log in / Sign up</a><button class="outline" id="clovenLogout" type="button" style="display:none;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:850;padding:9px 12px;border-radius:9px;font-size:.78rem;color:var(--navy)">Log out</button><a class="outline" href="https://orynqia.name.ng">ORYNQIA</a></nav></header>
 <main class="layout"><aside class="side"><a class="side-cta" href="./">＋ New conversation</a><div class="side-title">CLOVEN AI TOOLS</div>
 <button class="side-link active" data-mode="general"><span class="ico">✦</span>Ask CLOVEN AI</button><button class="side-link" data-mode="explain"><span class="ico">📘</span>Explain a topic</button><button class="side-link" data-mode="exam_prep"><span class="ico">🎯</span>Exam preparation</button><button class="side-link" data-mode="study_plan"><span class="ico">🗓️</span>Study planner</button><button class="side-link" data-mode="career"><span class="ico">🎓</span>Course & career guide</button><button class="side-link" data-mode="writing"><span class="ico">✍️</span>Writing assistant</button>
 <div class="side-title">YOUR LIBRARY</div><a class="side-link" href="https://orynqia.name.ng/dashboard.html">◷ Recent conversations</a><a class="side-link" href="https://orynqia.name.ng/dashboard.html">☆ Saved explanations</a><div class="side-note"><b>Your ORYNQIA account</b><br>Use one account for CLOVEN AI, CBT practice and connected ORYNQIA services. Your AI history and saved items will sync after the secure AI service is activated.</div></aside>
@@ -75,7 +75,22 @@ if(session){messageInput.disabled=false;document.getElementById('sendButton').di
 chatForm.addEventListener('submit',async(event)=>{event.preventDefault();if(!session){chatFine.textContent='Please sign in through your ORYNQIA account first.';return;}const message=messageInput.value.trim();if(!message)return;addBubble('user',message);messageInput.value='';sendButton.disabled=true;sendButton.textContent='…';chatFine.textContent='CLOVEN AI is thinking…';try{const {data,error}=await sb.functions.invoke('cloven-chat',{body:{message,mode:activeMode,conversationId:activeConversation}});if(error)throw error;if(data?.error)throw new Error(data.error);activeConversation=data.conversationId;addBubble('assistant',data.answer);addVisuals(data);engineStatus.textContent='Connected · '+(data.provider==='groq'?'Groq':'OpenAI');chatFine.textContent='Powered by CLOVEN AI · '+data.provider;}catch(err){chatFine.textContent=err.message||'Unable to reach CLOVEN AI. Please try again.';}finally{sendButton.disabled=false;sendButton.textContent='↑';messageInput.focus();}});
 
 const link=document.getElementById('accountLink');
-if(session){document.getElementById('greeting').textContent='Welcome back to CLOVEN AI.';link.textContent='My ORYNQIA dashboard';link.href='https://orynqia.name.ng/dashboard.html';}
+const logoutButton=document.getElementById('clovenLogout');
+if(session){document.getElementById('greeting').textContent='Welcome back to CLOVEN AI.';link.textContent='My ORYNQIA dashboard';link.href='https://orynqia.name.ng/dashboard.html';logoutButton.style.display='inline-flex';}
+logoutButton.addEventListener('click',async()=>{
+  logoutButton.disabled=true;
+  logoutButton.textContent='Signing out…';
+  try{
+    const {error}=await sb.auth.signOut();
+    if(error)throw error;
+    const returnUrl=encodeURIComponent('https://clovenai.orynqia.name.ng/');
+    location.replace('https://orynqia.name.ng/auth.html?return='+returnUrl+'&mode=login');
+  }catch(error){
+    chatFine.textContent='Could not sign out: '+(error.message||'Please try again.');
+    logoutButton.disabled=false;
+    logoutButton.textContent='Log out';
+  }
+});
 document.querySelectorAll('[data-mode]').forEach(el=>el.addEventListener('click',()=>{document.querySelectorAll('[data-mode]').forEach(x=>x.classList.remove('active'));el.classList.add('active');const mode=el.dataset.mode;activeMode=mode;document.querySelector('.notice b').textContent='Selected workspace: '+({general:'Ask CLOVEN AI',explain:'Topic explanations',exam_prep:'Exam preparation',study_plan:'Study planner',career:'Course and career guide',writing:'Writing assistant'}[mode]||'CLOVEN AI');}));
 document.querySelectorAll('[data-prompt]').forEach(el=>el.addEventListener('click',()=>{document.querySelectorAll('[data-mode]').forEach(x=>{x.classList.toggle('active',x.dataset.mode===el.dataset.mode)});activeMode=el.dataset.mode;messageInput.value=el.dataset.prompt;messageInput.focus();}));
 </script><div class="orynqia-whatsapp-channel" style="margin:22px auto 0;padding:15px 18px;text-align:center;font:600 14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#35515f;background:#f0faf4;border-top:1px solid #d9eee1;"><span>Stay connected with ORYNQIA — </span><a href="https://whatsapp.com/channel/0029VbElSoe05MUjAHctg51H" target="_blank" rel="noopener noreferrer" style="display:inline-block;color:#087b45;font-weight:800;text-decoration:underline;">Join our WhatsApp Channel ↗</a></div>
