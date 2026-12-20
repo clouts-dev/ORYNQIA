@@ -26,7 +26,7 @@
 
 /* BLOT visual identity: deep royal blue */
 :root{--navy:#071b49;--blue:#1748a0;--teal:#55b8ff;--ink:#f4f7ff;--muted:#c0cce4;--line:#294477;--bg:#06143b;--white:#0c2052;--shadow:0 10px 34px #020b25aa}
-html,body{background:#06143b!important;color:#f4f7ff!important}
+html,body{background:#020719!important;color:#f4f7ff!important}
 .topbar,.panel,.tile,.service,.right-panel,.section,.card,.promo,.announcement,.sidebar,.footer,.cookie-banner{background:#0b2052!important;color:#f4f7ff!important;border-color:#294477!important}
 a{color:inherit}.brand,.section h2,.tile strong,.service strong,.right-panel h2,.announcement h2,.footer a{color:#fff!important}
 p,small,.tile small,.service small,.right-panel p,.resource,.side-title{color:#c0cce4!important}
@@ -51,12 +51,12 @@ body.theme-light .hero,body.theme-light .hero-card,body.theme-light .maincol,bod
 body.theme-light .section-head h2,body.theme-light .tile strong,body.theme-light .service strong,body.theme-light .right-panel h2,body.theme-light .hero h1,body.theme-light .hero h2{color:#12345c!important}
 </style>
 <script>if(location.hostname.toLowerCase()==="clovenai.orynqia.name.ng"&&!location.pathname.startsWith("/clovenai/")){location.replace("/clovenai/"+location.search+location.hash);}if(location.hostname.toLowerCase()==="one.orynqia.name.ng"){location.replace("https://orynqia.name.ng/auth.html");}</script>
-<style>.blot-splash{position:fixed;inset:0;z-index:3000;background:radial-gradient(circle at 50% 40%,#123c91,#06143b 65%);display:grid;place-items:center;color:#fff;opacity:1;transition:opacity .45s ease}.blot-splash.hide{opacity:0;pointer-events:none}.blot-splash-inner{text-align:center;padding:25px}.blot-splash-mark{width:72px;height:72px;margin:0 auto 20px;border:2px solid #75bdff;border-radius:22px;display:grid;place-items:center;font-size:30px;font-weight:950;box-shadow:0 0 45px #2874e566}.blot-splash h1{font-size:clamp(30px,7vw,54px);letter-spacing:2px;margin:0}.blot-splash p{color:#a9caff!important;letter-spacing:4px;font-size:11px;font-weight:900;margin-top:12px}</style></head>
+<style>.blot-splash{position:fixed;inset:0;z-index:3000;background:radial-gradient(ellipse at 50% 35%,#071b50 0%,#03091d 48%,#01030b 100%);display:grid;place-items:center;color:#fff;opacity:1;transition:opacity .45s ease}.blot-splash.hide{opacity:0;pointer-events:none}.blot-splash-inner{text-align:center;padding:25px}.blot-splash-mark{width:72px;height:72px;margin:0 auto 20px;border:2px solid #75bdff;border-radius:22px;display:grid;place-items:center;font-size:30px;font-weight:950;box-shadow:0 0 45px #2874e566}.blot-splash h1{font-size:clamp(30px,7vw,54px);letter-spacing:2px;margin:0}.blot-splash p{color:#a9caff!important;letter-spacing:4px;font-size:11px;font-weight:900;margin-top:12px} .blot-splash{background:radial-gradient(ellipse at 50% 35%,#071b50 0%,#03091d 48%,#01030b 100%)}.blot-loading{width:min(260px,70vw);height:5px;background:#1b2e59;border-radius:9px;margin:26px auto 12px;overflow:hidden}.blot-loading span{display:block;height:100%;width:0;background:linear-gradient(90deg,#087bff,#55d5ff);animation:blotLoad 5s linear forwards}@keyframes blotLoad{to{width:100%}}.blot-splash small{color:#a9caff;letter-spacing:.5px}</style></head>
 <body>
 <header class="topbar">
 <a class="brand" href="./"><span class="brand-mark"><img src="./favicon.svg" alt="" width="34" height="34"></span> ORYNQIA</a>
 <form class="search" action="./question-bank.html" method="get"><input type="search" name="q" placeholder="Search questions, subjects, exams and study resources..." aria-label="Search ORYNQIA"><button type="submit" aria-label="Search">⌕</button></form>
-<div class="account"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Change theme" title="Change theme">☀</button><a class="login" href="./pricing.html">Plans & Pricing</a><a class="login" href="./auth.html">Log in</a><a class="signup" href="./auth.html">Create account</a></div>
+<div class="account"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Change theme" title="Change theme">☀</button><a class="login" href="./pricing.html">Plans</a><a class="login" href="./team.html">Our Team</a><a class="login" href="./auth.html">Log in</a><a class="signup" href="./auth.html">Create account</a></div>
 </header>
 <div class="shell">
 <aside class="sidebar panel" id="sidebar">
@@ -175,15 +175,14 @@ body.theme-light .section-head h2,body.theme-light .tile strong,body.theme-light
  const slides=[...overlay.querySelectorAll('.campaign-slide')],dots=[...overlay.querySelectorAll('.campaign-dot')];
  let current=0;
  function show(n){current=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('active',i===current));dots.forEach((d,i)=>d.classList.toggle('active',i===current));}
- function close(){overlay.classList.remove('open');try{sessionStorage.setItem('orynqia_campaign_seen','1')}catch(e){}}
+ function close(){overlay.classList.remove('open')}
  document.getElementById('campaignClose').addEventListener('click',close);
  document.getElementById('campaignNext').addEventListener('click',()=>show(current+1));
  document.getElementById('campaignPrev').addEventListener('click',()=>show(current-1));
  dots.forEach((d,i)=>d.addEventListener('click',()=>show(i)));
  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
  document.addEventListener('keydown',e=>{if(!overlay.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')show(current+1);if(e.key==='ArrowLeft')show(current-1)});
- let seen=false;try{seen=sessionStorage.getItem('orynqia_campaign_seen')==='1'}catch(e){}
- if(!seen)setTimeout(()=>overlay.classList.add('open'),1200);
+ setTimeout(()=>overlay.classList.add('open'),500);
 })();
 </script>
-<script>(function(){const b=document.body,k='orynqia_theme';try{if(localStorage.getItem(k)==='light')b.classList.add('theme-light')}catch(e){}const t=document.getElementById('themeToggle');if(t){const paint=()=>t.textContent=b.classList.contains('theme-light')?'☾':'☀';paint();t.addEventListener('click',()=>{b.classList.toggle('theme-light');try{localStorage.setItem(k,b.classList.contains('theme-light')?'light':'dark')}catch(e){}paint()})}})();</script><div class="blot-splash" id="blotSplash" aria-label="ORYNQIA by BLOT"><div class="blot-splash-inner"><div class="blot-splash-mark">B</div><h1>ORYNQIA</h1><p>BY BLOT</p></div></div><script>(function(){const s=document.getElementById('blotSplash');if(!s)return;let seen=false;try{seen=sessionStorage.getItem('blot_splash_orynqia')==='1'}catch(e){}if(seen){s.remove();return}setTimeout(()=>{s.classList.add('hide');setTimeout(()=>s.remove(),500)},1250);s.addEventListener('click',()=>{s.classList.add('hide');setTimeout(()=>s.remove(),500)});try{sessionStorage.setItem('blot_splash_orynqia','1')}catch(e){}})();</script></body></html>
+<script>(function(){const b=document.body,k='orynqia_theme';try{if(localStorage.getItem(k)==='light')b.classList.add('theme-light')}catch(e){}const t=document.getElementById('themeToggle');if(t){const paint=()=>t.textContent=b.classList.contains('theme-light')?'☾':'☀';paint();t.addEventListener('click',()=>{b.classList.toggle('theme-light');try{localStorage.setItem(k,b.classList.contains('theme-light')?'light':'dark')}catch(e){}paint()})}})();</script><div class="blot-splash" id="blotSplash" aria-label="ORYNQIA by BLOT"><div class="blot-splash-inner"><div class="blot-splash-mark">B</div><h1>ORYNQIA</h1><p>BY BLOT</p><div class="blot-loading"><span></span></div><small>Preparing your learning experience…</small></div></div><script>(function(){const s=document.getElementById('blotSplash');if(!s)return;setTimeout(()=>{s.classList.add('hide');setTimeout(()=>s.remove(),500)},5000);s.addEventListener('click',()=>{s.classList.add('hide');setTimeout(()=>s.remove(),500)});})();</script></body></html>
