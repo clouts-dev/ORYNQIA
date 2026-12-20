@@ -117,7 +117,7 @@ footer{color:#7183a8}
 <script type="module">
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const exams=['JAMB UTME','WAEC','NECO','GCE','Post-UTME','SAT','TOEFL'];
+const exams=['JAMB UTME','WAEC','NECO','NABTEB','GCE','Post-UTME','SAT','TOEFL'];
 let db,user,attempts=[],materials=[],premium=false,profile=null,subscription=null,isAdmin=false;
 function showError(message){app.innerHTML='<div class="notice error"><span class="notice-icon">!</span><div><b>We could not load your dashboard.</b><br>'+esc(message)+'<p><button class="btn" onclick="location.reload()">Try again</button> <a class="btn secondary" href="./auth.html">Sign in again</a></p></div></div>'}
 function timed(p,label,ms=16000){return Promise.race([p,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timed out. Please refresh the page and check your connection.')),ms))])}
