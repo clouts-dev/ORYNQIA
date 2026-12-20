@@ -254,3 +254,11 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - The new CBT results page and question-bank/admin changes reached a Render deployment marked `live`. Student-side end-to-end testing with a fresh completed attempt is still required to confirm cross-device answer-review sync in a real signed-in browser.
 - The 80 planned textbook catalogue entries remain draft plans; no textbook chapters or complete volumes have been published.
 - Continue content expansion by syllabus topic, with answer-key review and provenance checks. Historical exam content must only be added where the source and commercial usage rights are documented.
+
+
+### Android PWA and offline practice foundation — 20 December 2026
+- Added a web app manifest, root-scoped service worker, offline fallback page and PWA registration to the homepage, authentication, dashboard, CBT, question bank, practice results and textbook pages.
+- The service worker caches the app shell and uses network-first navigation with an offline fallback. It also caches the Supabase browser module dependencies from jsDelivr after successful online requests; Supabase API calls and payment requests are not cached.
+- CBT now stores only free original/public-domain question packs locally after the student successfully loads them online. Premium and licensed questions are not copied into the offline pack.
+- When offline, CBT can start from a previously saved free question pack. Offline scores are saved locally; automatic background upload of offline attempts has not yet been implemented.
+- The PWA shell and offline CBT changes reached a Render deployment marked `live`. Actual Android install prompt behaviour and airplane-mode testing still need verification on a physical Android device.
