@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050817"><title>My Practice Results | ORYNQIA</title>
+<style>
+:root{color-scheme:dark;--bg:#050817;--panel:#0d152b;--line:#202d49;--text:#eaf1ff;--muted:#9eacc7;--blue:#176fff;--green:#72e5b2;--red:#ff9098}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Inter,system-ui,Segoe UI,sans-serif}
+.top{height:68px;position:sticky;top:0;z-index:5;background:#080e20;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100% - 1180px)/2));gap:15px}
+.brand{font-weight:950;letter-spacing:.06em;color:#fff;text-decoration:none;font-size:1.2rem}.nav{display:flex;gap:12px;align-items:center}.nav a,.nav button{color:#dbe8ff;text-decoration:none;background:#172849;border:1px solid #2a3e69;padding:9px 13px;border-radius:10px;font:inherit;font-weight:750;cursor:pointer}
+main{max-width:1180px;margin:30px auto;padding:0 18px}.intro h1{font-size:clamp(1.8rem,4vw,2.6rem);margin:0 0 7px}.intro p{color:var(--muted);line-height:1.6;margin:0 0 22px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:20px 0}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px}.stat strong{display:block;font-size:1.8rem;color:#83baff}.stat span{color:var(--muted);font-size:.86rem}
+.layout{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(0,1.2fr);gap:16px;align-items:start}.panel h2{font-size:1.1rem;margin:0 0 14px}.attempt{border:1px solid #263657;border-radius:12px;padding:14px;margin:10px 0;background:#101d37}.attempt-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.attempt strong{font-size:.98rem}.attempt p{margin:7px 0;color:var(--muted);font-size:.86rem}.attempt button{margin-top:8px;background:#15356c;border:1px solid #2c5aa5;color:white;padding:9px 12px;border-radius:9px;font-weight:750;cursor:pointer}.attempt button:hover{filter:brightness(1.15)}
+.pct{font-weight:900;color:var(--green)}.empty,.loading{color:var(--muted);line-height:1.6;padding:18px 0}.review{border-top:1px solid var(--line);padding:15px 0;line-height:1.55}.review:first-of-type{border-top:0}.review p{margin:8px 0}.correct{color:var(--green);font-weight:800}.wrong{color:var(--red);font-weight:800}.explain{background:#122342;color:#c6d9ff;border-radius:9px;padding:12px;margin-top:8px}.pill{display:inline-block;padding:4px 8px;border-radius:30px;background:#172849;color:#b8d5ff;font-size:.75rem}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.top{padding:0 12px}.brand{font-size:1rem}.nav{gap:6px}.nav a,.nav button{padding:8px;font-size:.8rem}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="./dashboard.html">ORYNQIA</a><nav class="nav"><a href="./cbt.html">Start CBT</a><a href="./dashboard.html">Dashboard</a><button id="logout" type="button">Log out</button></nav></header>
+<main>
+<section class="intro"><h1>My Practice Results</h1><p>Your saved CBT attempts, progress and detailed answer explanations. Results are linked to your ORYNQIA account so you can review them on another device.</p></section>
+<section class="stats">
+ <div class="stat"><strong id="totalAttempts">—</strong><span>Completed attempts</span></div>
+ <div class="stat"><strong id="averageScore">—</strong><span>Average score</span></div>
+ <div class="stat"><strong id="bestScore">—</strong><span>Best score</span></div>
+ <div class="stat"><strong id="questionsDone">—</strong><span>Questions answered</span></div>
+</section>
+<div class="layout">
+ <section class="panel"><h2>Recent attempts</h2><div id="attemptList" class="loading">Loading your results…</div></section>
+ <section class="panel" id="reviewPanel"><h2>Answer review</h2><div id="reviewContent" class="empty">Choose an attempt to see your answers, correct options and explanations.</div></section>
+</div>
+</main>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const date=s=>s?new Date(s).toLocaleString():'Date unavailable';
+let attempts=[];
+async function init(){
+ try{
+  const {data:{user},error:authError}=await db.auth.getUser();
+  if(authError)throw authError;
+  if(!user){location.href='./auth.html?next='+encodeURIComponent('./practice-history.html');return;}
+  const {data,error}=await db.from('practice_attempts').select('id,exam,subject,score,total,percentage,created_at,practice_mode,duration_seconds,settings,started_at,completed_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);
+  if(error)throw error;
+  attempts=data||[];
+  $('totalAttempts').textContent=attempts.length;
+  $('averageScore').textContent=attempts.length?Math.round(attempts.reduce((n,a)=>n+Number(a.percentage??(a.total?100*a.score/a.total:0)),0)/attempts.length)+'%':'0%';
+  $('bestScore').textContent=attempts.length?Math.max(...attempts.map(a=>Number(a.percentage??(a.total?100*a.score/a.total:0))))+'%':'0%';
+  $('questionsDone').textContent=attempts.reduce((n,a)=>n+Number(a.total||0),0);
+  if(!attempts.length){$('attemptList').innerHTML='<div class="empty">No saved attempts yet. Complete a CBT while signed in and your results will appear here.</div>';return;}
+  $('attemptList').innerHTML=attempts.map(a=>'<article class="attempt"><div class="attempt-top"><strong>'+esc(a.exam)+' · '+esc(a.subject||'Practice')+'</strong><span class="pct">'+Math.round(Number(a.percentage??(a.total?100*a.score/a.total:0)))+'%</span></div><p>'+esc(date(a.completed_at||a.created_at))+' · '+Number(a.score||0)+'/'+Number(a.total||0)+' correct'+(a.duration_seconds!=null?' · '+Math.floor(a.duration_seconds/60)+'m '+(a.duration_seconds%60)+'s':'')+'</p><p><span class="pill">'+esc(a.practice_mode||'CBT')+'</span></p><button type="button" data-attempt="'+esc(a.id)+'">Review answers</button></article>').join('');
+  document.querySelectorAll('[data-attempt]').forEach(b=>b.addEventListener('click',()=>loadReview(b.dataset.attempt)));
+ }catch(e){$('attemptList').innerHTML='<div class="empty">Could not load your results: '+esc(e.message||'Please refresh and try again.')+'</div>';}
+}
+async function loadReview(id){
+ const attempt=attempts.find(a=>a.id===id);if(!attempt)return;
+ $('reviewContent').textContent='Loading answer review…';
+ try{
+  const {data,error}=await db.from('practice_attempt_answers').select('question_order,question_text,subject,question_year,options,selected_option,correct_option,is_correct,explanation').eq('attempt_id',id).order('question_order',{ascending:true});
+  if(error)throw error;
+  if(!data?.length){$('reviewContent').innerHTML='<div class="empty">No detailed answer review was saved for this attempt. Older attempts may contain only the score.</div>';return;}
+  $('reviewContent').innerHTML='<p class="muted">'+esc(attempt.exam)+' · '+esc(attempt.subject||'')+' · '+esc(date(attempt.completed_at||attempt.created_at))+'</p>'+data.map(a=>{
+   const opts=Array.isArray(a.options)?a.options:[];
+   const chosen=a.selected_option===null?'Not answered':(opts[a.selected_option]??'Option unavailable');
+   const correct=opts[a.correct_option]??'Option unavailable';
+   return '<article class="review"><strong>'+Number(a.question_order)+'. '+esc(a.question_text)+'</strong><p class="'+(a.is_correct?'correct':'wrong')+'">'+(a.is_correct?'Correct':a.selected_option===null?'Not answered':'Incorrect')+'</p><p>Your answer: '+esc(chosen)+'</p><p class="correct">Correct answer: '+String.fromCharCode(65+Number(a.correct_option))+'. '+esc(correct)+'</p><div class="explain"><strong>Explanation:</strong> '+esc(a.explanation||'No explanation has been added.')+'</div></article>';
+  }).join('');
+  $('reviewPanel').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){$('reviewContent').textContent='Could not load this answer review: '+(e.message||'Please try again.');}
+}
+$('logout').addEventListener('click',async()=>{await db.auth.signOut();location.href='./auth.html';});
+init();
+</script>
+</body></html>
