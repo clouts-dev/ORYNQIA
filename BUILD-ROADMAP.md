@@ -211,3 +211,13 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Added block actions on directory cards and active conversations, plus a private blocked-accounts list with unblock controls.
 - Verified policy definitions and grants: RLS enabled; authenticated users can select/insert/delete only through owner-scoped policies; anonymous table reads are denied. Security advisor still reports the previously known leaked-password protection warning; no new security finding was returned.
 - Remaining validation: test block/unblock with two real accounts and confirm existing conversation access is denied for both participants after a block; browser-level checks remain outstanding.
+
+
+### Student Connect verification and trust indicators — 20 December 2026
+- Added the private Storage bucket `student-verification-evidence` with a 5 MB limit and PDF/JPEG/PNG/WebP MIME allowlist. Evidence objects are scoped to the uploader's user-ID folder; object reads are limited to the owner or an administrator. Admin review links are signed for five minutes.
+- Added `student_verification_requests` with owner/admin read access, student-only pending submissions, administrator-only review updates and a unique pending-request constraint per account.
+- Added `student_verification_badges`, which contains only approved user IDs and verification timestamps. Authenticated users can read approved badges; only administrators can manage them.
+- Added a database trigger that publishes a badge when an admin approves a request and removes it when rejected. Students cannot write their own badge or set a request to approved.
+- Added student request/status UI and verified badge display in the directory. A profile or confirmed email alone is not presented as identity verification.
+- Added an admin verification queue with private evidence access and approve/reject controls.
+- Validation still required: test evidence upload and signed-link access as a student and admin, plus approval visibility using separate student accounts. No student has been pre-verified.
