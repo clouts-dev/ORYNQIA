@@ -79,21 +79,21 @@ $('importCsv').onclick=async()=>{
  rows.forEach((r,i)=>{
   const line=i+2,missing=required.filter(k=>!String(r[k]||'').trim());
   if(missing.length)errors.push('Row '+line+': missing '+missing.join(', '));
-  const year=Number(r.year);
+  const year=Number(r.year),exam=String(r.exam||'').trim(),answer=String(r.correct_option||'').trim().toUpperCase(),rights=String(r.rights_status||'').trim();
   if(!Number.isInteger(year)||year<2010||year>2100)errors.push('Row '+line+': year must be between 2010 and 2100.');
-  if(!allowedExams.includes(String(r.exam||'').trim()))errors.push('Row '+line+': exam must match one of the ORYNQIA examination names.');
-  const answer=String(r.correct_option||'').trim().toUpperCase();
+  if(!allowedExams.includes(exam))errors.push('Row '+line+': exam must match one of the ORYNQIA examination names.');
   if(!['A','B','C','D','E'].includes(answer))errors.push('Row '+line+': correct_option must be A, B, C, D or E.');
   if(answer==='E'&&!String(r.option_e||'').trim())errors.push('Row '+line+': option E is selected but option_e is empty.');
-  if(!allowedRights.includes(String(r.rights_status||'').trim()))errors.push('Row '+line+': rights_status must be licensed, permission_granted, original or public_domain.');
+  if(!allowedRights.includes(rights))errors.push('Row '+line+': rights_status must be licensed, permission_granted, original or public_domain.');
   const sourceName=String(r.source_name||r.source||'').trim();
   if(!sourceName)errors.push('Row '+line+': source_name is required (use ORYNQIA Original Practice for original questions).');
-  if(['licensed','permission_granted','public_domain'].includes(String(r.rights_status||'').trim())&&!String(r.source_url||'').trim())errors.push('Row '+line+': source_url is required for licensed, permission_granted or public-domain material.');
+  if(rights!=='original'&&!String(r.source_url||'').trim())errors.push('Row '+line+': source_url is required for non-original material.');
   if(String(r.source_url||'').trim()&&!/^https?:\/\//i.test(String(r.source_url).trim()))errors.push('Row '+line+': source_url must begin with https:// or http://.');
+  if(!String(r.question_text||'').trim()||!String(r.explanation||'').trim())errors.push('Row '+line+': question text and explanation cannot be blank.');
  });
  if(errors.length){$('importStatus').textContent='CSV rejected. '+errors.slice(0,8).join(' ') +(errors.length>8?' Plus '+(errors.length-8)+' more issue(s).':'')+' Nothing was imported.';return;}
- const seen=new Set();
  const payload=rows.map(r=>({exam:r.exam.trim(),year:Number(r.year),subject:r.subject.trim(),topic:r.topic||null,question_text:r.question_text.trim(),option_a:r.option_a.trim(),option_b:r.option_b.trim(),option_c:r.option_c.trim(),option_d:r.option_d.trim(),option_e:r.option_e?.trim()||null,correct_option:r.correct_option.trim().toUpperCase(),explanation:r.explanation.trim(),source_name:(r.source_name||r.source).trim(),source_url:r.source_url?.trim()||null,rights_status:r.rights_status.trim(),is_published:false,access_level:r.access_level==='free'?'free':'premium'}));
+ const seen=new Set();
  for(let i=0;i<payload.length;i++){
   const key=[payload[i].exam,payload[i].year,payload[i].subject,payload[i].question_text].join('|').toLowerCase();
   if(seen.has(key)){errors.push('Duplicate question in CSV at row '+(i+2)+'.');break;}seen.add(key);
@@ -106,14 +106,26 @@ $('importCsv').onclick=async()=>{
  const existingKeys=new Set((existing.data||[]).map(x=>[x.exam,x.year,x.subject,x.question_text].join('|').toLowerCase()));
  const duplicates=payload.filter(x=>existingKeys.has([x.exam,x.year,x.subject,x.question_text].join('|').toLowerCase()));
  if(duplicates.length){$('importStatus').textContent='Import stopped: '+duplicates.length+' question(s) already exist in the database. Remove or revise duplicate rows before retrying. Nothing was imported.';return;}
- $('importStatus').textContent='Importing '+payload.length+' rows as unpublished for administrator review…';
- let imported=0;
- for(let i=0;i<payload.length;i+=100){
-  const r=await db.from('exam_questions').insert(payload.slice(i,i+100));
-  if(r.error){$('importStatus').textContent='Import stopped after '+imported+' rows: '+r.error.message+'. Check the review queue before retrying.';return;}
-  imported+=Math.min(100,payload.length-i);
+ const groups=new Map();
+ payload.forEach(q=>{const k=[q.exam,q.year,q.subject,q.source_name,q.source_url||'',q.rights_status].join('|');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(q);});
+ let imported=0,batchCount=0;
+ for(const group of groups.values()){
+  const first=group[0];
+  const batch={exam:first.exam,year:first.year,subject:first.subject,source_description:first.source_name,source_url:first.source_url,rights_status:first.rights_status,questions_expected:group.length,questions_imported:0,verification_notes:'Imported from administrator CSV. Questions remain unpublished pending answer, source and rights review.',status:'awaiting_source',created_by:currentUser.id};
+  const created=await db.from('question_import_batches').insert(batch).select('id').single();
+  if(created.error){$('importStatus').textContent='Could not create import audit record: '+created.error.message+'. No questions from this group were imported.';return;}
+  const inserted=await db.from('exam_questions').insert(group);
+  if(inserted.error){
+   await db.from('question_import_batches').update({verification_notes:'Import failed before question insertion: '+inserted.error.message,status:'rejected'}).eq('id',created.data.id);
+   $('importStatus').textContent='Import stopped after '+imported+' question(s): '+inserted.error.message+'. Previous successful groups remain unpublished and are recorded in the import audit.';
+   await Promise.all([loadCoverage(),loadQuestionReview()]);
+   return;
+  }
+  const updated=await db.from('question_import_batches').update({questions_imported:group.length,status:'ready_for_review',verification_notes:'Question rows inserted successfully. Verify every answer, source and reuse right before publication.'}).eq('id',created.data.id);
+  imported+=group.length;batchCount++;
+  if(updated.error){$('importStatus').textContent=imported+' questions inserted, but an import audit record could not be updated: '+updated.error.message+'. Questions remain unpublished.';return;}
  }
- $('importStatus').textContent=imported+' questions imported as unpublished. Check every answer and source in the review queue before publishing.';
+ $('importStatus').textContent=imported+' questions imported across '+batchCount+' audited batch(es), all unpublished and awaiting administrator review. Official status must not be inferred from the year or source label; verify the original paper and reuse permission before publication.';
  await Promise.all([loadCoverage(),loadQuestionReview()]);
 };
 async function loadCoverage(){const r=await db.from('exam_questions').select('year').eq('exam','JAMB UTME');if(r.error){$('coverage').textContent=r.error.message;return}const counts={};(r.data||[]).forEach(x=>counts[x.year]=(counts[x.year]||0)+1);$('coverage').textContent='JAMB UTME year coverage currently in database: '+Object.keys(counts).sort().join(', ')+' · Missing years in 2010–2027: '+Array.from({length:18},(_,i)=>2010+i).filter(y=>!counts[y]).join(', ')}
