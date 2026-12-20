@@ -139,7 +139,78 @@ body.theme-light input,body.theme-light textarea,body.theme-light select{backgro
 body.theme-light .side,body.theme-light .workspace,body.theme-light .head,body.theme-light .body,body.theme-light .composer,body.theme-light .input-wrap,body.theme-light .tool-panel,body.theme-light .tool-item,body.theme-light .tool-result,body.theme-light .tool-input,body.theme-light .tool-select,body.theme-light .feature,body.theme-light .prompt,body.theme-light .hub-card,body.theme-light .visual-card,body.theme-light .resource-links a{background:#fff!important;color:#1c2b43!important;border-color:#e1e8f1!important}
 body.theme-light .side-link{color:#506775!important}body.theme-light .identity b,body.theme-light .welcome h1,body.theme-light .suggest h2,body.theme-light .feature b,body.theme-light .feature-hub h2,body.theme-light .hub-card h3,body.theme-light .tool-panel h2,body.theme-light .timer-display,body.theme-light .assistant-message h1,body.theme-light .assistant-message h2,body.theme-light .assistant-message h3{color:#123b5d!important}
 body.theme-light .side-title,body.theme-light .identity small,body.theme-light .welcome p,body.theme-light .hub-intro,body.theme-light .hub-card p,body.theme-light .feature span,body.theme-light .foot,body.theme-light .fine,body.theme-light .tool-panel p{color:#64748b!important}
-</style><style>.blot-splash{position:fixed;inset:0;z-index:3000;background:radial-gradient(circle at 50% 40%,#123c91,#06143b 65%);display:grid;place-items:center;color:#fff;opacity:1;transition:opacity .45s ease}.blot-splash.hide{opacity:0;pointer-events:none}.blot-splash-inner{text-align:center;padding:25px}.blot-splash-mark{width:72px;height:72px;margin:0 auto 20px;border:2px solid #75bdff;border-radius:22px;display:grid;place-items:center;font-size:30px;font-weight:950;box-shadow:0 0 45px #2874e566}.blot-splash h1{font-size:clamp(30px,7vw,54px);letter-spacing:2px;margin:0}.blot-splash p{color:#a9caff!important;letter-spacing:4px;font-size:11px;font-weight:900;margin-top:12px}body{background:radial-gradient(ellipse at 50% -20%,#0a2b76 0,transparent 40%),linear-gradient(180deg,#020719,#01030b)!important;color:#f4f7ff!important}.top,.side,.workspace,.head,.hub-card{background:#071638!important;color:#f4f7ff!important;border-color:#233e7a!important}.top-actions a,.top-actions button{color:#f4f7ff!important;border-color:#35559a!important;background:#0a2050!important}.assistant-message{color:#f4f7ff}.assistant-message h1,.assistant-message h2,.assistant-message h3,.assistant-message strong{color:#fff}.assistant-message th{background:#102b67;color:#fff}.assistant-message td{background:#071638;color:#e8efff}.theme-toggle{background:#102b67!important;color:#fff!important;border:1px solid #4163a6!important;border-radius:9px;padding:9px 11px;cursor:pointer}.blot-splash{background:radial-gradient(ellipse at 50% 35%,#071b50 0%,#03091d 48%,#01030b 100%)}.blot-loading{width:min(260px,70vw);height:5px;background:#1b2e59;border-radius:9px;margin:26px auto 12px;overflow:hidden}.blot-loading span{display:block;height:100%;width:0;background:linear-gradient(90deg,#087bff,#55d5ff);animation:blotLoad 5s linear forwards}@keyframes blotLoad{to{width:100%}}.blot-splash small{color:#a9caff;letter-spacing:.5px}</style></head><body>
+</style><style>.blot-splash{position:fixed;inset:0;z-index:3000;background:radial-gradient(circle at 50% 40%,#123c91,#06143b 65%);display:grid;place-items:center;color:#fff;opacity:1;transition:opacity .45s ease}.blot-splash.hide{opacity:0;pointer-events:none}.blot-splash-inner{text-align:center;padding:25px}.blot-splash-mark{width:72px;height:72px;margin:0 auto 20px;border:2px solid #75bdff;border-radius:22px;display:grid;place-items:center;font-size:30px;font-weight:950;box-shadow:0 0 45px #2874e566}.blot-splash h1{font-size:clamp(30px,7vw,54px);letter-spacing:2px;margin:0}.blot-splash p{color:#a9caff!important;letter-spacing:4px;font-size:11px;font-weight:900;margin-top:12px}body{background:radial-gradient(ellipse at 50% -20%,#0a2b76 0,transparent 40%),linear-gradient(180deg,#020719,#01030b)!important;color:#f4f7ff!important}.top,.side,.workspace,.head,.hub-card{background:#071638!important;color:#f4f7ff!important;border-color:#233e7a!important}.top-actions a,.top-actions button{color:#f4f7ff!important;border-color:#35559a!important;background:#0a2050!important}.assistant-message{color:#f4f7ff}.assistant-message h1,.assistant-message h2,.assistant-message h3,.assistant-message strong{color:#fff}.assistant-message th{background:#102b67;color:#fff}.assistant-message td{background:#071638;color:#e8efff}.theme-toggle{background:#102b67!important;color:#fff!important;border:1px solid #4163a6!important;border-radius:9px;padding:9px 11px;cursor:pointer}.blot-splash{background:radial-gradient(ellipse at 50% 35%,#071b50 0%,#03091d 48%,#01030b 100%)}.blot-loading{width:min(260px,70vw);height:5px;background:#1b2e59;border-radius:9px;margin:26px auto 12px;overflow:hidden}.blot-loading span{display:block;height:100%;width:0;background:linear-gradient(90deg,#087bff,#55d5ff);animation:blotLoad 5s linear forwards}@keyframes blotLoad{to{width:100%}}.blot-splash small{color:#a9caff;letter-spacing:.5px}</style>
+<style id="cloven-readable-colour-fix">
+/* Readability and image-friendly contrast */
+.brand{color:#f4f7ff!important}
+.brand>span:last-child{color:#f4f7ff!important}
+.brand>span:last-child span{color:#55d5ff!important}
+.top{background:rgba(3,9,29,.98)!important;border-bottom:1px solid #294477!important}
+.top-actions .outline,.top-actions .primary{color:#f7fbff!important}
+.side{background:#071638!important}
+.side-title{color:#a9c4ee!important}
+.side-link{color:#e5edff!important}
+.side-link.active,.side-link:hover{background:#173b7a!important;color:#fff!important}
+.side-cta{background:linear-gradient(110deg,#174b9a,#087f91)!important;color:#fff!important}
+.workspace{background:#071638!important}
+.head{background:#0d2457!important;border-bottom:1px solid #294477!important}
+.identity b,.welcome h1,.suggest h2,.feature b,.tool-panel h2{color:#fff!important}
+.identity small,.welcome p,.foot,.fine,.tool-panel p{color:#c4d5f2!important}
+.status{background:#183b78!important;color:#e8f1ff!important}
+.notice{background:#102b60!important;border:1px solid #365a9a!important;color:#e6efff!important}
+.notice b{color:#fff!important}
+.feature,.prompt,.hub-card,.tool-panel,.tool-item,.resource-links a{background:#0d2457!important;border-color:#294477!important;color:#edf4ff!important}
+.feature span,.hub-card p,.hub-card ul{color:#c4d5f2!important}
+.feature .emoji{background:#173b7a!important}
+.prompt{color:#eaf2ff!important}
+.prompt:hover{background:#173b7a!important;border-color:#5a8bd8!important}
+.composer{background:#071638!important;border-top:1px solid #294477!important}
+.input-wrap{background:#0d2457!important;border:1px solid #42619a!important}
+.input-wrap input{background:transparent!important;color:#fff!important}
+.input-wrap input::placeholder{color:#a9bfe5!important}
+.input-wrap button{background:#2468d9!important;color:#fff!important;cursor:pointer!important}
+.assistant-message{background:#0b2052!important;color:#f4f7ff!important;border:1px solid #294477!important;border-radius:14px!important}
+.assistant-message p,.assistant-message li,.assistant-message td{color:#e4edff!important}
+.assistant-message h1,.assistant-message h2,.assistant-message h3,.assistant-message h4,.assistant-message strong{color:#fff!important}
+.assistant-message table{background:#0b2052!important;color:#f4f7ff!important;border-collapse:collapse!important}
+.assistant-message th{background:#1b4387!important;color:#fff!important;border-color:#5274ae!important}
+.assistant-message td,.assistant-message tr:nth-child(even) td{background:#0d2457!important;color:#eaf1ff!important;border-color:#36558b!important}
+.assistant-message blockquote{background:#15366f!important;color:#edf4ff!important;border-left-color:#55d5ff!important}
+.assistant-message code{background:#193b75!important;color:#fff!important}
+.assistant-message pre{background:#020b20!important;color:#f4f7ff!important;border:1px solid #294477!important}
+.assistant-message a,.visual-caption strong{color:#70c9ff!important}
+.visual-card{background:#0d2457!important;border-color:#36558b!important}
+.visual-card img,.generated-visual{background:#06112d!important}
+.visual-caption{color:#c4d5f2!important}
+.visual-heading{color:#fff!important}
+.thinking-indicator{background:#173b7a!important;color:#eaf2ff!important}
+.response-time{color:#b6c9eb!important}
+.tool-input,.tool-select{background:#071943!important;color:#fff!important;border-color:#42619a!important}
+.tool-result{background:#15366f!important;color:#f4f7ff!important;border-color:#42619a!important}
+.resource-links a{color:#70c9ff!important}
+.orynqia-whatsapp-channel{background:#0d2457!important;color:#eaf2ff!important;border-color:#294477!important}
+body.theme-light .brand{color:#102b43!important}
+body.theme-light .brand>span:last-child{color:#102b43!important}
+body.theme-light .side{background:#fff!important}
+body.theme-light .side-link{color:#40566d!important}
+body.theme-light .side-link.active{background:#e7f0ff!important;color:#174b9a!important}
+body.theme-light .workspace,body.theme-light .composer,body.theme-light .head{background:#fff!important}
+body.theme-light .assistant-message{background:#f4f7fb!important;color:#1b2d46!important;border-color:#dce5f0!important}
+body.theme-light .assistant-message p,body.theme-light .assistant-message li,body.theme-light .assistant-message td{color:#263b56!important}
+body.theme-light .assistant-message h1,body.theme-light .assistant-message h2,body.theme-light .assistant-message h3,body.theme-light .assistant-message strong{color:#102b43!important}
+body.theme-light .assistant-message th{background:#dceaff!important;color:#102b43!important}
+body.theme-light .assistant-message td,body.theme-light .assistant-message tr:nth-child(even) td{background:#fff!important;color:#263b56!important;border-color:#dce5f0!important}
+body.theme-light .notice{background:#f0f6ff!important;color:#29415f!important;border-color:#d8e5f7!important}
+body.theme-light .notice b{color:#102b43!important}
+body.theme-light .feature,body.theme-light .prompt,body.theme-light .hub-card,body.theme-light .tool-panel,body.theme-light .tool-item,body.theme-light .resource-links a{background:#fff!important;color:#1b2d46!important;border-color:#dce5f0!important}
+body.theme-light .feature span,body.theme-light .hub-card p,body.theme-light .hub-card ul{color:#52677f!important}
+body.theme-light .identity b,body.theme-light .welcome h1,body.theme-light .suggest h2,body.theme-light .feature b,body.theme-light .tool-panel h2{color:#102b43!important}
+body.theme-light .identity small,body.theme-light .welcome p,body.theme-light .foot,body.theme-light .fine{color:#64748b!important}
+body.theme-light .input-wrap{background:#fff!important}
+body.theme-light .input-wrap input{color:#1b2d46!important}
+body.theme-light .assistant-message blockquote{background:#e8f1ff!important;color:#263b56!important}
+@media(max-width:760px){.assistant-message{margin-right:0!important}.assistant-message table{min-width:560px}.assistant-message{overflow-x:auto}.top{overflow-x:auto}.top-actions{flex-wrap:nowrap}}
+</style></head><body>
 <header class="top"><a class="brand" href="https://orynqia.name.ng"><span class="logo" aria-label="CLOVEN AI logo"><svg viewBox="0 0 40 40" width="27" height="27" role="img" aria-label="BLOT technology mark"><path d="M10 7h13c8 0 12 4 12 10 0 4-2 6-5 7 4 1 6 4 6 8 0 7-5 11-13 11H10V7Zm8 7v7h5c3 0 4-1 4-4 0-2-1-3-4-3h-5Zm0 14v8h6c3 0 5-1 5-4s-2-4-5-4h-6Z" fill="white" transform="translate(0 -4) scale(.9)"/></svg></span><span>CLOVEN <span style="color:#13a69d">AI</span></span></a><nav class="top-actions"><a href="./home.html" class="outline">Home</a><a href="https://orynqia.name.ng/team.html" class="outline">Team</a><a href="./faq.html" class="outline">FAQ</a><a href="./blog.html" class="outline">Blog</a><a href="./news.html" class="outline">News</a><a href="./guides.html" class="outline">Guides</a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Change theme" title="Change theme">☀</button><a class="outline" href="https://orynqia.name.ng/pricing.html">Plans & pricing</a><a class="primary" id="accountLink" href="https://orynqia.name.ng/auth.html?return=https%3A%2F%2Fclovenai.orynqia.name.ng%2F&mode=login">Log in / Sign up</a><button class="outline" id="clovenLogout" type="button" style="display:none;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:850;padding:9px 12px;border-radius:9px;font-size:.78rem;color:var(--navy)">Log out</button><a class="outline" href="https://orynqia.name.ng">ORYNQIA</a></nav></header>
 <main class="layout"><aside class="side"><a class="side-cta" href="./">＋ New conversation</a><div class="side-title">CLOVEN AI TOOLS</div>
 <button class="side-link active" data-mode="general"><span class="ico">✦</span>Ask CLOVEN AI</button><button class="side-link" data-mode="explain"><span class="ico">📘</span>Explain a topic</button><button class="side-link" data-mode="exam_prep"><span class="ico">🎯</span>Exam preparation</button><button class="side-link" data-mode="study_plan"><span class="ico">🗓️</span>Study planner</button><button class="side-link" data-mode="career"><span class="ico">🎓</span>Course & career guide</button><button class="side-link" data-mode="writing"><span class="ico">✍️</span>Writing assistant</button>
@@ -218,7 +289,7 @@ const chatLog=document.getElementById('chatLog');
 const sendButton=document.getElementById('sendButton');
 const engineStatus=document.getElementById('engineStatus');
 const chatFine=document.getElementById('chatFine');
-function addBubble(role,text){const el=document.createElement('div');el.style.cssText='padding:12px 14px;border-radius:12px;line-height:1.65;font-size:.86rem;'+(role==='user'?'background:#eaf7f5;margin-left:12%;white-space:pre-wrap':'background:#f3f7f8;margin-right:12%');if(role==='assistant'){el.className='assistant-message';el.innerHTML=md.render(String(text||''));}else{el.textContent=String(text||'');}chatLog.appendChild(el);el.scrollIntoView({behavior:'smooth',block:'nearest'});return el;}
+function addBubble(role,text){const el=document.createElement('div');el.style.cssText='padding:14px 16px;border:1px solid #294477;border-radius:14px;line-height:1.75;font-size:.88rem;'+(role==='user'?'background:#173b7a;color:#fff;margin-left:12%;white-space:pre-wrap':'background:#0b2052;color:#f4f7ff;margin-right:12%');if(role==='assistant'){el.className='assistant-message';el.innerHTML=md.render(String(text||''));}else{el.textContent=String(text||'');}chatLog.appendChild(el);el.scrollIntoView({behavior:'smooth',block:'nearest'});return el;}
 function addVisuals(data){
   if(!data)return;
   if(data.generatedImage?.base64){
