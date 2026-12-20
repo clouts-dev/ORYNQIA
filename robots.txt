@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://orynqia.name.ng/sitemap.xml
