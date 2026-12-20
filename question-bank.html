@@ -18,9 +18,37 @@ main{max-width:1240px}.intro h1{color:#f4f7ff}.intro p{color:#a8b7d4}
 button{transition:filter .15s,transform .15s}button:hover{filter:brightness(1.12)}.primary{background:linear-gradient(110deg,#075bfa,#1689ff);color:#fff;box-shadow:0 6px 18px #075bfa35}.secondary{background:#172849;color:#dce8ff;border:1px solid #2a3e69}
 .status{color:#b7c8e8}.question{border-color:#263453}.meta{color:#73b7ff}.qtext{color:#f3f6ff}.option{background:#111e39;color:#e5edff}.answer{background:#12372f;color:#a7f1d2}.small{color:#9eacc7}
 
+
+/* Shared ORYNQIA student workspace shell */
+:root{color-scheme:dark;--student-bg:#050817;--student-panel:#0c1428;--student-line:#202d4a;--student-text:#eaf1ff;--student-muted:#9eacc7;--student-blue:#176fff}
+html,body{min-height:100%;background:#050817!important;color:#eaf1ff!important}
+.student-topbar{height:68px;position:fixed;z-index:50;inset:0 0 auto 0;background:#080e20;border-bottom:1px solid #1c2945;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 28px}
+.student-brand{display:flex;align-items:center;gap:9px;color:#fff;font-weight:950;font-size:1.35rem;white-space:nowrap}
+.student-brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#075bfa,#168dff);box-shadow:0 0 22px #075bfa55}
+.student-search{width:min(420px,38vw);height:42px;border:1px solid #293858;border-radius:25px;background:#070c19;display:flex;align-items:center;gap:10px;padding:0 15px;color:#8fb9ff}
+.student-search input{width:100%;border:0;outline:0;background:transparent;color:#fff}.student-search input::placeholder{color:#8295b6}
+.student-actions{display:flex;align-items:center;gap:12px}.student-actions a,.student-actions button{border:0;background:transparent;color:#dbe8ff;padding:10px 14px;border-radius:22px;font-size:13px;font-weight:850;cursor:pointer}.student-actions .logout{background:#172849}
+.student-sidebar{position:fixed;z-index:45;left:0;top:68px;bottom:0;width:74px;background:#080e20;border-right:1px solid #202d49;display:flex;flex-direction:column;align-items:center;padding:12px 4px;gap:5px;overflow-y:auto}
+.student-sidebar a{width:66px;min-height:61px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#aebbd4;font-size:10px;font-weight:750;text-align:center}
+.student-sidebar a span{font-size:19px;line-height:1.2}.student-sidebar a:hover,.student-sidebar a.active{background:#102c63;color:#fff;box-shadow:inset 3px 0 #3185ff}
+body.has-student-shell{padding-top:68px}body.has-student-shell main{margin-left:74px!important;max-width:none!important;width:calc(100% - 74px);padding:30px clamp(16px,2.2vw,34px)!important}
+body.has-student-shell main>*{max-width:1280px;margin-left:auto;margin-right:auto}
+body.has-student-shell header:not(.student-topbar){display:none}
+body.has-student-shell .intro h1{color:#f3f7ff!important}body.has-student-shell .intro p{color:#aab9d5!important}
+body.has-student-shell .panel{background:#0d152b!important;border:1px solid #202d49!important;color:#eaf1ff!important;box-shadow:0 12px 32px #0004}
+body.has-student-shell .panel h2,body.has-student-shell .panel h3{color:#eef4ff!important}
+body.has-student-shell .field label{color:#d6e4ff!important}
+body.has-student-shell input,body.has-student-shell select{background:#080f22!important;color:#edf3ff!important;border-color:#2b3a5c!important}
+body.has-student-shell input::placeholder{color:#7183a8!important}
+body.has-student-shell .secondary{background:#172849!important;color:#dce8ff!important;border:1px solid #2a3e69!important}
+body.has-student-shell .option{background:#111e39!important;border-color:#29395c!important;color:#e5edff!important}
+body.has-student-shell .option:has(input:checked){background:#142e62!important;border-color:#3488ff!important}
+body.has-student-shell .status{background:#101e3c;color:#c5d8ff}
+@media(max-width:700px){.student-topbar{padding:0 12px;gap:8px}.student-brand{font-size:1.05rem}.student-search{width:auto;flex:1;max-width:230px}.student-actions{gap:0}.student-actions a,.student-actions button{padding:8px 7px;font-size:11px}.student-sidebar{width:62px}.student-sidebar a{width:56px;font-size:9px}body.has-student-shell main{margin-left:62px!important;width:calc(100% - 62px);padding:22px 10px!important}}
+
 </style>
-</head><body>
-<header><div class="nav"><a class="brand" href="./">ORYNQIA</a><a href="./dashboard.html">Student dashboard →</a></div></header>
+</head><body class="has-student-shell">
+<header class="student-topbar"><a class="student-brand" href="./dashboard.html"><span class="student-brand-mark">O</span> ORYNQIA</a><form class="student-search" id="studentSearchForm"><span>⌕</span><input id="studentSearchInput" type="search" placeholder="Search questions..." aria-label="Search questions"></form><div class="student-actions"><a href="./cbt.html">CBT Practice</a><a href="./">Website</a><button class="logout" id="studentLogout" type="button">Log out</button></div></header><aside class="student-sidebar" aria-label="Student navigation"><a href="./dashboard.html" class=""><span>⌂</span>Home</a><a href="./question-bank.html" class=""><span>♧</span>Study</a><a href="./cbt.html" class=""><span>▣</span>Test</a><a href="./question-bank.html" class="active"><span>▤</span>Past Qs</a><a href="./dashboard.html" class=""><span>◉</span>Dashboard</a><a href="./ecosystem-dashboard.html"><span>🌐</span>Ecosystem</a><a href="./auth.html"><span>♙</span>Account</a></aside>
 <main>
 <section class="intro"><h1>Past Questions & Practice</h1><p>Explore examination questions by exam, year and subject. Practise with answer explanations and build confidence step by step.</p></section>
 <section class="panel">
@@ -65,5 +93,8 @@ $('results').innerHTML=data.map((q,i)=>'<article class="question"><div class="me
 $('pagination').classList.toggle('hidden',total<=pageSize);$('pageLabel').textContent='Page '+(page+1)+' of '+Math.ceil(total/pageSize);$('prev').disabled=page===0;$('next').disabled=(page+1)*pageSize>=total;
 }
 $('searchBtn').addEventListener('click',()=>{page=0;load()});$('exam').addEventListener('change',()=>{page=0;load()});$('year').addEventListener('change',()=>{page=0;load()});for(let n=1;n<=4;n++)$('subject'+n).addEventListener('change',()=>{page=0;});$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){page=0;load()}});$('prev').addEventListener('click',()=>{page--;load()});$('next').addEventListener('click',()=>{page++;load()});$('status').textContent='Choose an academic stream and four different subjects, then click Find questions.';
+
+document.getElementById('studentSearchForm')?.addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('studentSearchInput').value.trim();location.href='./question-bank.html'+(q?'?q='+encodeURIComponent(q):'')});
+document.getElementById('studentLogout')?.addEventListener('click',async()=>{await db.auth.signOut();location.href='./auth.html'});
 </script><div class="orynqia-whatsapp-channel" style="margin:22px auto 0;padding:15px 18px;text-align:center;font:600 14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#35515f;background:#f0faf4;border-top:1px solid #d9eee1;"><span>Stay connected with ORYNQIA — </span><a href="https://whatsapp.com/channel/0029VbElSoe05MUjAHctg51H" target="_blank" rel="noopener noreferrer" style="display:inline-block;color:#087b45;font-weight:800;text-decoration:underline;">Join our WhatsApp Channel ↗</a></div>
 </body></html>
