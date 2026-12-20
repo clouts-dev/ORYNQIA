@@ -109,6 +109,7 @@ body{background:radial-gradient(ellipse at 80% -10%,#dff7f2 0,transparent 34%),l
 .suggest h2{font-size:.86rem;font-weight:800}
 .prompts{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:600px){.prompts{grid-template-columns:1fr}.notice{margin:12px 0}}
+.status.premium{background:#e7f8ef;color:#17623e}.status.free{background:#fff4df;color:#91621c}.status.error{background:#fff0ef;color:#9b2c24}
 </style></head><body>
 <header class="top"><a class="brand" href="https://orynqia.name.ng"><span class="logo" aria-label="CLOVEN AI logo"><svg viewBox="0 0 40 40" width="27" height="27" role="img" aria-label="CLOVEN symbol"><path d="M20 4 24.2 15.8 36 20l-11.8 4.2L20 36l-4.2-11.8L4 20l11.8-4.2L20 4Z" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/><circle cx="20" cy="20" r="3.2" fill="white"/></svg></span><span>CLOVEN <span style="color:#13a69d">AI</span></span></a><nav class="top-actions"><a class="outline" href="https://orynqia.name.ng/pricing.html">Plans & pricing</a><a class="primary" id="accountLink" href="https://orynqia.name.ng/auth.html?return=https%3A%2F%2Fclovenai.orynqia.name.ng%2F&mode=login">Log in / Sign up</a><button class="outline" id="clovenLogout" type="button" style="display:none;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:850;padding:9px 12px;border-radius:9px;font-size:.78rem;color:var(--navy)">Log out</button><a class="outline" href="https://orynqia.name.ng">ORYNQIA</a></nav></header>
 <main class="layout"><aside class="side"><a class="side-cta" href="./">＋ New conversation</a><div class="side-title">CLOVEN AI TOOLS</div>
@@ -122,7 +123,7 @@ body{background:radial-gradient(ellipse at 80% -10%,#dff7f2 0,transparent 34%),l
 <button class="side-link" data-panel="timer"><span class="ico">⏱️</span>Focus timer</button>
 <button class="side-link" data-panel="resources"><span class="ico">🌐</span>Official resources</button>
 <div class="side-title">YOUR LIBRARY</div><a class="side-link" href="https://orynqia.name.ng/dashboard.html">◷ Recent conversations</a><a class="side-link" href="https://orynqia.name.ng/dashboard.html">☆ Saved explanations</a></aside>
-<section class="workspace"><div class="head"><div class="identity"><div class="orb">✦</div><div><b>CLOVEN AI Academic Assistant</b><small>Learn clearly. Prepare confidently. Plan your future.</small></div></div><span class="status" id="engineStatus">AI engine setup pending deployment</span></div>
+<section class="workspace"><div class="head"><div class="identity"><div class="orb">✦</div><div><b>CLOVEN AI Academic Assistant</b><small>Learn clearly. Prepare confidently. Plan your future.</small></div></div><div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap"><span class="status" id="membershipStatus">Checking plan…</span><span class="status" id="engineStatus">AI engine setup pending deployment</span></div></div>
 <div class="body"><section class="welcome"><div class="big-orb">✦</div><h1 id="greeting">Your academic companion.</h1><p>CLOVEN AI is designed to help you understand difficult topics, prepare for examinations, plan your studies and make informed academic decisions.</p></section>
 <div class="notice" id="notice"><b>Welcome to CLOVEN AI</b>Sign in to ask academic questions. Your conversations will be saved to your ORYNQIA account.</div>
 <section class="grid"><article class="feature"><span class="emoji">📘</span><div><b>Simple topic explanations</b><span>Step-by-step teaching, examples, summaries and revision notes.</span></div></article><article class="feature"><span class="emoji">🎯</span><div><b>Exam coach</b><span>JAMB, WAEC, NECO, GCE, Post-UTME, SAT and TOEFL preparation.</span></div></article><article class="feature"><span class="emoji">🗓️</span><div><b>Personal study plans</b><span>Timetables, revision targets and progress-focused study routines.</span></div></article><article class="feature"><span class="emoji">🎓</span><div><b>Course & career guidance</b><span>Explore courses, subject requirements and career pathways.</span></div></article><article class="feature"><span class="emoji">✍️</span><div><b>Writing and research support</b><span>Improve drafts, organise ideas and understand academic material.</span></div></article><article class="feature"><span class="emoji">☆</span><div><b>Personal learning library</b><span>Save helpful explanations and revisit conversation history.</span></div></article></section>
@@ -246,6 +247,45 @@ chatForm.addEventListener('submit',async(event)=>{event.preventDefault();if(!ses
 const link=document.getElementById('accountLink');
 const logoutButton=document.getElementById('clovenLogout');
 if(session){document.getElementById('greeting').textContent='Welcome back to CLOVEN AI.';link.textContent='My ORYNQIA dashboard';link.href='https://orynqia.name.ng/dashboard.html';logoutButton.style.display='inline-flex';}
+
+async function loadMembershipStatus(){
+  const badge=document.getElementById('membershipStatus');
+  const notice=document.getElementById('notice');
+  if(!session){
+    badge.textContent='Sign in to view plan';
+    badge.classList.add('free');
+    return;
+  }
+  badge.textContent='Checking plan…';
+  try{
+    const {data:subscriptions,error}=await sb
+      .from('subscriptions')
+      .select('status,ends_at,plan_name')
+      .eq('user_id',session.user.id)
+      .order('ends_at',{ascending:false})
+      .limit(10);
+    if(error)throw error;
+    const activeSubscription=(subscriptions||[]).find(item=>
+      item.status==='active'&&(!item.ends_at||new Date(item.ends_at).getTime()>Date.now())
+    );
+    if(activeSubscription){
+      badge.textContent='✦ Premium active';
+      badge.classList.add('premium');
+      notice.innerHTML='<b>ORYNQIA Premium active</b>Your shared Premium membership is active on CLOVEN AI.';
+    }else{
+      badge.textContent='Free plan';
+      badge.classList.add('free');
+      notice.innerHTML='<b>ORYNQIA Free plan</b>You are currently on the Free plan. Upgrade once through ORYNQIA to unlock shared Premium benefits.';
+    }
+  }catch(error){
+    console.error('CLOVEN membership lookup failed:',error);
+    badge.textContent='Membership unavailable';
+    badge.classList.add('error');
+    notice.innerHTML='<b>Membership status unavailable</b>We could not check your ORYNQIA subscription. Please refresh the page or open your ORYNQIA dashboard.';
+  }
+}
+loadMembershipStatus();
+
 logoutButton.addEventListener('click',async()=>{
   logoutButton.disabled=true;
   logoutButton.textContent='Signing out…';
