@@ -11,7 +11,7 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,
 const params=new URLSearchParams(location.search),bookId=params.get('book'),chapterNo=Number(params.get('chapter')||1);
 function fail(message){$('status').textContent=message}
 async function start(){
- if(!bookId){fail('A textbook ID is missing. Return to the textbook library.');return}
+ if(!bookId){$('status').innerHTML='No textbook was selected. Open the library and choose a published textbook to start reading. <p><a class="btn" href="./textbooks.html">Open textbook library</a></p>';return}
  const {data:{session}}=await db.auth.getSession();if(!session){location.href='./auth.html?next='+encodeURIComponent(location.pathname+location.search);return}
  const {data:book,error:be}=await db.from('orynqia_textbooks').select('id,title,exam,subject,edition,publication_status,premium_only').eq('id',bookId).maybeSingle();
  if(be||!book){fail('This textbook is unavailable to this account.');return}
