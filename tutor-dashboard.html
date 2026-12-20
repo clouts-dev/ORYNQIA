@@ -9,4 +9,4 @@ async function createCourse(e){e.preventDefault();const v=Object.fromEntries(new
 async function createLesson(e){e.preventDefault();const v=Object.fromEntries(new FormData(e.target).entries());const r=await db.from('course_lessons').insert({course_id:v.course_id,title:v.title,lesson_content:v.lesson_content,video_url:v.video_url||null,sort_order:Number(v.sort_order)||1,is_preview:new FormData(e.target).has('is_preview')});$('lessonStatus').textContent=r.error?r.error.message:'Lesson saved.';if(!r.error)e.target.reset()}
 async function createLive(e){e.preventDefault();const v=Object.fromEntries(new FormData(e.target).entries());const r=await db.from('course_live_sessions').insert({course_id:v.course_id,tutor_id:user.id,title:v.title,meeting_url:v.meeting_url||null,starts_at:new Date(v.starts_at).toISOString()});$('liveStatus').textContent=r.error?r.error.message:'Virtual session scheduled.';if(!r.error)e.target.reset()}
 init();
-</script></body></html>
+</script><script src="./assets/orynqia-experience.js" defer></script></body></html>

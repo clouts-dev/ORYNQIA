@@ -35,4 +35,4 @@ $('importCsv').onclick=async()=>{const file=$('questionCsv').files[0];if(!file)r
 async function loadCoverage(){const r=await db.from('exam_questions').select('year').eq('exam','JAMB UTME');if(r.error){$('coverage').textContent=r.error.message;return}const counts={};(r.data||[]).forEach(x=>counts[x.year]=(counts[x.year]||0)+1);$('coverage').textContent='JAMB UTME year coverage currently in database: '+Object.keys(counts).sort().join(', ')+' · Missing years in 2010–2026: '+Array.from({length:17},(_,i)=>2010+i).filter(y=>!counts[y]).join(', ')}
 
 load().then(()=>Promise.all([loadBooks(),loadCoverage(),loadQuestionReview(),loadDispatch(),loadReferralSettings()])).catch(e=>$('status').textContent='Admin panel error: '+e.message);
-</script></body></html>
+</script><script src="./assets/orynqia-experience.js" defer></script></body></html>
