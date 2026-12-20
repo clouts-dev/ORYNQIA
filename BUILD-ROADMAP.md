@@ -234,3 +234,23 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Existing checkout remains labelled test mode. No live-mode switch, real-money payment or production price change was made.
 - Existing historical subscription rows were preserved. Two dated active monthly rows were already present for one account, reflecting two separate successful payment references; this rollout does not rewrite historical payment or subscription records.
 - Validation still required: test a Paystack test transaction end-to-end through both callback and webhook, verify duplicate webhook delivery is idempotent, and confirm payment-history access with two different accounts. No real-money charge was initiated.
+
+
+## CBT and question-bank expansion — 20 December 2026
+
+### Completed in this implementation pass
+- Added secure cloud persistence for CBT attempts, including exam, subjects, practice mode, timing, score, percentage and setup settings.
+- Added `practice_attempt_answers` with row-level security and ownership checks, preserving each question, answer choices, selected answer, correct answer and explanation for later review.
+- Added the student Practice Results page and linked it from CBT and the student dashboard.
+- Added 25 independently written, free JAMB UTME 2027 practice questions across Biology, Chemistry, Mathematics, Physics and Use of English. All are labelled `ORYNQIA Original Practice`, with explanations; they are not official 2027 exam questions.
+- Verified the question database now contains 95 published original questions across 34 subjects. The 2027 practice set now includes 5 questions each in Biology, Chemistry, Mathematics, Physics and Use of English, plus the existing Literature-in-English set.
+- Updated the question bank to display the content source on each question and clarify that original practice is not official past-paper content.
+- Strengthened the administrator CSV importer: validates exam names, year range, required columns, answer-option consistency, rights metadata, source URLs for non-original material, duplicate rows in a file and likely duplicates already in the database. Imports remain unpublished until administrator review.
+- Strengthened the question review queue so non-original content requires a source-evidence URL and explicit confirmation before publication.
+
+### Verified limits and remaining work
+- JAMB UTME 2010–2025 historical records in the database: 0. Do not advertise the historical archive as available.
+- The 95 published questions are original ORYNQIA practice items, not copied official past papers.
+- The new CBT results page and question-bank/admin changes reached a Render deployment marked `live`. Student-side end-to-end testing with a fresh completed attempt is still required to confirm cross-device answer-review sync in a real signed-in browser.
+- The 80 planned textbook catalogue entries remain draft plans; no textbook chapters or complete volumes have been published.
+- Continue content expansion by syllabus topic, with answer-key review and provenance checks. Historical exam content must only be added where the source and commercial usage rights are documented.
