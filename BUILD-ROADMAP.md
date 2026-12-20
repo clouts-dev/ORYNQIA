@@ -110,3 +110,16 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Marketplace payment processing, Paystack verification for orders, seller payouts, refund workflows, referral attribution and referral commission payouts are still pending.
 - The Supabase security advisor continues to flag the pre-existing public SECURITY DEFINER function `public.rls_auto_enable()`, leaked-password protection disabled, and some existing policy/performance warnings. These require a dedicated review.
 - GitHub Actions deployment was still queued at the latest check; production deployment and live end-to-end browser testing are not yet verified.
+
+
+### Additional learning, referral and content-production update
+- Added a student virtual classroom route and an approved-tutor studio for course submission, lesson creation and virtual session scheduling.
+- Added dedicated vendor and campus courier dashboards; admin can assign verified-paid marketplace orders to approved available couriers.
+- Added direct referral attribution through the authenticated `attach-referral` Edge Function. The signup/login return URL preserves referral codes and the student dashboard records attribution once per account.
+- Extended the existing Premium Paystack verification and webhook functions to create idempotent pending commission records for direct referrals when the administrator activates a commission rate. Default programme state is disabled and 0%; no commission payout is enabled.
+- Added a CSV question-import template and admin review flow. The question bank now lists only years with published records instead of implying every historical year is already available.
+- Added NABTEB to the examination selector and question-bank examination constraint.
+- Created two original downloadable revision resources in this conversation: the JAMB 2026 11-question original-practice sampler and a Maths/Physics/Chemistry formula quick-reference PDF. They have not yet been uploaded into the private ORYNQIA Storage bucket.
+- Current textbook count remains 80 planned draft volumes; there are still zero published volumes and zero completed textbook chapters. Full 300+ page volumes remain a major content-production task.
+- Marketplace payments and order commissions are not yet connected to Paystack. Referral commissions currently cover verified Premium subscription payments only; marketplace and course purchase commission handling remains pending.
+- The latest GitHub Actions Pages build is running; deployment is not yet confirmed.
