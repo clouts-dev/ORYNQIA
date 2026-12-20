@@ -291,10 +291,10 @@ body.theme-light{background:#f4f7ff!important;color:#102044!important}body.theme
  const slides=[...overlay.querySelectorAll('.campaign-slide')],dots=[...overlay.querySelectorAll('.campaign-dot')];
  let current=0;
  function show(n){current=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('active',i===current));dots.forEach((d,i)=>d.classList.toggle('active',i===current));}
- function close(){overlay.classList.remove('open')}
+ function close(){overlay.classList.remove('open');overlay.dispatchEvent(new CustomEvent('orynqia:promo-closed'))}
  const reopen=document.getElementById('campaignReopen');if(reopen)reopen.addEventListener('click',()=>{show(0);overlay.classList.add('open')});
  document.getElementById('campaignClose').addEventListener('click',close);
- document.getElementById('campaignNext').addEventListener('click',()=>show(current+1));
+ document.getElementById('campaignNext').addEventListener('click',()=>{if(current===slides.length-1){close()}else show(current+1)});
  document.getElementById('campaignPrev').addEventListener('click',()=>show(current-1));
  dots.forEach((d,i)=>d.addEventListener('click',()=>show(i)));
  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
