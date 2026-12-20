@@ -9,7 +9,7 @@ const supabase=createClient("https://mekiuquhbnorwigijsqa.supabase.co","sb_publi
 const params=new URLSearchParams(location.search);
 const reference=params.get("reference")||params.get("trxref");
 const mark=document.getElementById("mark"),title=document.getElementById("title"),message=document.getElementById("message"),actions=document.getElementById("actions"),referenceBox=document.getElementById("reference");
-function fail(text){mark.className="mark fail";mark.textContent="!";title.textContent="We couldn't confirm the payment";message.textContent=text;actions.hidden=false;actions.querySelector("a").href="./auth.html?redirect="+encodeURIComponent("./payment-success.html"+location.search);referenceBox.textContent=reference?"Payment reference: "+reference:"";}
+function fail(text){mark.className="mark fail";mark.textContent="!";title.textContent="We couldn't confirm the payment";message.textContent=text;actions.hidden=false;actions.querySelector("a").href="./auth.html?mode=login&return="+encodeURIComponent(location.origin+"/payment-success.html"+location.search);referenceBox.textContent=reference?"Payment reference: "+reference:"";}
 (async()=>{
  if(!reference){fail("No Paystack reference was returned. If your bank or Paystack shows a successful charge, contact support so we can trace it.");return;}
  referenceBox.textContent="Payment reference: "+reference;
