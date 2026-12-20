@@ -95,6 +95,20 @@ body{background:radial-gradient(ellipse at 80% -10%,#dff7f2 0,transparent 34%),l
 .resource-links a{padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:#087c73;font-weight:800;font-size:.78rem}
 .timer-display{font-size:2.8rem;letter-spacing:-.06em;font-weight:900;color:var(--navy);font-variant-numeric:tabular-nums;margin:15px 0}
 @media(max-width:760px){.layout{margin:12px auto}.body{padding:24px 16px}.welcome{text-align:left}.resource-links{grid-template-columns:1fr}.tool-panel{padding:16px}.top{height:66px}}
+
+/* Clean, chat-first dashboard: keep advanced centres out of the homepage */
+.grid{display:none!important}
+.feature-hub{margin:0;padding:0;border:0}
+.feature-hub>h2,.feature-hub>.hub-intro,.feature-hub>.hub-grid,.feature-hub>p.hub-intro{display:none!important}
+.feature-hub .tool-panel{margin:18px 0 8px}
+.welcome{padding-bottom:14px}
+.welcome .big-orb{margin-bottom:13px}
+.welcome h1{font-size:clamp(2rem,4vw,2.7rem)}
+.notice{max-width:680px;margin:14px 0;padding:11px 14px}
+.suggest{margin-top:20px}
+.suggest h2{font-size:.86rem;font-weight:800}
+.prompts{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){.prompts{grid-template-columns:1fr}.notice{margin:12px 0}}
 </style></head><body>
 <header class="top"><a class="brand" href="https://orynqia.name.ng"><span class="logo" aria-label="CLOVEN AI logo"><svg viewBox="0 0 40 40" width="27" height="27" role="img" aria-label="CLOVEN symbol"><path d="M20 4 24.2 15.8 36 20l-11.8 4.2L20 36l-4.2-11.8L4 20l11.8-4.2L20 4Z" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/><circle cx="20" cy="20" r="3.2" fill="white"/></svg></span><span>CLOVEN <span style="color:#13a69d">AI</span></span></a><nav class="top-actions"><a class="outline" href="https://orynqia.name.ng/pricing.html">Plans & pricing</a><a class="primary" id="accountLink" href="https://orynqia.name.ng/auth.html?return=https%3A%2F%2Fclovenai.orynqia.name.ng%2F&mode=login">Log in / Sign up</a><button class="outline" id="clovenLogout" type="button" style="display:none;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:850;padding:9px 12px;border-radius:9px;font-size:.78rem;color:var(--navy)">Log out</button><a class="outline" href="https://orynqia.name.ng">ORYNQIA</a></nav></header>
 <main class="layout"><aside class="side"><a class="side-cta" href="./">＋ New conversation</a><div class="side-title">CLOVEN AI TOOLS</div>
@@ -107,7 +121,7 @@ body{background:radial-gradient(ellipse at 80% -10%,#dff7f2 0,transparent 34%),l
 <button class="side-link" data-panel="tools"><span class="ico">⌘</span>Calculator & converters</button>
 <button class="side-link" data-panel="timer"><span class="ico">⏱️</span>Focus timer</button>
 <button class="side-link" data-panel="resources"><span class="ico">🌐</span>Official resources</button>
-<div class="side-title">YOUR LIBRARY</div><a class="side-link" href="https://orynqia.name.ng/dashboard.html">◷ Recent conversations</a><a class="side-link" href="https://orynqia.name.ng/dashboard.html">☆ Saved explanations</a><div class="side-note"><b>Your ORYNQIA account</b><br>Use one account for CLOVEN AI, CBT practice and connected ORYNQIA services. Your AI history and saved items will sync after the secure AI service is activated.</div></aside>
+<div class="side-title">YOUR LIBRARY</div><a class="side-link" href="https://orynqia.name.ng/dashboard.html">◷ Recent conversations</a><a class="side-link" href="https://orynqia.name.ng/dashboard.html">☆ Saved explanations</a></aside>
 <section class="workspace"><div class="head"><div class="identity"><div class="orb">✦</div><div><b>CLOVEN AI Academic Assistant</b><small>Learn clearly. Prepare confidently. Plan your future.</small></div></div><span class="status" id="engineStatus">AI engine setup pending deployment</span></div>
 <div class="body"><section class="welcome"><div class="big-orb">✦</div><h1 id="greeting">Your academic companion.</h1><p>CLOVEN AI is designed to help you understand difficult topics, prepare for examinations, plan your studies and make informed academic decisions.</p></section>
 <div class="notice" id="notice"><b>Welcome to CLOVEN AI</b>Sign in to ask academic questions. Your conversations will be saved to your ORYNQIA account.</div>
