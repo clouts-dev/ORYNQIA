@@ -123,3 +123,31 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Current textbook count remains 80 planned draft volumes; there are still zero published volumes and zero completed textbook chapters. Full 300+ page volumes remain a major content-production task.
 - Marketplace payments and order commissions are not yet connected to Paystack. Referral commissions currently cover verified Premium subscription payments only; marketplace and course purchase commission handling remains pending.
 - The latest GitHub Actions Pages build is running; deployment is not yet confirmed.
+
+
+## Implementation record — 20 December 2026
+### Completed in this pass
+- Extended the existing student Account & Settings panel without replacing the existing ONE/Supabase sign-in flow.
+- Added editable username, profile-picture HTTPS URL, phone, institution, study level and short bio fields to the existing profiles record.
+- Added a case-insensitive unique username index.
+- Added the account_preferences table with owner-only RLS for persistent study reminders, product updates, email notifications, marketing email and analytics-cookie preferences.
+- Added a self-service JSON account-data export from the dashboard.
+- Updated the student dashboard ecosystem grid so virtual classroom, scholarships/admissions, education news and global education search are visible alongside CBT, question bank, textbooks, community, groups, Q&A, shop, tutor, vendor, courier, entrepreneur, referral and admin links.
+- Repaired two community RLS policy predicates: group discovery now checks the current user's membership against the actual group ID, and group-post creation now verifies active membership in the target group.
+- Confirmed oluwafemoliboy@gmail.com already has the admin role in public.user_roles; no duplicate admin identity was created.
+- Confirmed the dashboard JavaScript module parses successfully.
+- Confirmed the Render static-site deployment for commit 6119eed2e25cbe811f2fd05f3e9ed2d2753e2287 reached live.
+
+### Verified database snapshot
+- Exam question rows: 70 total; JAMB 2010–2025: 0; JAMB 2026: 50; JAMB 2027: 20.
+- Textbook catalogue: 80 planned volumes; published textbooks: 0; textbook chapters: 0.
+- Student groups: 0; student posts: 1; student Q&A questions: 0.
+- The homepage and student dashboard already include cookie-consent controls with Accept and Reject optional choices.
+
+### Still pending — do not advertise as completed
+- Import and rights-check genuine JAMB 2010–2025 source questions.
+- Write, review and publish actual textbook chapters and complete PDF volumes; the 80 catalogue rows remain draft plans.
+- Add real content records to groups, Q&A, classroom courses, scholarships, news and events.
+- Complete Paystack marketplace/course checkout, vendor settlement, refunds and verified referral conversion commissions for every eligible paid product.
+- Complete the broader central account settings, profile image upload/storage workflow, notification delivery and session/device management UI beyond the existing Supabase controls.
+- Full end-to-end testing of student, tutor, vendor, courier, entrepreneur and admin workflows remains in progress.
