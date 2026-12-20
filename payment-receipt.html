@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b56"><title>Payment receipt | ORYNQIA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#203746;font-family:Inter,system-ui,Arial,sans-serif}.top{height:64px;background:#fff;border-bottom:1px solid #e1e9ed;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100vw - 900px)/2))}.brand{font-weight:950;color:#123b56;font-size:1.2rem;text-decoration:none}.top a:last-child{color:#345366;text-decoration:none;font-size:.85rem;font-weight:750}.wrap{max-width:900px;margin:30px auto;padding:0 16px 45px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.btn{border:0;border-radius:9px;padding:11px 15px;background:#123b56;color:white;font-weight:800;font-size:.85rem;cursor:pointer;text-decoration:none}.btn.alt{background:#13a69d}.hint{color:#637784;font-size:.8rem;line-height:1.5}.receipt{background:white;max-width:760px;margin:auto;padding:42px 48px;border:1px solid #e1e8ec;border-radius:14px;box-shadow:0 12px 35px #17394a12}.head{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #123b56;padding-bottom:23px}.brandmark{font-size:1.8rem;font-weight:950;letter-spacing:.04em;color:#123b56}.sub{color:#6d7f8b;font-size:.78rem;margin-top:5px}.paid{align-self:flex-start;border:1px solid #a9dfc8;background:#e9f8f0;color:#14734d;padding:7px 12px;border-radius:30px;font-size:.75rem;font-weight:900;letter-spacing:.06em}.title{margin:27px 0 5px;color:#123b56;font-size:1.55rem}.intro{margin:0;color:#71818c;font-size:.86rem}.meta{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:25px 0}.meta div{padding:12px;background:#f5f8fa;border-radius:9px;min-width:0}.label{display:block;color:#748590;font-size:.69rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}.value{font-size:.87rem;font-weight:800;overflow-wrap:anywhere}.items{width:100%;border-collapse:collapse;margin-top:12px}.items th,.items td{padding:13px 8px;border-bottom:1px solid #e8eef1;text-align:left;font-size:.86rem}.items th{color:#71818c;font-size:.7rem;text-transform:uppercase}.items td:last-child,.items th:last-child{text-align:right}.total{display:flex;justify-content:space-between;align-items:center;margin:18px 0 25px;padding:17px;background:#f1f7f9;border-radius:10px}.total span{color:#4c6573;font-weight:800}.total strong{font-size:1.3rem;color:#123b56}.foot{border-top:1px solid #e5ecef;padding-top:17px;color:#70818c;font-size:.75rem;line-height:1.65}.foot strong{color:#294c60}.loading{background:#fff;padding:20px;border-radius:12px;color:#476170}@media(max-width:600px){.receipt{padding:25px 18px}.head{align-items:flex-start}.brandmark{font-size:1.5rem}.meta{gap:9px}.value{font-size:.8rem}}@media print{body{background:#fff}.top,.actions,.hint{display:none!important}.wrap{margin:0;padding:0;max-width:none}.receipt{max-width:none;border:0;border-radius:0;box-shadow:none;padding:12mm 13mm}.paid{-webkit-print-color-adjust:exact;print-color-adjust:exact}.total,.meta div{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:8mm}}
+</style></head><body>
+<header class="top"><a class="brand" href="./dashboard.html">ORYNQIA</a><a href="./payment-history.html">← Payment history</a></header>
+<main class="wrap"><div class="actions"><button class="btn alt" id="download" disabled>Download PDF receipt</button><button class="btn" id="print" disabled>Print receipt</button></div><p class="hint">Your receipt is generated from the verified payment record. You can download a PDF copy or print it for your records.</p><div id="status" class="loading">Loading your verified payment receipt…</div>
+<article id="receipt" class="receipt" hidden>
+<div class="head"><div><div class="brandmark">ORYNQIA</div><div class="sub">Education • Technology • Opportunity</div></div><div class="paid">PAYMENT SUCCESSFUL</div></div>
+<h1 class="title">Official payment receipt</h1><p class="intro">Thank you for choosing ORYNQIA. This receipt confirms the successful payment recorded below.</p>
+<div class="meta">
+<div><span class="label">Receipt number</span><span class="value" id="receiptNo"></span></div>
+<div><span class="label">Receipt date</span><span class="value" id="receiptDate"></span></div>
+<div><span class="label">Billed to</span><span class="value" id="customer"></span></div>
+<div><span class="label">Payment reference</span><span class="value" id="reference"></span></div>
+<div><span class="label">Payment channel</span><span class="value" id="channel"></span></div>
+<div><span class="label">Transaction ID</span><span class="value" id="transaction"></span></div>
+</div>
+<table class="items"><thead><tr><th>Description</th><th>Amount</th></tr></thead><tbody>
+<tr><td id="plan"></td><td id="requested"></td></tr><tr><td>Payment gateway fee (where charged)</td><td id="fee"></td></tr>
+</tbody></table>
+<div class="total"><span>Total amount paid</span><strong id="total"></strong></div>
+<div class="foot"><strong>Payment verified by ORYNQIA.</strong><br>Verification date: <span id="verified"></span><br>This is a computer-generated receipt and does not require a physical signature. Keep your receipt number and transaction reference for support enquiries.<br>Website: https://orynqia.name.ng</div>
+</article></main>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script type="module">
+import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const db=createClient("https://mekiuquhbnorwigijsqa.supabase.co","sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF");
+const $=id=>document.getElementById(id),fmt=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",minimumFractionDigits:2}).format(Number(k||0)/100),dt=v=>v?new Date(v).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"}):"—";
+function set(id,value){$(id).textContent=value??"—"}
+let record=null,customerName="ORYNQIA customer";
+(async()=>{
+ const {data:{session},error:authErr}=await db.auth.getSession();if(authErr)throw authErr;
+ if(!session){$("status").textContent="Please sign in to view this receipt.";return}
+ const id=new URLSearchParams(location.search).get("id");if(!id||!/^[0-9a-f-]{36}$/i.test(id)){ $("status").textContent="A valid payment receipt was not specified.";return}
+ const {data:p,error}=await db.from("payments").select("id,receipt_number,paystack_reference,amount_kobo,paid_amount_kobo,gateway_fee_kobo,currency,plan,status,created_at,paid_at,verified_at,gateway_channel,paystack_transaction_id").eq("id",id).maybeSingle();
+ if(error)throw error;
+ if(!p||p.status!=="success"||!p.verified_at||!p.receipt_number){$("status").textContent="This payment has not been successfully verified. A receipt is only issued after verification.";return}
+ record=p;
+ const {data:profile}=await db.from("profiles").select("full_name,username").eq("id",session.user.id).maybeSingle();
+ customerName=profile?.full_name||profile?.username||session.user.email||"ORYNQIA customer";
+ set("receiptNo",p.receipt_number);set("receiptDate",dt(p.paid_at||p.verified_at));set("customer",customerName);set("reference",p.paystack_reference);set("channel",p.gateway_channel||"Paystack");set("transaction",p.paystack_transaction_id||"—");
+ set("plan",p.plan==="monthly"?"ORYNQIA Premium — Monthly membership":"ORYNQIA Premium — Annual membership");set("requested",fmt(p.amount_kobo));set("fee",p.gateway_fee_kobo==null?"—":fmt(p.gateway_fee_kobo));set("total",fmt(p.paid_amount_kobo??p.amount_kobo));set("verified",dt(p.verified_at));
+ $("status").hidden=true;$("receipt").hidden=false;$("download").disabled=false;$("print").disabled=false;
+})().catch(e=>{$("status").textContent="Unable to load receipt: "+(e?.message||"Please try again later.")});
+$("print").addEventListener("click",()=>window.print());
+$("download").addEventListener("click",()=>{
+ if(!record)return;
+ if(!window.jspdf?.jsPDF){window.print();return}
+ const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),left=20,right=190;
+ doc.setTextColor(18,59,86);doc.setFont("helvetica","bold");doc.setFontSize(23);doc.text("ORYNQIA",left,24);
+ doc.setFontSize(10);doc.setTextColor(80,105,120);doc.setFont("helvetica","normal");doc.text("Education | Technology | Opportunity",left,31);
+ doc.setTextColor(20,115,77);doc.setFont("helvetica","bold");doc.text("PAYMENT SUCCESSFUL",right,24,{align:"right"});
+ doc.setDrawColor(18,59,86);doc.line(left,38,right,38);
+ doc.setTextColor(18,59,86);doc.setFontSize(18);doc.text("Official payment receipt",left,51);
+ doc.setTextColor(65,80,90);doc.setFontSize(10);doc.setFont("helvetica","normal");doc.text("Thank you for choosing ORYNQIA. This receipt confirms the payment below.",left,59);
+ const rows=[["Receipt number",record.receipt_number],["Receipt date",dt(record.paid_at||record.verified_at)],["Billed to",customerName],["Payment reference",record.paystack_reference],["Payment channel",record.gateway_channel||"Paystack"],["Transaction ID",String(record.paystack_transaction_id||"—")]];
+ let y=75;for(const [label,value] of rows){doc.setFont("helvetica","bold");doc.setTextColor(110,125,135);doc.text(label.toUpperCase(),left,y);doc.setFont("helvetica","normal");doc.setTextColor(32,55,70);doc.text(String(value).slice(0,90),left+48,y);y+=12}
+ doc.setDrawColor(220,230,235);doc.line(left,y,right,y);y+=12;
+ const plan=record.plan==="monthly"?"ORYNQIA Premium — Monthly membership":"ORYNQIA Premium — Annual membership";
+ doc.setFont("helvetica","bold");doc.text("DESCRIPTION",left,y);doc.text("AMOUNT",right,y,{align:"right"});y+=10;doc.setFont("helvetica","normal");doc.text(plan,left,y);doc.text(fmt(record.amount_kobo),right,y,{align:"right"});y+=10;doc.text("Payment gateway fee (where charged)",left,y);doc.text(record.gateway_fee_kobo==null?"—":fmt(record.gateway_fee_kobo),right,y,{align:"right"});y+=14;
+ doc.setFillColor(241,247,249);doc.roundedRect(left,y-7,right-left,19,2,2,"F");doc.setFont("helvetica","bold");doc.setTextColor(18,59,86);doc.text("TOTAL AMOUNT PAID",left+5,y+5);doc.setFontSize(14);doc.text(fmt(record.paid_amount_kobo??record.amount_kobo),right-5,y+5,{align:"right"});
+ y+=38;doc.setFontSize(9);doc.setTextColor(100,120,130);doc.setFont("helvetica","bold");doc.text("Payment verified by ORYNQIA.",left,y);doc.setFont("helvetica","normal");doc.text("Verification date: "+dt(record.verified_at),left,y+7);doc.text("Computer-generated receipt. No physical signature is required.",left,y+14);doc.text("https://orynqia.name.ng",left,y+21);
+ doc.save(record.receipt_number+".pdf");
+});
+</script></body></html>
