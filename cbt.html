@@ -144,6 +144,9 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function setStatus(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
 function correctIndex(value){const s=String(value??'').trim().toUpperCase();if(['A','B','C','D','E'].includes(s))return s.charCodeAt(0)-65;const n=Number(s);return Number.isInteger(n)&&n>=0&&n<=4?n:-1;}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function offlineQuestionCacheKey(exam,subjects,mode){
+ return 'orynqiaFreeCbt:'+exam+':'+(mode==='wounds'?'wounds':subjects.slice().sort().join('|'));
+}
 async function loadQuestions(){
  const mode=$('practiceMode').value;
  const prescribed=mode==='wounds';
@@ -151,26 +154,45 @@ async function loadQuestions(){
  const required=mode==='single'?1:4;
  if(!prescribed&&(picked.length!==required||(mode==='general'&&new Set(picked).size!==4))){setStatus(mode==='single'?'Please choose one subject.':'Please choose four different subjects from your academic stream.',true);return;}
  activeSubjects=picked;
- if(prescribed){$('exam').value='JAMB UTME';}
- $('start').disabled=true;setStatus('Checking your membership and loading available questions…');
+ if(prescribed)$('exam').value='JAMB UTME';
+ $('start').disabled=true;setStatus('Checking access and loading available questions…');
+ const exam=$('exam').value;
+ const cacheKey=offlineQuestionCacheKey(exam,picked,mode);
+ let valid=[],offlineMode=false;
  try{
+  if(!navigator.onLine)throw new Error('Device is offline.');
   const {data:{user},error:authError}=await db.auth.getUser();
   if(authError)throw authError;
   isPremium=false;
-  if(user){const {data:subs,error:subError}=await db.from('subscriptions').select('status,ends_at').eq('user_id',user.id).eq('status','active').limit(10);if(subError)throw subError;isPremium=(subs||[]).some(s=>!s.ends_at||new Date(s.ends_at)>new Date());}
-
-  let query=db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation').eq('is_published',true).in('rights_status',['licensed','permission_granted','original','public_domain']).eq('exam',$('exam').value).in('subject',picked).order('year',{ascending:false}).limit(100);
+  if(user){
+   const {data:subs,error:subError}=await db.from('subscriptions').select('status,ends_at').eq('user_id',user.id).eq('status','active').limit(10);
+   if(subError)throw subError;
+   isPremium=(subs||[]).some(s=>!s.ends_at||new Date(s.ends_at)>new Date());
+  }
+  let query=db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,access_level,rights_status').eq('is_published',true).in('rights_status',['licensed','permission_granted','original','public_domain']).eq('exam',exam).in('subject',picked).order('year',{ascending:false}).limit(100);
   if(prescribed)query=query.eq('year',2027).eq('subject','Literature-in-English');
   const {data,error}=await query;
   if(error)throw error;
-  const valid=(data||[]).map(q=>({...q,options:[q.option_a,q.option_b,q.option_c,q.option_d,q.option_e].filter(v=>v!==null&&v!==undefined&&String(v).trim()!==''),answer:correctIndex(q.correct_option)})).filter(q=>q.question_text&&q.answer>=0&&q.options.length>=2);
-  if(!valid.length){setStatus(prescribed?'The Wounds to Wings questions are in the database, but this account is not receiving any rows from the question-access policy. Please contact ORYNQIA support or try signing out and back in.':'No published, rights-cleared questions are available yet for this exam and subject combination. Please choose another combination or check back after questions are added.',true);return;}
-  questions=shuffle(valid);current=0;answers={};finished=false;remaining=Number($('duration').value)*60;examStartedAt=new Date();
-  $('setup').style.display='none';$('result').style.display='none';$('examArea').style.display='grid';
-  $('examTitle').textContent=$('exam').value+' · '+(prescribed?'Wounds to Wings — Literature-in-English':picked.join(', '));setStatus(prescribed?(isPremium?'Premium access: all available Wounds to Wings questions loaded.':'Free access: your available Wounds to Wings preview questions are loaded.'):'');
-  render();updateTimer();clock=setInterval(tick,1000);window.scrollTo(0,0);
- }catch(err){console.error(err);setStatus('We could not load the question bank. Please refresh and try again. '+(err.message||''),true);}
- finally{$('start').disabled=false;}
+  valid=(data||[]).map(q=>({...q,options:[q.option_a,q.option_b,q.option_c,q.option_d,q.option_e].filter(v=>v!==null&&v!==undefined&&String(v).trim()!==''),answer:correctIndex(q.correct_option)})).filter(q=>q.question_text&&q.answer>=0&&q.options.length>=2);
+  const offlineEligible=valid.filter(q=>q.access_level==='free'&&['original','public_domain'].includes(q.rights_status));
+  if(offlineEligible.length){
+   try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:new Date().toISOString(),questions:offlineEligible}));}catch(e){console.warn('Could not save offline question pack:',e.message);}
+  }
+ }catch(err){
+  try{
+   const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');
+   if(Array.isArray(saved?.questions)&&saved.questions.length){
+    valid=saved.questions;offlineMode=true;isPremium=false;
+   }else throw err;
+  }catch(cacheError){throw err;}
+ }
+ if(!valid.length){setStatus(prescribed?'No eligible Wounds to Wings questions are available for this account yet.':'No published, rights-cleared questions are available for this exam and subject combination yet.',true);return;}
+ questions=shuffle(valid);current=0;answers={};finished=false;remaining=Number($('duration').value)*60;examStartedAt=new Date();
+ $('setup').style.display='none';$('result').style.display='none';$('examArea').style.display='grid';
+ $('examTitle').textContent=exam+' · '+(prescribed?'Wounds to Wings — Literature-in-English':picked.join(', '));
+ if(offlineMode)setStatus('Offline practice is active. These free original/public-domain questions were saved on this device. Your score will stay on this device until you reconnect.');
+ else setStatus(prescribed?(isPremium?'Premium access: all available Wounds to Wings questions loaded.':'Free access: your available Wounds to Wings preview questions are loaded.'):'');
+ render();updateTimer();clock=setInterval(tick,1000);window.scrollTo(0,0);
 }
 function render(){const q=questions[current];$('progress').textContent='Question '+(current+1)+' of '+questions.length+' · '+q.subject+' · '+q.year;$('question').innerHTML='<div class="qtext">'+(current+1)+'. '+escapeHtml(q.question_text)+'</div>'+q.options.map((v,i)=>'<label class="option"><input type="radio" name="answer" value="'+i+'" '+(answers[current]===i?'checked':'')+'><span><b>'+String.fromCharCode(65+i)+'.</b> '+escapeHtml(v)+'</span></label>').join('');document.querySelectorAll('input[name="answer"]').forEach(el=>el.addEventListener('change',e=>{answers[current]=Number(e.target.value);nav()}));$('prev').disabled=current===0;$('next').textContent=current===questions.length-1?'Review answers':'Next →';nav();}
 function nav(){$('navigator').innerHTML=questions.map((q,i)=>'<button class="qnum '+(answers[i]!==undefined?'done ':'')+(i===current?'current':'')+'" data-i="'+i+'">'+(i+1)+'</button>').join('');document.querySelectorAll('.qnum').forEach(b=>b.addEventListener('click',()=>{current=Number(b.dataset.i);render()}));}
