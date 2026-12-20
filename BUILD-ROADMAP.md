@@ -151,3 +151,22 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Complete Paystack marketplace/course checkout, vendor settlement, refunds and verified referral conversion commissions for every eligible paid product.
 - Complete the broader central account settings, profile image upload/storage workflow, notification delivery and session/device management UI beyond the existing Supabase controls.
 - Full end-to-end testing of student, tutor, vendor, courier, entrepreneur and admin workflows remains in progress.
+
+
+## Security foundation implementation — 20 December 2026
+
+### Completed in production database
+- Applied migration `harden_public_trigger_function_execution`.
+- Restricted execution of `public.rls_auto_enable()` and `public.touch_support_ticket_on_reply()` by revoking inherited/public execution from `PUBLIC`, `anon`, and `authenticated`.
+- Set both functions' search path to `pg_catalog` to avoid resolving unqualified names through the exposed `public` schema.
+- Kept the installed PostgreSQL event trigger `ensure_rls` and support-reply trigger `support_reply_touch_ticket` attached; their trigger-driven behavior is unchanged.
+- Verified both functions now report `anon_exec=false` and `authenticated_exec=false`, with `search_path=pg_catalog`.
+
+### Remaining security action
+- Supabase security checks now report only leaked-password protection as a warning. Enable it in Supabase Dashboard → Authentication → Settings → Password Security. This project integration does not expose an Auth-settings write action, so it has not been changed automatically.
+- Re-run the full security and performance checks after the Auth setting is enabled.
+
+### Next engineering work
+- Map and test existing profile, course, marketplace, payment, question-bank, support and social data flows before adding overlapping tables.
+- Implement missing user-to-user connections, private messaging, notifications and moderation using the existing central Supabase identity.
+- Continue replacing preview-only pages with database-backed workflows; do not count a page as complete until its authorization, data writes, empty/error states and end-to-end tests pass.
