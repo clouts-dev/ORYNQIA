@@ -212,7 +212,8 @@ Deno.serve(async (req) => {
 
   let generatedImage: { base64: string; mimeType: string; alt: string } | null = null;
   let onlineImages: Array<{ title: string; url: string; source: string; sourceUrl: string }> = [];
-  let premiumFeatureNotice: string | null = null;\n  if (visual?.needed) {
+  let premiumFeatureNotice: string | null = null;
+  if (visual?.needed) {
     const imageSearch = visual.search || message.slice(0, 100);
     const tasks: Promise<void>[] = [];
     if (isPremium && cloudflareToken && cloudflareAccountId && visual.prompt) {
@@ -220,7 +221,8 @@ Deno.serve(async (req) => {
         .then((image) => { generatedImage = image; })
         .catch((error) => console.error("[CLOVEN AI] Image generation skipped:", error)));
     }
-    if (!isPremium) premiumFeatureNotice = "AI-generated educational illustrations are a Premium feature. Your free plan can still view related educational reference images.";\n    tasks.push(searchEducationalImages(imageSearch)
+    if (!isPremium) premiumFeatureNotice = "AI-generated educational illustrations are a Premium feature. Your free plan can still view related educational reference images.";
+    tasks.push(searchEducationalImages(imageSearch)
       .then((images) => { onlineImages = images; })
       .catch((error) => console.error("[CLOVEN AI] Image search skipped:", error)));
     await Promise.all(tasks);
