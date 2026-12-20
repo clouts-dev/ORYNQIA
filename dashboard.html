@@ -189,6 +189,7 @@ async function init(){
  db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const auth=await timed(db.auth.getSession(),'Checking your sign-in',12000);
  user=auth.data?.session?.user;if(!user){location.href='./auth.html';return}
+ const referralCode=new URLSearchParams(location.search).get('ref');if(referralCode){const linked=await db.functions.invoke('attach-referral',{body:{referral_code:referralCode}});if(linked.error)console.warn('Referral attribution:',linked.error.message);else{const clean=new URL(location.href);clean.searchParams.delete('ref');history.replaceState({},'',clean.href)}}
  const roleCheck=await timed(db.from('user_roles').select('role').eq('user_id',user.id).eq('role','admin').maybeSingle(),'Checking account permissions');isAdmin=!!roleCheck.data;
  const results=await timed(Promise.all([
   db.from('profiles').select('*').eq('id',user.id).maybeSingle(),
