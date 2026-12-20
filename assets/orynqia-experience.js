@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const KEY='orynqia_tour_v1_done:'+location.pathname.toLowerCase();
+const KEY='orynqia_tour_v2_homepage_seen';
 const path=location.pathname.toLowerCase();
 const isAI=/clovenai/.test(path);
 const pageName=path.includes('textbooks')?'Textbook Library':path.includes('community')?'Student Community':path.includes('cbt')?'CBT Practice':path.includes('question-bank')?'Question Bank':path.includes('learn')?'Virtual Classroom':path.includes('admin')?'Admin Workspace':path.includes('pricing')?'Premium & Payments':path.includes('ecosystem')?'Ecosystem Directory':path.includes('dashboard')?'Student Dashboard':isAI?'CLOVEN AI':'ORYNQIA';
@@ -69,7 +69,7 @@ function init(){
  let index=0,previousFocus=null;
  const card=backdrop.querySelector('#orynqia-tour-card'),title=backdrop.querySelector('#orynqia-tour-title'),copy=backdrop.querySelector('#orynqia-tour-copy'),count=backdrop.querySelector('#orynqia-tour-count'),bar=backdrop.querySelector('.track span'),back=backdrop.querySelector('[data-act="back"]'),next=backdrop.querySelector('[data-act="next"]');
  function render(){const s=steps[index];count.textContent='STEP '+(index+1)+' OF '+steps.length;title.textContent=s[0];copy.textContent=s[1];bar.style.width=((index+1)/steps.length*100)+'%';back.disabled=index===0;back.style.opacity=index===0?'.45':'1';next.textContent=index===steps.length-1?'Finish':'Next'}
- function close(){backdrop.classList.remove('orynqia-open');if(previousFocus)previousFocus.focus()}
+ function close(){backdrop.classList.remove('orynqia-open');try{localStorage.setItem(KEY,'1')}catch(_){}if(previousFocus)previousFocus.focus()}
  function open(){previousFocus=document.activeElement;index=0;render();backdrop.classList.add('orynqia-open');card.querySelector('.close').focus()}
  launch.addEventListener('click',open);
  backdrop.addEventListener('click',e=>{if(e.target===backdrop)close()});
@@ -78,11 +78,11 @@ function init(){
  back.addEventListener('click',()=>{if(index>0){index--;render()}});
  next.addEventListener('click',()=>{if(index<steps.length-1){index++;render()}else close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&backdrop.classList.contains('orynqia-open'))close()});
- const schedule=()=>setTimeout(open,250);
+ const schedule=()=>{if(isHome){try{if(!localStorage.getItem(KEY))setTimeout(open,250)}catch(_){setTimeout(open,250)}}};
  const promo=document.getElementById('campaignOverlay');
  if(promo){
   setTimeout(()=>{if(promo.classList.contains('open'))promo.addEventListener('orynqia:promo-closed',schedule,{once:true});else schedule();},900);
- }else setTimeout(open,900);
+ }else if(isHome){try{if(!localStorage.getItem(KEY))setTimeout(open,900)}catch(_){setTimeout(open,900)}}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
