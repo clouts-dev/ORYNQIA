@@ -14,6 +14,7 @@ main{max-width:1180px;margin:30px auto;padding:0 18px}.intro h1{font-size:clamp(
 .pct{font-weight:900;color:var(--green)}.empty,.loading{color:var(--muted);line-height:1.6;padding:18px 0}.review{border-top:1px solid var(--line);padding:15px 0;line-height:1.55}.review:first-of-type{border-top:0}.review p{margin:8px 0}.correct{color:var(--green);font-weight:800}.wrong{color:var(--red);font-weight:800}.explain{background:#122342;color:#c6d9ff;border-radius:9px;padding:12px;margin-top:8px}.pill{display:inline-block;padding:4px 8px;border-radius:30px;background:#172849;color:#b8d5ff;font-size:.75rem}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.top{padding:0 12px}.brand{font-size:1rem}.nav{gap:6px}.nav a,.nav button{padding:8px;font-size:.8rem}}
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
 </head>
 <body>
 <header class="top"><a class="brand" href="./dashboard.html">ORYNQIA</a><nav class="nav"><a href="./cbt.html">Start CBT</a><a href="./dashboard.html">Dashboard</a><button id="logout" type="button">Log out</button></nav></header>
@@ -73,4 +74,5 @@ async function loadReview(id){
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();location.href='./auth.html';});
 init();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(e=>console.warn('ORYNQIA offline support unavailable:',e)));}</script>
 </body></html>
