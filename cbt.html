@@ -98,7 +98,7 @@ const streams={
  Commercial:['Use of English','Mathematics','Economics','Commerce','Financial Accounting','Government','Geography','Office Practice','Marketing','Business Studies','Insurance','Store Management','Bookkeeping'],
  General:['Use of English','Mathematics','Biology','Chemistry','Physics','Agricultural Science','Geography','Further Mathematics','Computer Studies','Technical Drawing','Health Science','Animal Husbandry','Food and Nutrition','Physical and Health Education','Literature-in-English','Government','Christian Religious Studies','Islamic Religious Studies','History','Civic Education','French','Arabic','Music','Visual Arts','Home Management','Economics','Commerce','Financial Accounting','Office Practice','Marketing','Business Studies','Insurance','Store Management','Bookkeeping']
 };
-let questions=[],current=0,answers={},remaining=1800,clock=null,finished=false,activeSubjects=[];
+let questions=[],current=0,answers={},remaining=1800,clock=null,finished=false,activeSubjects=[],examStartedAt=null;
 let isPremium=false;
 const courseCombinations={
  'Medicine and Surgery':['Use of English','Biology','Chemistry','Physics'],
@@ -164,7 +164,7 @@ async function loadQuestions(){
   if(error)throw error;
   const valid=(data||[]).map(q=>({...q,options:[q.option_a,q.option_b,q.option_c,q.option_d,q.option_e].filter(v=>v!==null&&v!==undefined&&String(v).trim()!==''),answer:correctIndex(q.correct_option)})).filter(q=>q.question_text&&q.answer>=0&&q.options.length>=2);
   if(!valid.length){setStatus(prescribed?'The Wounds to Wings questions are in the database, but this account is not receiving any rows from the question-access policy. Please contact ORYNQIA support or try signing out and back in.':'No published, rights-cleared questions are available yet for this exam and subject combination. Please choose another combination or check back after questions are added.',true);return;}
-  questions=shuffle(valid);current=0;answers={};finished=false;remaining=Number($('duration').value)*60;
+  questions=shuffle(valid);current=0;answers={};finished=false;remaining=Number($('duration').value)*60;examStartedAt=new Date();
   $('setup').style.display='none';$('result').style.display='none';$('examArea').style.display='grid';
   $('examTitle').textContent=$('exam').value+' · '+(prescribed?'Wounds to Wings — Literature-in-English':picked.join(', '));setStatus(prescribed?(isPremium?'Premium access: all available Wounds to Wings questions loaded.':'Free access: your available Wounds to Wings preview questions are loaded.'):'');
   render();updateTimer();clock=setInterval(tick,1000);window.scrollTo(0,0);
@@ -175,9 +175,41 @@ function render(){const q=questions[current];$('progress').textContent='Question
 function nav(){$('navigator').innerHTML=questions.map((q,i)=>'<button class="qnum '+(answers[i]!==undefined?'done ':'')+(i===current?'current':'')+'" data-i="'+i+'">'+(i+1)+'</button>').join('');document.querySelectorAll('.qnum').forEach(b=>b.addEventListener('click',()=>{current=Number(b.dataset.i);render()}));}
 function updateTimer(){$('timer').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');}
 function tick(){remaining--;updateTimer();if(remaining<=0)submitTest();}
-async function submitTest(){if(finished)return;finished=true;clearInterval(clock);let score=0;questions.forEach((q,i)=>{if(answers[i]===q.answer)score++});const percent=Math.round(score/questions.length*100);const item={date:new Date().toISOString(),exam:$('exam').value,subject:activeSubjects.join(', '),score,total:questions.length,percent};let history=[];try{history=JSON.parse(localStorage.getItem('orynqiaPracticeHistory')||'[]')}catch{}history.unshift(item);localStorage.setItem('orynqiaPracticeHistory',JSON.stringify(history.slice(0,30)));
- try{const {data:{user}}=await db.auth.getUser();if(user){const {error}=await db.from('practice_attempts').insert({user_id:user.id,exam:item.exam,subject:item.subject,score:item.score,total:item.total});if(error)console.warn('Could not sync practice result:',error.message)}}catch(err){console.warn('Practice history remains saved on this device:',err.message)}
- $('examArea').style.display='none';$('result').style.display='block';$('result').innerHTML='<h2 style="color:var(--navy);margin-top:0">Your practice result</h2><div class="score">'+score+'/'+questions.length+'</div><p><strong>'+percent+'%</strong> · '+(percent>=70?'Good work! Keep practising.':'Keep learning. Review the explanations below.')+'</p><p class="muted small">'+escapeHtml(item.exam)+' · '+escapeHtml(item.subject)+' · '+new Date(item.date).toLocaleString()+'</p><h3>Answer review</h3>'+questions.map((q,i)=>'<div class="review"><strong>'+ (i+1)+'. '+escapeHtml(q.question_text)+'</strong><p class="'+(answers[i]===q.answer?'correct':'wrong')+'">'+(answers[i]===undefined?'Not answered':answers[i]===q.answer?'Correct':'Your answer: '+escapeHtml(q.options[answers[i]]))+' · Correct answer: '+String.fromCharCode(65+q.answer)+'. '+escapeHtml(q.options[q.answer])+'</p><div class="explanation"><strong>Explanation:</strong> '+escapeHtml(q.explanation||'No explanation has been added for this question yet.')+'</div></div>').join('')+'<button class="primary" id="again">Practise again</button>';
+async function submitTest(){
+ if(finished)return;
+ finished=true;clearInterval(clock);
+ let score=0;questions.forEach((q,i)=>{if(answers[i]===q.answer)score++});
+ const percent=Math.round(score/questions.length*100);
+ const completedAt=new Date();
+ const durationSeconds=Math.max(0,Number($('duration').value)*60-remaining);
+ const item={date:completedAt.toISOString(),exam:$('exam').value,subject:activeSubjects.join(', '),score,total:questions.length,percent,practiceMode:$('practiceMode').value,durationSeconds};
+ let history=[];try{history=JSON.parse(localStorage.getItem('orynqiaPracticeHistory')||'[]')}catch{}
+ history.unshift(item);try{localStorage.setItem('orynqiaPracticeHistory',JSON.stringify(history.slice(0,30)))}catch(e){console.warn('Could not save local practice history:',e.message)}
+ let syncMessage='This result is saved on this device. Sign in to sync attempts and answer reviews across your devices.';
+ try{
+  const {data:{user},error:authError}=await db.auth.getUser();
+  if(authError)throw authError;
+  if(user){
+   const attemptPayload={
+    user_id:user.id,exam:item.exam,subject:item.subject,score:item.score,total:item.total,percentage:percent,
+    practice_mode:item.practiceMode,started_at:(examStartedAt||completedAt).toISOString(),completed_at:item.date,
+    duration_seconds:durationSeconds,
+    settings:{stream:$('stream').value,course:$('course').value||null,institution:$('institution').value.trim()||null,subjects:activeSubjects}
+   };
+   const {data:attempt,error:attemptError}=await db.from('practice_attempts').insert(attemptPayload).select('id').single();
+   if(attemptError)throw attemptError;
+   const answerRows=questions.map((q,i)=>({
+    attempt_id:attempt.id,user_id:user.id,question_id:q.id,question_order:i+1,question_text:q.question_text,
+    subject:q.subject,question_year:q.year,options:q.options,selected_option:answers[i]===undefined?null:answers[i],
+    correct_option:q.answer,is_correct:answers[i]===q.answer,explanation:q.explanation||null
+   }));
+   const {error:answersError}=await db.from('practice_attempt_answers').insert(answerRows);
+   if(answersError)syncMessage='Your score synced to your account, but the detailed answer review could not sync. Please contact support before relying on cross-device review.';
+   else syncMessage='Your result and full answer review have been securely synced to your ORYNQIA account.';
+  }
+ }catch(err){console.warn('Could not sync CBT attempt:',err);syncMessage='Your result is saved on this device, but account sync failed: '+escapeHtml(err.message||'Please try again later.');}
+ $('examArea').style.display='none';$('result').style.display='block';
+ $('result').innerHTML='<h2 style="color:var(--navy);margin-top:0">Your practice result</h2><div class="score">'+score+'/'+questions.length+'</div><p><strong>'+percent+'%</strong> · '+(percent>=70?'Good work! Keep practising.':'Keep learning. Review the explanations below.')+'</p><p class="muted small">'+escapeHtml(item.exam)+' · '+escapeHtml(item.subject)+' · '+new Date(item.date).toLocaleString()+' · '+Math.floor(durationSeconds/60)+'m '+(durationSeconds%60)+'s</p><p class="status">'+syncMessage+'</p><h3>Answer review</h3>'+questions.map((q,i)=>'<div class="review"><strong>'+ (i+1)+'. '+escapeHtml(q.question_text)+'</strong><p class="'+(answers[i]===q.answer?'correct':'wrong')+'">'+(answers[i]===undefined?'Not answered':answers[i]===q.answer?'Correct':'Your answer: '+escapeHtml(q.options[answers[i]]))+' · Correct answer: '+String.fromCharCode(65+q.answer)+'. '+escapeHtml(q.options[q.answer])+'</p><div class="explanation"><strong>Explanation:</strong> '+escapeHtml(q.explanation||'No explanation has been added for this question yet.')+'</div></div>').join('')+'<button class="primary" id="again">Practise again</button>';
  $('again').addEventListener('click',()=>location.reload());window.scrollTo(0,0);
 }
 $('stream').addEventListener('change',fillSubjects);$('course').addEventListener('change',applyCourseCombination);fillCourses();fillSubjects();
