@@ -89,6 +89,7 @@ $('importCsv').onclick=async()=>{
   const sourceName=String(r.source_name||r.source||'').trim();
   if(!sourceName)errors.push('Row '+line+': source_name is required (use ORYNQIA Original Practice for original questions).');
   if(['licensed','permission_granted','public_domain'].includes(String(r.rights_status||'').trim())&&!String(r.source_url||'').trim())errors.push('Row '+line+': source_url is required for licensed, permission_granted or public-domain material.');
+  if(String(r.source_url||'').trim()&&!/^https?:\/\//i.test(String(r.source_url).trim()))errors.push('Row '+line+': source_url must begin with https:// or http://.');
  });
  if(errors.length){$('importStatus').textContent='CSV rejected. '+errors.slice(0,8).join(' ') +(errors.length>8?' Plus '+(errors.length-8)+' more issue(s).':'')+' Nothing was imported.';return;}
  const seen=new Set();
