@@ -27,13 +27,17 @@ body{padding-top:68px!important}body>main{margin:0 0 0 74px!important;max-width:
 <a class="card" href="./"><span class="ico">🏠</span><h3>ORYNQIA</h3><p>Main education and examination preparation platform.</p><span class="status">Available</span></a>
 <a class="card" href="./clovenai/"><span class="ico">🤖</span><h3>CLOVEN AI</h3><p>Academic explanations, study support and planning.</p><span class="status">Available</span></a>
 <a class="card" href="./cbt.html"><span class="ico">🖥️</span><h3>Examination & CBT</h3><p>Practise for JAMB, WAEC, NECO and more.</p><span class="status">Available</span></a>
-<a class="card" href="./services/learn.html"><span class="ico">🎓</span><h3>ORYNQIA Learn</h3><p>Courses, lessons and learning resources.</p><span class="status soon">In development</span></a>
+<a class="card" href="./services/learn.html"><span class="ico">🎓</span><h3>ORYNQIA Learn</h3><p>Courses, lessons and learning resources.</p><span class="status soon">Learning system in development</span></a>
+<a class="card" href="./textbooks.html"><span class="ico">📘</span><h3>Textbook & Formula Library</h3><p>Premium subject textbooks, chapter lessons and formulas.</p><span class="status soon">Volumes in production</span></a>
 <a class="card" href="./community.html"><span class="ico">👥</span><h3>Student Connect</h3><p>Student community feed, study groups and academic Q&amp;A.</p><span class="status">Available</span></a>
 <a class="card" href="./services/scholarships.html"><span class="ico">🏅</span><h3>Scholarships</h3><p>Scholarship and education opportunities.</p><span class="status soon">In development</span></a>
 </div></section>
 <section class="section"><div class="section-head"><div><h2>Creative, business & community</h2><p>More services in the ORYNQIA network.</p></div></div><div class="grid">
 <a class="card" href="./services/creative.html"><span class="ico">🎨</span><h3>ORYNQIA Creative</h3><p>Graphics, video, web development and digital services.</p><span class="status soon">In development</span></a>
-<a class="card" href="./services/shop.html"><span class="ico">🛍️</span><h3>ORYNQIA Shop</h3><p>Shopping and entrepreneurship services.</p><span class="status soon">In development</span></a>
+<a class="card" href="./services/shop.html"><span class="ico">🛍️</span><h3>ORYNQIA Campus Market</h3><p>Approved student vendor listings and order requests.</p><span class="status">Listings open · Paystack checkout pending</span></a>
+<a class="card" href="./opportunities.html"><span class="ico">🚀</span><h3>Student Opportunities</h3><p>Apply as a tutor, courier, vendor or campus entrepreneur.</p><span class="status">Applications open</span></a>
+<a class="card" href="./opportunities.html#referrals"><span class="ico">🔗</span><h3>Refer & Earn</h3><p>Create a personal invite link and see referral programme rules.</p><span class="status soon">Payout integration pending</span></a>
+<a class="card" href="./admin.html" id="adminCard" hidden><span class="ico">🛡️</span><h3>Administration</h3><p>Review products, tutors, couriers, businesses and learning content.</p><span class="status">Admin only</span></a>
 <a class="card" href="./services/news.html"><span class="ico">📰</span><h3>ORYNQIA News</h3><p>Education, examination and admission updates.</p><span class="status soon">In development</span></a>
 <a class="card" href="./community.html"><span class="ico">📱</span><h3>ORYNQIA Social</h3><p>Share study updates and connect with learners.</p><span class="status">Available</span></a>
 <a class="card" href="./community.html#groups"><span class="ico">🤝</span><h3>Study Groups</h3><p>Create or join public study communities.</p><span class="status">Available</span></a>
@@ -54,6 +58,7 @@ else{
  const name=profile?.full_name||user.user_metadata?.full_name||user.email?.split('@')[0]||'there';
  document.getElementById('greeting').textContent='Welcome, '+name;
  document.getElementById('email').textContent=user.email||'Signed in';
+ const admin=await db.from('user_roles').select('role').eq('user_id',user.id).eq('role','admin').maybeSingle();if(admin.data)document.getElementById('adminCard').hidden=false;
 }
 document.getElementById('year').textContent=new Date().getFullYear();
 document.getElementById('logout').addEventListener('click',async()=>{await db.auth.signOut();location.replace('./auth.html');});
