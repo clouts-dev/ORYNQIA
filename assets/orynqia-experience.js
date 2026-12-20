@@ -32,7 +32,7 @@ const css=`
 .orynqia-reveal.orynqia-visible{opacity:1;transform:none}
 #orynqia-help-launch{position:fixed;right:20px;bottom:78px;z-index:99991;border:1px solid #5a9cff;background:linear-gradient(135deg,#0757d9,#123b70);color:#fff;border-radius:999px;padding:12px 17px;font:800 14px system-ui;box-shadow:0 10px 30px #00102c55;cursor:pointer;display:flex;align-items:center;gap:8px}
 #orynqia-help-launch:hover{filter:brightness(1.12);transform:translateY(-2px)}
-#orynqia-need-help-launch{position:fixed;right:20px;bottom:20px;z-index:99991;border:1px solid #d5e1eb;background:#fff;color:#123b70;border-radius:999px;padding:12px 17px;font:800 14px system-ui;box-shadow:0 10px 30px #00102c22;display:flex;align-items:center;gap:8px}
+#orynqia-need-help-launch{position:fixed;right:20px;bottom:20px;z-index:99991;border:1px solid #000;background:#000;color:#fff;border-radius:999px;padding:12px 17px;font:800 14px system-ui;box-shadow:0 10px 30px #00102c33;display:flex;align-items:center;gap:8px}#orynqia-need-help-launch:hover{background:#222;border-color:#222;color:#fff}
 #orynqia-tour-backdrop{position:fixed;inset:0;z-index:99992;background:#020817a8;backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:18px}
 #orynqia-tour-backdrop.orynqia-open{display:flex}
 #orynqia-tour-card{width:min(460px,100%);background:#09152b;color:#f3f7ff;border:1px solid #2a4e82;border-radius:20px;padding:23px;box-shadow:0 24px 80px #0009;font:15px/1.6 system-ui;position:relative}
