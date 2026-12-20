@@ -2,11 +2,30 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102a43"><title>CBT Practice | ORYNQIA</title>
+<meta name="theme-color" content="#050817"><title>CBT Practice | ORYNQIA</title>
 <style>
 :root{--navy:#102a43;--blue:#1769aa;--teal:#18a999;--ink:#182b3a;--muted:#607487;--paper:#f4f7fb;--line:#e1e9f0}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px Inter,system-ui,Segoe UI,sans-serif}a{color:inherit;text-decoration:none}header{background:#fff;border-bottom:1px solid var(--line)}.nav{max-width:1100px;margin:auto;padding:17px 22px;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900;letter-spacing:.08em;color:var(--navy);font-size:1.2rem}.nav a:last-child{color:var(--blue);font-weight:700}main{max-width:1100px;margin:34px auto;padding:0 20px}.intro h1{color:var(--navy);margin:0 0 8px;font-size:clamp(2rem,5vw,3rem)}.intro p{color:var(--muted);line-height:1.6;margin:0 0 24px}.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:24px;box-shadow:0 8px 30px #102a4308}.setup{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.field label{display:block;font-weight:750;color:var(--navy);font-size:.9rem;margin-bottom:7px}.field select{width:100%;padding:13px;border:1px solid #cbd8e4;border-radius:10px;background:white;font:inherit;color:var(--ink)}button{border:0;border-radius:10px;padding:13px 18px;font:inherit;font-weight:750;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#edf3f8;color:var(--navy)}button:disabled{opacity:.45;cursor:not-allowed}.start{margin-top:20px;width:100%}.status{margin-top:15px;padding:12px 14px;border-radius:10px;background:#f1f7fb;color:#42596b;line-height:1.5}.status.error{background:#fff1f0;color:#a12b24}.exam-layout{display:none;grid-template-columns:minmax(0,1fr) 260px;gap:18px}.exam-head{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:15px}.timer{font-weight:850;color:#b54708;background:#fff2e7;padding:9px 12px;border-radius:9px;font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.qtext{font-size:1.2rem;line-height:1.6;font-weight:700;margin:24px 0}.option{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;padding:14px;margin:10px 0;cursor:pointer}.option:has(input:checked){border-color:var(--blue);background:#f0f7fd}.option input{margin-top:4px;accent-color:var(--blue)}.controls{display:flex;justify-content:space-between;gap:10px;margin-top:25px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:13px}.qnum{padding:10px 0;background:#edf2f6;color:var(--ink);border-radius:8px}.qnum.done{background:#d8f2ec;color:#087e78}.qnum.current{outline:2px solid var(--blue)}.side h3{margin:0;color:var(--navy)}.result{display:none;margin-top:20px}.score{font-size:2.5rem;font-weight:900;color:var(--navy)}.review{border-top:1px solid var(--line);padding:16px 0;line-height:1.55}.correct{color:#087e55;font-weight:750}.wrong{color:#b42318;font-weight:750}.explanation{background:#f3f8fc;padding:12px;border-radius:9px;margin-top:9px;color:#42596b}.small{font-size:.82rem}.foot{text-align:center;color:var(--muted);font-size:.85rem;padding:35px 10px}
 @media(max-width:760px){.setup{grid-template-columns:1fr}.exam-layout{grid-template-columns:1fr}.side{order:-1}.grid{grid-template-columns:repeat(8,1fr)}.panel{padding:18px}.controls button{padding:12px}}
+
+/* ORYNQIA JIVA-inspired deep royal-blue student interface */
+
+:root{--navy:#dce8ff;--blue:#176fff;--teal:#20c9d8;--ink:#e9f1ff;--muted:#9eacc7;--paper:#050817;--line:#25314f}
+body{background:#050817;color:#eaf1ff}
+header{background:#090f22;border-color:#1d2945}.nav{color:#edf4ff}.brand{color:#fff}.nav a:last-child{color:#7db8ff}
+main{max-width:1240px}.intro h1{color:#f4f7ff}.intro p{color:#a8b7d4}
+.panel{background:#0d152b;border-color:#1e2b49;box-shadow:0 12px 32px #0004;color:#eaf1ff}
+.field label{color:#d7e5ff}.field select,.field input{background:#080f22;color:#edf3ff;border-color:#2b3a5c}.field select:focus,.field input:focus{border-color:#438bff;outline:none}
+button{transition:filter .15s,transform .15s}button:hover{filter:brightness(1.12)}.primary{background:linear-gradient(110deg,#075bfa,#1689ff);color:#fff;box-shadow:0 6px 18px #075bfa35}.secondary{background:#172849;color:#dce8ff;border:1px solid #2a3e69}
+.status{background:#101e3c;color:#c5d8ff}.status.error{background:#3a1722;color:#ffc5cc}
+.exam-head{border-color:#25314f}.timer{background:#3d2a12;color:#ffd58a}
+.muted,.small{color:#9eacc7}.qtext{color:#f3f6ff}
+.option{background:#111e39;border-color:#29395c;color:#e5edff}.option:has(input:checked){border-color:#3488ff;background:#142e62}.option input{accent-color:#3285ff}
+.qnum{background:#172440;color:#dbe7ff}.qnum.done{background:#12483d;color:#9df0d2}.qnum.current{outline-color:#438bff}
+.score{color:#75b4ff}.review{border-color:#263453;color:#e5edff}.correct{color:#72e5b2}.wrong{color:#ff9098}.explanation{background:#122342;color:#c6d9ff}
+.result h2,.side h3{color:#f2f6ff}
+.foot{color:#7183a8}
+
 </style>
 </head>
 <body>
