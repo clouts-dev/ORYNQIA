@@ -30,8 +30,9 @@ const css=`
 #orynqia-reading-progress{position:fixed;z-index:99990;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,#087bff,#26d7d0);box-shadow:0 0 12px #087bff66;pointer-events:none}
 .orynqia-reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
 .orynqia-reveal.orynqia-visible{opacity:1;transform:none}
-#orynqia-help-launch{position:fixed;right:20px;bottom:20px;z-index:99991;border:1px solid #5a9cff;background:linear-gradient(135deg,#0757d9,#123b70);color:#fff;border-radius:999px;padding:12px 17px;font:800 14px system-ui;box-shadow:0 10px 30px #00102c55;cursor:pointer;display:flex;align-items:center;gap:8px}
+#orynqia-help-launch{position:fixed;right:20px;bottom:78px;z-index:99991;border:1px solid #5a9cff;background:linear-gradient(135deg,#0757d9,#123b70);color:#fff;border-radius:999px;padding:12px 17px;font:800 14px system-ui;box-shadow:0 10px 30px #00102c55;cursor:pointer;display:flex;align-items:center;gap:8px}
 #orynqia-help-launch:hover{filter:brightness(1.12);transform:translateY(-2px)}
+#orynqia-need-help-launch{position:fixed;right:20px;bottom:20px;z-index:99991;border:1px solid #d5e1eb;background:#fff;color:#123b70;border-radius:999px;padding:12px 17px;font:800 14px system-ui;box-shadow:0 10px 30px #00102c22;display:flex;align-items:center;gap:8px}
 #orynqia-tour-backdrop{position:fixed;inset:0;z-index:99992;background:#020817a8;backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:18px}
 #orynqia-tour-backdrop.orynqia-open{display:flex}
 #orynqia-tour-card{width:min(460px,100%);background:#09152b;color:#f3f7ff;border:1px solid #2a4e82;border-radius:20px;padding:23px;box-shadow:0 24px 80px #0009;font:15px/1.6 system-ui;position:relative}
@@ -45,7 +46,7 @@ const css=`
 #orynqia-tour-card button.primary{background:#087bff;border-color:#087bff;color:white}
 #orynqia-tour-card button:focus-visible,#orynqia-help-launch:focus-visible{outline:3px solid #8ec5ff;outline-offset:3px}
 #orynqia-tour-card .close{position:absolute;right:14px;top:12px;border:0;background:transparent;font-size:22px;padding:2px 8px}
-@media(max-width:600px){#orynqia-help-launch{right:12px;bottom:12px;padding:11px 14px}#orynqia-tour-card{padding:20px}}
+@media(max-width:600px){#orynqia-help-launch{right:12px;bottom:76px;padding:11px 14px}#orynqia-need-help-launch{right:12px;bottom:12px;padding:11px 14px}#orynqia-tour-card{padding:20px}}
 @media(prefers-reduced-motion:reduce){.orynqia-reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}#orynqia-help-launch:hover{transform:none}}
 `;
 function init(){
@@ -64,6 +65,7 @@ function init(){
  backdrop.innerHTML='<div id="orynqia-tour-card"><button class="close" type="button" aria-label="Close guide">×</button><div class="eyebrow">ORYNQIA · QUICK GUIDE</div><div class="track"><span></span></div><div class="eyebrow" id="orynqia-tour-count"></div><h2 id="orynqia-tour-title"></h2><p id="orynqia-tour-copy"></p><div class="actions"><button type="button" data-act="skip">Skip tour</button><div style="display:flex;gap:8px"><button type="button" data-act="back">Back</button><button class="primary" type="button" data-act="next">Next</button></div></div></div>';
  document.body.appendChild(backdrop);
  const launch=document.createElement('button');launch.id='orynqia-help-launch';launch.type='button';launch.innerHTML='<span aria-hidden="true">ⓘ</span> Help · Take a tour';launch.setAttribute('aria-label','Open ORYNQIA help and take a tour');document.body.appendChild(launch);
+ const help=document.querySelector('.home-help-float, #orynqia-need-help-launch')||document.createElement('a');help.id='orynqia-need-help-launch';help.href='https://orynqia.name.ng/support';help.setAttribute('aria-label','Need help? Open ORYNQIA Support');if(!help.isConnected){help.innerHTML='? <span>Need help?</span>';document.body.appendChild(help);}
  let index=0,previousFocus=null;
  const card=backdrop.querySelector('#orynqia-tour-card'),title=backdrop.querySelector('#orynqia-tour-title'),copy=backdrop.querySelector('#orynqia-tour-copy'),count=backdrop.querySelector('#orynqia-tour-count'),bar=backdrop.querySelector('.track span'),back=backdrop.querySelector('[data-act="back"]'),next=backdrop.querySelector('[data-act="next"]');
  function render(){const s=steps[index];count.textContent='STEP '+(index+1)+' OF '+steps.length;title.textContent=s[0];copy.textContent=s[1];bar.style.width=((index+1)/steps.length*100)+'%';back.disabled=index===0;back.style.opacity=index===0?'.45':'1';next.textContent=index===steps.length-1?'Finish':'Next'}
