@@ -221,3 +221,16 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Added student request/status UI and verified badge display in the directory. A profile or confirmed email alone is not presented as identity verification.
 - Added an admin verification queue with private evidence access and approve/reject controls.
 - Validation still required: test evidence upload and signed-link access as a student and admin, plus approval visibility using separate student accounts. No student has been pre-verified.
+
+
+### Paystack ledger and shared Premium membership hardening — 20 December 2026
+- Extended `public.payments` with Paystack transaction ID, actual paid amount in kobo, gateway fee in kobo, channel, paid timestamp, verification timestamp and failure reason. Added nonnegative/amount consistency checks, a unique Paystack transaction-ID index and user/date history index.
+- Added a unique payment-to-subscription index so one payment reference cannot create multiple membership rows.
+- Added a server-only atomic activation RPC. It locks the payment row, validates plan price and fee-inclusive amount, records gateway audit details, is idempotent per payment and extends a user's existing dated active Premium period rather than overlapping it.
+- Updated both the authenticated return verifier and Paystack webhook to use the same atomic activation routine. The webhook now applies the same requested-amount, paid-amount, gateway-fee and transaction-ID checks as the return verifier.
+- Tightened payment/subscription database grants: signed-in users can read their own records through RLS; anonymous and authenticated clients cannot insert, update or delete payment or subscription rows. Service-role backend functions retain operational access.
+- Removed the duplicate subscription read policy.
+- Added `payment-history.html`, a private account page showing transaction and membership history, and linked it from pricing and the student dashboard.
+- Existing checkout remains labelled test mode. No live-mode switch, real-money payment or production price change was made.
+- Existing historical subscription rows were preserved. Two dated active monthly rows were already present for one account, reflecting two separate successful payment references; this rollout does not rewrite historical payment or subscription records.
+- Validation still required: test a Paystack test transaction end-to-end through both callback and webhook, verify duplicate webhook delivery is idempotent, and confirm payment-history access with two different accounts. No real-money charge was initiated.
