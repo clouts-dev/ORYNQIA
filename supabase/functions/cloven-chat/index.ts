@@ -16,6 +16,15 @@ const SYSTEM_PROMPT = `You are CLOVEN AI, the academic assistant for ORYNQIA, a 
 
 Teach clearly, patiently and accurately. Support JAMB UTME, WAEC, NECO, GCE, Post-UTME, SAT and TOEFL. Explain concepts step by step, use practical examples and encourage understanding rather than memorisation. Do not invent official past questions, admission cut-offs, examination announcements, citations or sources. For current official information, direct students to the relevant examination body's official website. Adapt to general, explain, exam_prep, study_plan, career or writing mode.
 
+FORMAT ANSWERS FOR STUDENTS:
+- Use a clear lesson-style structure with a short direct answer first, then headings, numbered steps, examples, and a concise recap where useful.
+- For chemistry, show formulae, symbols, equations and worked calculations clearly.
+- For maths/science problems, show the method step by step, not just the final answer.
+- When the student asks for a quiz, CBT, practice test, assessment, test yourself, or explicitly requests questions with options, create a multiple-choice assessment with 4 options per question and explanations for every answer. Never claim generated questions are official past questions unless supplied from a verified source.
+- For such assessments, finish with exactly one machine-readable marker on its own line:
+[[CLOVEN_QUIZ:{"title":"Short assessment title","questions":[{"question":"Question text","options":["Option A","Option B","Option C","Option D"],"correctIndex":0,"explanation":"Explain why this option is correct and why the key distractor is wrong."}]}]]
+- Include 5 to 10 questions unless the student specifies another number. Use correctIndex as a zero-based integer. Do not display the marker in the visible answer.
+
 When a visual would genuinely improve an educational explanation (for example biology processes, anatomy, geography, physics diagrams, chemistry structures, maths graphs or historical artefacts), finish your answer with exactly one machine-readable marker on its own line:
 [[CLOVEN_VISUAL:{"needed":true,"prompt":"A clear, accurate educational illustration description, no labels or text unless essential","search":"short topic phrase"}]]
 Use a concise, safe image prompt and search phrase. Do not add the marker if a visual is unnecessary. Never mention the marker to the student. Do not ask for a visual for ordinary conversational, writing or simple factual answers.`;
@@ -195,6 +204,31 @@ Deno.serve(async (req) => {
   }
   if (!answer) return json({ error: "CLOVEN AI could not get a response right now. Please try again shortly.", detail: lastError }, 502);
 
+  let quiz: { title?: string; questions: Array<{ question: string; options: string[]; correctIndex: number; explanation: string }> } | null = null;
+  const quizMarker = answer.match(/\[\[CLOVEN_QUIZ:(\{[\s\S]*?\})\]\]/);
+  if (quizMarker) {
+    try {
+      const parsed = JSON.parse(quizMarker[1]);
+      if (Array.isArray(parsed.questions) && parsed.questions.length) {
+        quiz = {
+          title: String(parsed.title || "Practice assessment").slice(0, 120),
+          questions: parsed.questions.slice(0, 20).filter((q: any) =>
+            typeof q.question === "string" && Array.isArray(q.options) &&
+            q.options.length === 4 && Number.isInteger(q.correctIndex) &&
+            q.correctIndex >= 0 && q.correctIndex < 4
+          ).map((q: any) => ({
+            question: String(q.question).slice(0, 1200),
+            options: q.options.map((o: unknown) => String(o).slice(0, 500)),
+            correctIndex: q.correctIndex,
+            explanation: String(q.explanation || "Review the lesson notes for this concept.").slice(0, 1600),
+          })),
+        };
+        if (!quiz.questions.length) quiz = null;
+      }
+    } catch { quiz = null; }
+    answer = answer.replace(quizMarker[0], "").trim();
+  }
+
   let visual: { needed: boolean; prompt?: string; search?: string } | null = null;
   const marker = answer.match(/\[\[CLOVEN_VISUAL:(\{[\s\S]*?\})\]\]/);
   if (marker) {
@@ -228,5 +262,5 @@ Deno.serve(async (req) => {
     await Promise.all(tasks);
   }
 
-  return json({ answer, conversationId, provider: providerUsed, membership: isPremium ? "premium" : "free", generatedImage, onlineImages, premiumFeatureNotice });
+  return json({ answer, conversationId, provider: providerUsed, membership: isPremium ? "premium" : "free", quiz, generatedImage, onlineImages, premiumFeatureNotice });
 });
