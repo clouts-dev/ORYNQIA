@@ -192,3 +192,13 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Render deployment for commit `fc39254ebf0366742205958819df249c323db077` reached `live`.
 - Live URL: `https://orynqia.name.ng/student-connect.html`.
 - Remaining validation: test two real accounts end-to-end (opt-in, request, accept, message, notification, opt-out) and test abuse-report/moderation handling before treating the workflow as fully production-validated.
+
+
+### Student Connect safety and notification update — 20 December 2026
+- Added `student_reports` with constrained report categories/statuses, reporter ownership, optional reported-user/content references, moderator notes and review timestamps.
+- Enabled RLS. Authenticated users can submit reports and read only their own; the existing database-backed admin role is required to read the moderation queue or update review status. Anonymous access is not granted.
+- Added profile and message report actions to Student Connect.
+- Added a separate admin-only moderation queue at `student-connect-moderation.html`, with open/reviewing/resolved/dismissed filters and moderator notes. The queue does not automatically suspend or delete accounts.
+- Expanded the notification panel to show the latest 50 items, filter unread notifications and mark all notifications read.
+- Database access verification: RLS enabled, policies present, authenticated select/insert grants present, anonymous select denied.
+- Remaining validation: exercise report submission and admin review with two real accounts; verify notification filtering/mark-all-read in a browser; check all report categories and invalid values are rejected by the database.
