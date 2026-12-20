@@ -66,7 +66,7 @@ async function searchEducationalImages(query: string) {
     gsrnamespace: "6",
     gsrlimit: "2",
     prop: "imageinfo",
-    iiprop: "url",
+    iiprop: "url|extmetadata",
     iiurlwidth: "640",
     format: "json",
     origin: "*",
@@ -85,6 +85,8 @@ async function searchEducationalImages(query: string) {
       url: info.thumburl || info.url,
       source: "Wikimedia Commons",
       sourceUrl: info.descriptionurl || info.url,
+      creator: String(info.extmetadata?.Artist?.value || "Creator not listed").replace(/<[^>]*>/g, "").slice(0, 180),
+      license: String(info.extmetadata?.LicenseShortName?.value || "See source page for license").replace(/<[^>]*>/g, "").slice(0, 80),
     }];
   });
 }
@@ -190,7 +192,7 @@ Deno.serve(async (req) => {
   await supabase.from("cloven_conversations").update({ updated_at: new Date().toISOString() })
     .eq("id", conversationId).eq("user_id", user.id);
 
-  let generatedImage = null;
+  let generatedImage: { base64: string; mimeType: string; alt: string } | null = null;
   let onlineImages: Array<{ title: string; url: string; source: string; sourceUrl: string }> = [];
   if (visual?.needed) {
     const imageSearch = visual.search || message.slice(0, 100);
