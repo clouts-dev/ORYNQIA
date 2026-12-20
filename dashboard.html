@@ -138,7 +138,8 @@ function bindAccountSettings(){
  document.getElementById('saveCookieSettings').onclick=()=>{const value={essential:true,analytics:document.getElementById('analyticsCookies').checked,updatedAt:new Date().toISOString()};localStorage.setItem('orynqia-cookie-consent',JSON.stringify(value));hideCookieBanner();status('cookieStatus','Cookie choices saved.','success')};
  document.getElementById('reopenCookies').onclick=showCookieBanner;
 }
-\nasync function init(){
+
+async function init(){
  const {createClient}=await timed(import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'),'Loading account service',12000);
  db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const auth=await timed(db.auth.getSession(),'Checking your sign-in',12000);
