@@ -213,13 +213,13 @@ async function init(){
  const results=await timed(Promise.all([
   db.from('profiles').select('*').eq('id',user.id).maybeSingle(),
   db.from('practice_attempts').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),
-  db.from('subscriptions').select('status,ends_at,plan_name').eq('user_id',user.id).order('ends_at',{ascending:false}).limit(10),
+  db.from('subscriptions').select('status,starts_at,ends_at,plan_name').eq('user_id',user.id).order('ends_at',{ascending:false}).limit(10),
   db.from('study_materials').select('id,title,exam,subject,year,is_premium,file_path').eq('published',true).order('created_at',{ascending:false}).limit(50)
  ]),'Loading student records',18000);
  const [p,h,s,m]=results;
  if(p.error)console.warn('Profile:',p.error.message);if(h.error)console.warn('History:',h.error.message);if(s.error)console.warn('Subscription:',s.error.message);if(m.error)console.warn('Materials:',m.error.message);
  profile=p.data||null;attempts=h.data||[];materials=m.data||[];
- subscription=(s.data||[]).find(x=>x.status==='active'&&(!x.ends_at||new Date(x.ends_at)>new Date()))||null;
+ subscription=(s.data||[]).find(x=>x.status==='active'&&(!x.starts_at||new Date(x.starts_at)<=new Date())&&(!x.ends_at||new Date(x.ends_at)>new Date()))||null;
  premium=!!subscription;render();
 }
 document.getElementById('accountTopNav').addEventListener('click',()=>{document.getElementById('account')?.scrollIntoView({behavior:'smooth',block:'start'});});
