@@ -18,7 +18,7 @@ function scan(root){
  (root||document).querySelectorAll('input').forEach(el=>{
  const key=((el.name||'')+' '+(el.id||'')+' '+(el.getAttribute('placeholder')||'')+' '+(el.closest('.field')?.querySelector('label')?.textContent||'')).toLowerCase();
  if(/institution|school|university|college/.test(key))attach(el,'institutions',institutions);
- else if(/campus.?area|city|town|state|lga|location/.test(key))attach(el,'places',[...states,...cities]);
+ else if(/campus.?area|city|town|state|lga|location|address|pickup/.test(key))attach(el,'places',[...states,...cities]);
  });
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>scan());else scan();
