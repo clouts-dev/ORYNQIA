@@ -42,7 +42,7 @@ a{color:#111;text-decoration:none}.top{height:auto;min-height:66px;padding:13px 
 <section id="workspace"><div class="section-head"><div><h2>Your delivery workspace</h2><p id="workspaceIntro">Sign in to apply as a courier or manage your delivery jobs.</p></div></div><div id="workspaceContent"><div class="panel"><p class="muted">Checking your ORYNQIA account…</p></div></div></section>
 <footer class="footer">© 2026 ORYNQIA · Campus delivery operations · <a href="./ecosystem-dashboard.html">Back to ecosystem</a></footer>
 </main>
-<script type="module">
+<script src="./assets/nigeria-location-data.js" defer></script><script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id), root=$('workspaceContent');
