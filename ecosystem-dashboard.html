@@ -20,7 +20,27 @@ body{padding-top:68px!important}body>main{margin:0 0 0 74px!important;max-width:
 .actions a,.actions button{background:#142849!important;color:#dce8ff!important;border-color:#2a3e69!important}
 @media(max-width:700px){header.student-topbar{padding:0 10px;gap:7px}.student-brand{font-size:1rem}.student-search{width:auto;flex:1;max-width:210px}.student-actions{gap:0}.student-actions a,.student-actions button{padding:8px 6px;font-size:10px}.student-sidebar{width:62px}.student-sidebar a{width:56px;font-size:9px}body>main{margin-left:62px!important;width:calc(100% - 62px);padding:20px 10px!important}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-</style></head><body>
+</style><style id="orynqia-dashboard-theme-v2">
+:root{--oq-theme:#6853d8;--oq-accent:#16b8b4;--oq-pink:#ed77ae}
+body{background-image:radial-gradient(ellipse at 2% 0%,color-mix(in srgb,var(--oq-theme) 12%,transparent),transparent 34%),radial-gradient(ellipse at 98% 12%,color-mix(in srgb,var(--oq-accent) 13%,transparent),transparent 31%)}
+header,.top,.topbar,.student-topbar{box-shadow:0 5px 24px rgba(48,48,110,.07)}
+.hero{position:relative;overflow:hidden;border-radius:20px!important;background:linear-gradient(115deg,var(--oq-theme),var(--oq-accent))!important;border:0!important;box-shadow:0 14px 35px color-mix(in srgb,var(--oq-theme) 22%,transparent)!important}
+.hero h1,.hero h2{color:#fff!important}.hero p,.hero .muted{color:#f7f6ff!important}
+.hero:after{content:"✦  ✧  ★";position:absolute;right:24px;top:18px;color:#ffffff77;font-size:clamp(1.5rem,4vw,2.6rem);letter-spacing:12px;pointer-events:none}
+.panel,.card,.stat,.metric,.tile,.report,.course-card,.order-card{border-radius:17px!important;box-shadow:0 8px 25px rgba(38,43,95,.08);transition:transform .2s ease,box-shadow .2s ease}
+.panel:hover,.card:hover,.stat:hover,.metric:hover,.tile:hover,.report:hover,.course-card:hover,.order-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(49,54,125,.14)}
+button,.btn{border-radius:11px!important;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover,.btn:hover{transform:translateY(-2px);filter:saturate(1.13);box-shadow:0 8px 20px color-mix(in srgb,var(--oq-theme) 22%,transparent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--oq-accent) 55%,white);outline-offset:3px}
+input,select,textarea{border-radius:10px}
+.oq-companion{position:fixed;right:18px;bottom:16px;z-index:70;display:flex;align-items:center;gap:10px;max-width:min(350px,calc(100vw - 24px));padding:10px 12px 10px 9px;border:1px solid #ffffffa8;border-radius:19px;background:linear-gradient(120deg,#fff,#f4f1ff);color:#24315c;box-shadow:0 12px 34px rgba(42,45,105,.2);font:inherit}
+.oq-mascot-face{width:49px;height:49px;flex:0 0 49px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:linear-gradient(145deg,var(--oq-theme),var(--oq-accent));box-shadow:inset 0 0 0 2px #ffffff88}
+.oq-companion strong{display:block;color:#33256f;font-size:.85rem}.oq-companion small{display:block;color:#5a6687;font-size:.73rem;line-height:1.35;margin-top:3px}
+.oq-companion a{white-space:nowrap;color:var(--oq-theme);font-weight:900;font-size:.78rem}.oq-companion button{border:0;background:transparent;color:#66708c;font-size:18px;cursor:pointer;margin-left:auto;align-self:flex-start}
+@media(max-width:600px){.oq-companion{right:9px;bottom:9px;max-width:calc(100vw - 18px);padding:8px}.oq-mascot-face{width:42px;height:42px;flex-basis:42px;font-size:24px}.hero:after{right:10px;top:10px;font-size:1.2rem;letter-spacing:5px}}
+@media(prefers-reduced-motion:reduce){.panel,.card,.stat,.metric,.tile,.report,.course-card,.order-card,button,.btn{transition:none!important}}
+</style>
+</head><body>
 <header class="student-topbar"><a class="student-brand" href="./dashboard.html"><span>O</span> ORYNQIA</a><form class="student-search" id="studentSearchForm"><span>⌕</span><input id="studentSearchInput" type="search" placeholder="Search questions..."></form><div class="student-actions"><a href="./cbt.html">CBT Practice</a><a href="./">Website</a><button id="logout" type="button">Log out</button></div></header><aside class="student-sidebar" aria-label="Student navigation"><a href="./dashboard.html"><span>⌂</span>Home</a><a href="./question-bank.html"><span>♧</span>Study</a><a href="./cbt.html"><span>▣</span>Test</a><a href="./question-bank.html"><span>▤</span>Past Qs</a><a href="./dashboard.html"><span>◉</span>Dashboard</a><a class="active" href="./ecosystem-dashboard.html"><span>🌐</span>Ecosystem</a><a href="./auth.html"><span>♙</span>Account</a></aside>
 <main><section class="hero"><div class="eyebrow">Your connected ORYNQIA account</div><h1 id="greeting">Welcome to your ecosystem</h1><p>One account, one place to reach ORYNQIA services. Open the tools you use today and discover services as they become available.</p><div class="meta"><span class="pill" id="email">Checking account…</span><span class="pill">Single ORYNQIA sign-in</span></div></section>
 <section class="section"><div class="section-head"><div><h2>Education & learning</h2><p>Your study and academic tools.</p></div></div><div class="grid">
@@ -66,4 +86,5 @@ else{
 document.getElementById('year').textContent=new Date().getFullYear();
 document.getElementById('logout').addEventListener('click',async()=>{await db.auth.signOut();location.replace('./auth.html');});
 document.getElementById('studentSearchForm')?.addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('studentSearchInput').value.trim();location.href='./question-bank.html'+(q?'?q='+encodeURIComponent(q):'')});
-</script><script src="./assets/orynqia-experience.js" defer></script></body></html>
+</script><script src="./assets/orynqia-experience.js" defer></script><aside class="oq-companion" id="oqCompanion" aria-label="Your ORYNQIA guide"><span class="oq-mascot-face" aria-hidden="true">🌟</span><span><strong>Your ORYNQIA guide ✨</strong><small>One account, many opportunities. Explore your learning and business tools.</small></span><a href="./dashboard.html">Study dashboard ↗</a><button type="button" aria-label="Close companion" onclick="document.getElementById('oqCompanion')?.remove()">×</button></aside>
+</body></html>
