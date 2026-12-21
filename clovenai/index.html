@@ -431,7 +431,7 @@ let activeConversation=null;
 const recentList=document.getElementById('recentConversations');
 async function loadRecentConversations(){
  if(!session||!recentList)return;
- const {data,error}=await sb.from('cloven_conversations').select('id,title,updated_at').eq('user_id',session.user.id).order('updated_at',{ascending:false}).limit(12);
+ const {data,error}=await sb.from('cloven_conversations').select('id,title,updated_at').eq('user_id',session.user.id).order('updated_at',{ascending:false}).limit(1000);
  if(error){recentList.textContent='Recent chats are temporarily unavailable.';return;}
  recentList.replaceChildren();
  if(!data?.length){recentList.textContent='No conversations yet.';return;}
