@@ -389,7 +389,7 @@ if (hashParams.get('access_token') && hashParams.get('refresh_token')) {
     sessionHandoffError = error.message;
   } else {
     session = data.session;
-    history.replaceState(null, '', location.pathname + location.search);
+    const cleanUrl = new URL(location.href);\n    cleanUrl.searchParams.delete('orynqia_handoff');\n    cleanUrl.hash = '';\n    history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search);
   }
 }
 if (!session) {
@@ -626,7 +626,7 @@ logoutButton.addEventListener('click',async()=>{
   try{
     const {error}=await sb.auth.signOut();
     if(error)throw error;
-    const returnUrl=encodeURIComponent('https://clovenai.orynqia.name.ng/');
+    const returnUrl=encodeURIComponent('https://clovenai.orynqia.name.ng/clovenai/');
     location.replace('https://orynqia.name.ng/auth.html?return='+returnUrl+'&mode=login');
   }catch(error){
     chatFine.textContent='Could not sign out: '+(error.message||'Please try again.');
