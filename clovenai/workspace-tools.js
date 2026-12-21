@@ -28,6 +28,7 @@
   if(activePanel(name,b)){e.preventDefault();e.stopImmediatePropagation();}
  },true);
  document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('#dictWord')){e.preventDefault();$('dictSearch')?.click();}});
+ function installFallbackTools(){
  const userId=(()=>{
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.includes('mekiuquhbnorwigijsqa')&&k.endsWith('-auth-token')){const v=JSON.parse(localStorage.getItem(k)||'null');const x=v?.currentSession||v; if(x?.user?.id)return x.user.id;}}}catch{}
   return 'guest';
@@ -109,10 +110,6 @@
   if(words){const items=safeRead(vocabKey);words.replaceChildren();if(!items.length)words.append(make('p','','No saved vocabulary yet. Look up and save a word in Dictionary & English.'));items.forEach((item,index)=>{const row=make('div','tool-item');row.append(make('strong','',item.word||'Word'));row.append(action('🔊 Pronounce',()=>speak(item.word||'')));row.append(action('Delete',()=>{const a=safeRead(vocabKey);a.splice(index,1);safeWrite(vocabKey,a);renderSaved();}));words.append(row);});}
  }
  renderProjects();renderSaved();paintTimer();
- // If the Supabase/Markdown module fails to load, local study tools remain usable.
- setTimeout(function(){
-  if(window.__clovenCoreReady)return;
-  document.documentElement.classList.add('cloven-tools-fallback');
-  const notice=$('notice');if(notice&&/Welcome to CLOVEN AI/.test(notice.textContent))notice.innerHTML='<b>Workspace tools ready</b>Dictionary, projects, calculator, converters and focus timer are available. Sign in through ORYNQIA to use AI chat and synced conversation history.';
- },16000);
+ }
+ setTimeout(function(){if(!window.__clovenCoreReady)installFallbackTools();},16000);
 })();
