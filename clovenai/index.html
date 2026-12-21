@@ -601,37 +601,43 @@ if(session){
 async function loadMembershipStatus(){
   const badge=document.getElementById('membershipStatus');
   const notice=document.getElementById('notice');
+  const setState=(text,state)=>{
+    badge.textContent=text;
+    badge.classList.remove('premium','free','error');
+    if(state)badge.classList.add(state);
+  };
   if(!session){
-    badge.textContent='Sign in to view plan';
-    badge.classList.add('free');
+    setState('Sign in to view plan','free');
     return;
   }
-  badge.textContent='Checking plan…';
+  setState('Checking plan…',null);
   try{
-    const {data:subscriptions,error}=await sb
-      .from('subscriptions')
+    const lookup=sb.from('subscriptions')
       .select('status,ends_at,plan_name')
       .eq('user_id',session.user.id)
       .order('ends_at',{ascending:false})
       .limit(10);
-    if(error)throw error;
-    const activeSubscription=(subscriptions||[]).find(item=>
+    const result=await Promise.race([
+      lookup,
+      new Promise(resolve=>setTimeout(()=>resolve({timeout:true}),10000))
+    ]);
+    if(result.timeout)throw new Error('The subscription check timed out. Please refresh and try again.');
+    if(result.error)throw result.error;
+    const subscriptions=result.data||[];
+    const activeSubscription=subscriptions.find(item=>
       item.status==='active'&&(!item.ends_at||new Date(item.ends_at).getTime()>Date.now())
     );
     if(activeSubscription){
-      badge.textContent='✦ Premium active';
-      badge.classList.add('premium');
+      setState('✦ Premium active','premium');
       notice.innerHTML='<b>ORYNQIA Premium active</b>Your shared Premium membership is active on CLOVEN AI.';
     }else{
-      badge.textContent='Free plan';
-      badge.classList.add('free');
+      setState('Free plan','free');
       notice.innerHTML='<b>ORYNQIA Free plan</b>You are currently on the Free plan. Upgrade once through ORYNQIA to unlock shared Premium benefits.';
     }
   }catch(error){
     console.error('CLOVEN membership lookup failed:',error);
-    badge.textContent='Membership unavailable';
-    badge.classList.add('error');
-    notice.innerHTML='<b>Membership status unavailable</b>We could not check your ORYNQIA subscription. Please refresh the page or open your ORYNQIA dashboard.';
+    setState('Membership unavailable','error');
+    notice.innerHTML='<b>Membership status unavailable</b>'+String(error.message||'We could not check your ORYNQIA subscription.')+' Please refresh or open your ORYNQIA dashboard.';
   }
 }
 loadMembershipStatus();
