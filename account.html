@@ -42,7 +42,7 @@ main{width:min(960px,calc(100% - 32px));margin:34px auto 60px}.intro{margin-bott
 </section>
 <section class="panel" style="grid-column:1/-1"><h2>Your account data</h2><p class="muted">Download a copy of your ORYNQIA profile and basic account details. This export does not include payment credentials or other users’ data.</p><button class="secondary" id="exportData" type="button">Download my profile data</button></section>
 </div></main><footer>© <span id="year"></span> ORYNQIA · One account across connected services.</footer>
-<script type="module">
+<script src="./assets/nigeria-location-data.js" defer></script><script type="module">
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);let user=null;
