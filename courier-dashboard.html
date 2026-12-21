@@ -131,7 +131,9 @@ async function init(){
    db.from('campus_delivery_jobs').select('*').order('created_at',{ascending:false}).limit(100),
    db.from('campus_courier_profiles').select('*').eq('approval_status','approved').order('created_at',{ascending:false}),
    db.from('campus_courier_profiles').select('*').order('created_at',{ascending:false}),
-   db.from('marketplace_orders').select('id,buyer_id,institution,delivery_address,total_amount,delivery_fee,courier_amount,delivery_service_level,scheduled_for,delivery_distance_km,payment_status,order_status').eq('payment_status','verified').order('created_at',{ascending:false}).limit(100)
+   db.from('marketplace_orders').select('id,buyer_id,institution,delivery_address,total_amount,delivery_fee,courier_amount,delivery_service_level,scheduled_for,delivery_distance_km,payment_status,order_status').eq('payment_status','verified').order('created_at',{ascending:false}).limit(100),
+   db.from('delivery_pricing_settings').select('*').eq('id',1).maybeSingle(),
+   db.from('delivery_cancellation_requests').select('*').eq('status','pending').order('created_at',{ascending:true}).limit(50)
   ]);
   const errors=[jobs.error,couriers.error,profiles.error,orders.error,pricing.error,cancellations.error].filter(Boolean);
   if(errors.length){root.innerHTML='<div class="panel"><div class="notice error">'+esc(errors.map(x=>x.message).join(' · '))+'</div><button class="btn secondary" id="retryAdmin">Try again</button></div>';$('retryAdmin').onclick=init;return;}
