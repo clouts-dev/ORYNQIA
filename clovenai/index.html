@@ -402,10 +402,14 @@ const hashParams = new URLSearchParams(location.hash.startsWith('#') ? location.
 let session = null;
 let sessionHandoffError = null;
 if (hashParams.get('access_token') && hashParams.get('refresh_token')) {
-  const { data, error } = await sb.auth.setSession({
-    access_token: hashParams.get('access_token'),
-    refresh_token: hashParams.get('refresh_token')
-  });
+  const handoffResult = await Promise.race([
+    sb.auth.setSession({
+      access_token: hashParams.get('access_token'),
+      refresh_token: hashParams.get('refresh_token')
+    }),
+    new Promise(resolve=>setTimeout(()=>resolve({data:{session:null},error:new Error('The ORYNQIA sign-in handoff timed out. Please refresh and sign in again.')}),7000))
+  ]);
+  const { data, error } = handoffResult;
   if (error) {
     sessionHandoffError = error.message;
   } else {
@@ -417,8 +421,11 @@ if (hashParams.get('access_token') && hashParams.get('refresh_token')) {
   }
 }
 if (!session) {
-  const { data } = await sb.auth.getSession();
-  session = data.session;
+  const result = await Promise.race([
+    sb.auth.getSession(),
+    new Promise(resolve=>setTimeout(()=>resolve({data:{session:null},error:new Error('Session lookup timed out.')}),7000))
+  ]);
+  session = result?.data?.session || null;
 }
 let activeMode='general';
 
@@ -765,8 +772,9 @@ async function lookupDictionaryWord(){
  }catch(error){dictOutput.replaceChildren(dictNode('p','dictionary-error',error.message||'Dictionary lookup failed. Check your connection and try again.'));const fallback=dictionaryAction('Ask CLOVEN AI about this word',()=>sendPromptToCloven('Explain the English word “'+word+'”, including its meaning, pronunciation, part of speech and examples.','explain'));dictOutput.append(fallback);}
  finally{button.disabled=false;}
 }
-document.getElementById('dictSearch').addEventListener('click',lookupDictionaryWord);
-dictInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookupDictionaryWord();}});
+const dictSearchButton=document.getElementById('dictSearch');
+if(!dictSearchButton.dataset.fallback)dictSearchButton.addEventListener('click',lookupDictionaryWord);
+if(!dictInput.dataset.fallback)dictInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookupDictionaryWord();}});
 document.getElementById('dictClear')?.addEventListener('click',()=>{dictInput.value='';dictOutput.replaceChildren();dictOutput.hidden=true;window.speechSynthesis?.cancel();dictInput.focus();});
 document.getElementById('dictWordOfDay')?.addEventListener('click',()=>{dictInput.value=['resilient','curious','eloquent','meticulous','perseverance','abundant','concise','integrity'][new Date().getDate()%8];lookupDictionaryWord();});
 function renderSavedVocabulary(){
