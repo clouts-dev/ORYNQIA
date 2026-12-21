@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050817"><title>ORYNQIA · Shared Textbook</title>
+<style>
+:root{color-scheme:dark;--bg:#050817;--panel:#0b1530;--line:#20365f;--text:#edf4ff;--muted:#a9bad8;--blue:#1677ff}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 80% 0,#0b2860 0,transparent 36%),var(--bg);color:var(--text);font:16px/1.65 Inter,system-ui,sans-serif}.top{padding:15px 20px;background:#070d20;border-bottom:1px solid var(--line)}.top a{color:#9acbff;text-decoration:none}.wrap{max-width:720px;margin:40px auto;padding:0 18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}.muted{color:var(--muted)}.status{padding:13px;border:1px solid var(--line);border-radius:10px;margin:14px 0;white-space:pre-wrap}.btn{display:inline-block;background:var(--blue);color:white;border:0;border-radius:9px;padding:12px 18px;font-weight:850;text-decoration:none;cursor:pointer}.btn:disabled{opacity:.5;cursor:not-allowed}
+</style></head><body><header class="top"><a href="./textbooks.html">ORYNQIA · Textbook Library</a></header><main class="wrap"><section class="panel"><p class="muted">SHARED ORYNQIA TEXTBOOK</p><h1 id="title">Checking shared textbook…</h1><p class="muted" id="meta"></p><p id="description" class="muted"></p><div id="status" class="status">Verifying publication and account access…</div><button id="open" class="btn" hidden>Open PDF</button><p class="muted" style="font-size:.9rem;margin-top:18px">This is a stable share page. The PDF remains in private storage; access is checked for each visitor and the actual download link expires after a short period.</p></section></main>
+<script type="module">
+const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true}});
+const $=id=>document.getElementById(id),id=new URLSearchParams(location.search).get('book');
+function fail(msg){$('status').textContent=msg}
+async function init(){
+ if(!id){fail('This share link is incomplete. Ask the sender for the full ORYNQIA textbook link.');return}
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){fail('Sign in to ORYNQIA to continue. The textbook owner can share this same link with you.');const a=document.createElement('a');a.className='btn';a.href='./auth.html?next='+encodeURIComponent(location.pathname+location.search);a.textContent='Sign in / Create account';$('status').append(document.createElement('br'),a);return}
+ const {data:book,error}=await db.from('orynqia_textbooks').select('id,title,exam,subject,description,premium_only,storage_path,publication_status').eq('id',id).maybeSingle();
+ if(error||!book){fail('This textbook could not be found or is not available to your account.');return}
+ $('title').textContent=book.title;$('meta').textContent=book.exam+' · '+book.subject;$('description').textContent=book.description||'ORYNQIA original study material.';
+ if(book.publication_status!=='published'){fail('This textbook has not been published yet. The owner can share it after review and publication.');return}
+ if(!book.storage_path){fail('The textbook PDF has not been uploaded yet.');return}
+ const now=new Date(),admin=await db.from('user_roles').select('role').eq('user_id',session.user.id).eq('role','admin').maybeSingle();
+ if(book.premium_only&&!admin.data){
+  const sub=await db.from('subscriptions').select('starts_at,ends_at').eq('user_id',session.user.id).eq('status','active');
+  const active=!!sub.data?.some(s=>(!s.starts_at||new Date(s.starts_at)<=now)&&(!s.ends_at||new Date(s.ends_at)>now));
+  if(!active){fail('This shared textbook is for active ORYNQIA Premium members. Sign in with a Premium account or view the plans.');const a=document.createElement('a');a.href='./pricing.html';a.className='btn';a.textContent='View Premium plans';$('status').append(document.createElement('br'),a);return}
+ }
+ $('status').textContent='Access confirmed. Select Open PDF to create a secure, temporary download link.';
+ $('open').hidden=false;$('open').onclick=async()=>{$('open').disabled=true;$('open').textContent='Preparing secure PDF…';const signed=await db.storage.from('study-pdfs').createSignedUrl(book.storage_path,900,{download:book.title+'.pdf'});if(signed.error){fail('Could not create the PDF link: '+signed.error.message);$('open').disabled=false;$('open').textContent='Try again';return}window.open(signed.data.signedUrl,'_blank','noopener');$('status').textContent='Your secure PDF link is valid for 15 minutes. You can share this stable textbook page with another eligible ORYNQIA user.';$('open').disabled=false;$('open').textContent='Open PDF again'};
+}
+init().catch(e=>fail('Could not verify this shared textbook: '+e.message));
+</script></body></html>
