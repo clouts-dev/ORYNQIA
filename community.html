@@ -21,7 +21,43 @@ body.has-student-shell .footer{margin-left:224px;padding:24px 18px;text-align:ce
 @media(max-width:600px){body.has-student-shell main{width:calc(100% - 56px)!important;margin-left:56px!important;padding:16px 10px 50px!important;}body.has-student-shell .hero{padding:19px;}body.has-student-shell .body{padding:13px;}body.has-student-shell .head{padding:13px;}}
 </style><style>/* Shared ORYNQIA student dashboard navigation */
 body.has-student-shell{padding-top:68px!important;background:#050817!important;color:#eaf1ff!important}.student-topbar{height:68px;position:fixed;z-index:50;inset:0 0 auto 0;background:#080e20;border-bottom:1px solid #1c2945;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 26px}.student-brand{display:flex;align-items:center;gap:9px;color:#fff;font-weight:950;font-size:1.25rem;white-space:nowrap;text-decoration:none}.student-brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#075bfa,#168dff);box-shadow:0 0 22px #075bfa55}.student-search{width:min(330px,30vw);height:40px;border:1px solid #293858;border-radius:25px;background:#070c19;display:flex;align-items:center;gap:10px;padding:0 14px;color:#8fb9ff}.student-search input{width:100%;border:0;outline:0;background:transparent;color:#fff}.student-search input::placeholder{color:#8295b6}.student-actions{display:flex;align-items:center;gap:8px}.student-actions a,.student-actions button{border:0;background:transparent;color:#dbe8ff;padding:9px 12px;border-radius:22px;font-size:12px;font-weight:850;cursor:pointer}.student-actions .logout{background:#172849}.student-sidebar{position:fixed;z-index:45;left:0;top:68px;bottom:0;width:74px;background:#080e20;border-right:1px solid #202d49;display:flex;flex-direction:column;align-items:center;padding:9px 4px;gap:3px;overflow-y:auto}.student-sidebar a{width:66px;min-height:54px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#aebbd4;font-size:9px;font-weight:750;text-align:center;text-decoration:none}.student-sidebar a span{font-size:18px;line-height:1.2}.student-sidebar a:hover,.student-sidebar a.active{background:#102c63;color:#fff;box-shadow:inset 3px 0 #3185ff}body.has-student-shell header:not(.student-topbar){display:none!important}body.has-student-shell main{margin:28px 0 0 74px!important;max-width:none!important;width:calc(100% - 74px);padding:26px clamp(14px,2.1vw,32px)!important}body.has-student-shell main>*{max-width:1280px;margin-left:auto;margin-right:auto}@media(max-width:700px){.student-topbar{padding:0 10px;gap:7px}.student-brand{font-size:1rem}.student-brand-mark{width:31px;height:31px}.student-search{width:auto;flex:1;max-width:150px}.student-actions{gap:0}.student-actions a,.student-actions button{padding:8px 7px;font-size:10px}.student-sidebar{width:60px;padding:6px 2px}.student-sidebar a{width:55px;min-height:48px;font-size:8px}.student-sidebar a span{font-size:16px}body.has-student-shell main{margin-left:60px!important;width:calc(100% - 60px);padding:18px 9px!important}}
-</style></head><body class="has-student-shell">
+</style><style id="orynqia-sidebar-content-alignment">
+/* Keep every student page's content inside the area to the RIGHT of its fixed sidebar. */
+html,body{max-width:100%;overflow-x:hidden}
+body.has-student-shell main,
+body.has-student-shell main.wrap{
+  display:block!important;box-sizing:border-box!important;
+  width:calc(100% - 224px)!important;max-width:none!important;min-width:0!important;
+  margin:0 0 0 224px!important;
+  padding:30px clamp(18px,3vw,48px) 64px!important;
+}
+body.has-student-shell main>.wrap,
+body.has-student-shell main>.content,
+body.has-student-shell main>.hero,
+body.has-student-shell main>.layout{
+  box-sizing:border-box!important;width:100%!important;max-width:1440px!important;
+  margin-left:auto!important;margin-right:auto!important;min-width:0!important;
+}
+body.has-student-shell main.wrap>.hero,
+body.has-student-shell main.wrap>.filters,
+body.has-student-shell main.wrap>.grid,
+body.has-student-shell main.wrap>.empty{
+  box-sizing:border-box!important;width:100%!important;max-width:1440px!important;
+}
+@media(max-width:900px){
+  body.has-student-shell main,body.has-student-shell main.wrap{
+    width:calc(100% - 66px)!important;margin-left:66px!important;
+    padding:22px 16px 60px!important;
+  }
+}
+@media(max-width:600px){
+  body.has-student-shell main,body.has-student-shell main.wrap{
+    width:calc(100% - 56px)!important;margin-left:56px!important;
+    padding:16px 12px 52px!important;
+  }
+}
+</style>
+</head><body class="has-student-shell">
 <header class="top"><a class="brand" href="./dashboard.html">ORYNQIA · STUDENT</a><div class="shell-actions"><a href="./cbt.html">CBT Practice</a><a href="./practice-history.html">My Results</a><a href="./">Website</a><button class="nav-action logout" id="logout" type="button">Log out</button></div></header><aside class="admin-sidebar" aria-label="Student navigation"><div class="admin-logo"><span class="admin-logo-mark">O</span><span class="admin-logo-text"><strong>ORYNQIA</strong><small>LEARNING DASHBOARD</small></span></div><div class="admin-profile"><span class="admin-avatar">🎒</span><span class="admin-profile-copy"><b>Student workspace</b><small>Personal dashboard</small></span></div><nav class="admin-nav"><a href="./dashboard.html"><span>⌂</span><span class="nav-label">Home</span></a><a href="./question-bank.html"><span>♧</span><span class="nav-label">Study</span></a><a href="./cbt.html" ><span>▣</span><span class="nav-label">CBT practice</span></a><a href="./practice-history.html" ><span>◷</span><span class="nav-label">My results</span></a><a href="./question-bank.html"><span>▤</span><span class="nav-label">Past questions</span></a><a href="./community.html" class="active"><span>💚</span><span class="nav-label">Community</span></a><a href="./community.html#groups" ><span>👥</span><span class="nav-label">Study groups</span></a><a href="./live-classes.html" ><span>🎥</span><span class="nav-label">Live classes</span></a><a href="./ecosystem-dashboard.html"><span>🌐</span><span class="nav-label">Ecosystem</span></a><a href="./auth.html"><span>♙</span><span class="nav-label">Account</span></a><a href="./support.html"><span>❔</span><span class="nav-label">Help & support</span></a></nav></aside>
 <main><section class="hero"><div class="eyebrow">YOUR LEARNING NETWORK</div><h1>Learn together. Grow together.</h1><p>Meet fellow learners, join subject study groups, share useful learning updates and get help with academic questions. Be respectful and keep the community safe.</p></section>
 <div class="layout"><div class="stack">
