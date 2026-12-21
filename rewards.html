@@ -53,7 +53,7 @@ let user,settings;
 function table(target,headers,rows,empty){const root=$(target);if(!rows.length){root.className="empty";root.textContent=empty;return}root.className="tablewrap";const t=document.createElement("table"),h=document.createElement("tr");headers.forEach(x=>{const th=document.createElement("th");th.textContent=x;h.append(th)});const thead=document.createElement("thead");thead.append(h);t.append(thead);const b=document.createElement("tbody");rows.forEach(row=>{const tr=document.createElement("tr");row.forEach(val=>{const td=document.createElement("td");td.textContent=String(val??"—");tr.append(td)});b.append(tr)});t.append(b);root.replaceChildren(t)}
 async function init(){
  const {data:{session}}=await db.auth.getSession();
- if(!session){location.href="./auth.html?return="+encodeURIComponent("/rewards.html");return}
+ if(!session){location.href="./auth.html?return="+encodeURIComponent(location.pathname+location.search);return}
  user=session.user;
  const codeRow=await db.from("referral_profiles").select("referral_code").eq("user_id",user.id).maybeSingle();
  if(codeRow.error)throw codeRow.error;
