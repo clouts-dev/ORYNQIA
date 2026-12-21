@@ -30,7 +30,18 @@ main{width:min(960px,calc(100% - 32px));margin:34px auto 60px}.intro{margin-bott
 <div class="field"><label for="bio">About me</label><textarea id="bio" maxlength="500" placeholder="A short introduction (optional)"></textarea></div>
 <div class="actions"><button class="primary" id="saveBtn" type="submit">Save profile</button><button class="secondary" id="reloadBtn" type="button">Discard changes</button></div>
 <div class="message" id="message" role="status" aria-live="polite"></div>
-</form></section></div></main><footer>© <span id="year"></span> ORYNQIA · One account across connected services.</footer>
+</form></section>
+<section class="panel" style="grid-column:1/-1"><h2>Account security</h2><p class="muted">Manage your password and confirm your email address.</p>
+<div class="field"><label>Email verification</label><p id="emailState" class="muted">Checking verification status…</p><button class="secondary" id="resendVerify" type="button">Resend verification email</button></div>
+<form id="passwordForm"><div class="grid">
+<div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="12" autocomplete="new-password" required></div>
+<div class="field"><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" minlength="12" autocomplete="new-password" required></div>
+</div><div class="actions"><button class="primary" id="passwordBtn" type="submit">Update password</button></div></form>
+<div class="message" id="securityMessage" role="status" aria-live="polite"></div>
+<div class="security">Use a unique password of at least 12 characters. Never share your password or verification codes. If you did not request an email change or password reset, secure your account immediately.</div>
+</section>
+<section class="panel" style="grid-column:1/-1"><h2>Your account data</h2><p class="muted">Download a copy of your ORYNQIA profile and basic account details. This export does not include payment credentials or other users’ data.</p><button class="secondary" id="exportData" type="button">Download my profile data</button></section>
+</div></main><footer>© <span id="year"></span> ORYNQIA · One account across connected services.</footer>
 <script type="module">
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -38,7 +49,7 @@ const $=id=>document.getElementById(id);let user=null;
 function message(text,type=''){const el=$('message');el.textContent=text;el.className='message '+type;el.style.display='block'}
 function value(id){return $(id).value.trim()}
 async function loadProfile(){const{data:{user:current},error:authError}=await db.auth.getUser();if(authError||!current){location.replace('./auth.html?return_to='+encodeURIComponent(location.origin+'/account.html'));return}user=current;
-$('accountEmail').textContent=user.email||'Signed in';$('accountCreated').textContent='Account created '+new Date(user.created_at).toLocaleDateString();
+$('accountEmail').textContent=user.email||'Signed in';$('accountCreated').textContent='Account created '+new Date(user.created_at).toLocaleDateString();$('emailState').textContent=user.email_confirmed_at?'Email verified':'Email not yet verified';$('resendVerify').style.display=user.email_confirmed_at?'none':'inline-block';
 const{data,error}=await db.from('profiles').select('full_name,username,phone,institution,study_level,target_exam,bio').eq('id',user.id).maybeSingle();if(error)throw error;
 const p=data||{};$('fullName').value=p.full_name||user.user_metadata?.full_name||'';$('username').value=p.username||'';$('phone').value=p.phone||'';$('institution').value=p.institution||'';$('studyLevel').value=p.study_level||'';$('targetExam').value=p.target_exam||'';$('bio').value=p.bio||''}
 $('profileForm').addEventListener('submit',async e=>{e.preventDefault();if(!user)return;const btn=$('saveBtn');btn.disabled=true;btn.textContent='Saving…';try{const full_name=value('fullName');if(!full_name)throw new Error('Please enter your full name.');
@@ -50,6 +61,11 @@ message('Your ORYNQIA profile has been saved.','success');
 $('reloadBtn').addEventListener('click',async()=>{try{await loadProfile();$('message').style.display='none'}catch(e){message(e.message,'error')}});
 async function signOut(){const{error}=await db.auth.signOut({scope:'global'});if(error){message('Sign out failed: '+error.message,'error');return}location.replace('./auth.html?mode=login')}
 $('signOutTop').addEventListener('click',signOut);$('signOutSide').addEventListener('click',signOut);
+function securityMessage(text,type=''){const el=$('securityMessage');el.textContent=text;el.className='message '+type;el.style.display='block'}
+$('passwordForm').addEventListener('submit',async e=>{e.preventDefault();const a=$('newPassword').value,b=$('confirmPassword').value;if(a.length<12)return securityMessage('Use at least 12 characters for your new password.','error');if(a!==b)return securityMessage('The two passwords do not match.','error');const btn=$('passwordBtn');btn.disabled=true;btn.textContent='Updating…';try{const{error}=await db.auth.updateUser({password:a});if(error)throw error;$('passwordForm').reset();securityMessage('Your password has been updated successfully.','success')}catch(err){securityMessage(err.message||'Password update failed.','error')}finally{btn.disabled=false;btn.textContent='Update password'}});
+$('resendVerify').addEventListener('click',async()=>{if(!user?.email)return;const btn=$('resendVerify');btn.disabled=true;try{const{error}=await db.auth.resend({type:'signup',email:user.email,options:{emailRedirectTo:location.origin+'/account.html'}});if(error)throw error;securityMessage('A new verification email has been requested. Check your inbox and spam folder.','success')}catch(err){securityMessage(err.message||'Could not resend verification email.','error')}finally{btn.disabled=false}});
+$('exportData').addEventListener('click',async()=>{try{const{data,error}=await db.from('profiles').select('full_name,username,phone,institution,study_level,target_exam,bio,created_at,updated_at').eq('id',user.id).maybeSingle();if(error)throw error;const payload={account:{email:user.email,created_at:user.created_at,email_verified:Boolean(user.email_confirmed_at)},profile:data||{},exported_at:new Date().toISOString()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='orynqia-account-data.json';a.click();URL.revokeObjectURL(url);securityMessage('Your profile data export has been prepared.','success')}catch(err){securityMessage(err.message||'Could not export account data.','error')}});
+db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')location.replace('./auth.html?mode=login');if(event==='USER_UPDATED'&&session?.user){user=session.user;$('emailState').textContent=user.email_confirmed_at?'Email verified':'Email not yet verified';$('resendVerify').style.display=user.email_confirmed_at?'none':'inline-block'}});
 $('year').textContent=new Date().getFullYear();
 try{await loadProfile()}catch(e){message(e.message||'Unable to load your profile.','error')}
 </script></body></html>
