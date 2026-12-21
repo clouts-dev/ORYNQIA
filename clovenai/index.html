@@ -391,7 +391,8 @@ if (hashParams.get('access_token') && hashParams.get('refresh_token')) {
     session = data.session;
     const cleanUrl = new URL(location.href);
     cleanUrl.searchParams.delete('orynqia_handoff');
-    cleanUrl.hash = '';\n    history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search);
+    cleanUrl.hash = '';
+    history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search);
   }
 }
 if (!session) {
@@ -582,7 +583,20 @@ chatForm.addEventListener('submit',async(event)=>{event.preventDefault();if(!ses
 
 const link=document.getElementById('accountLink');
 const logoutButton=document.getElementById('clovenLogout');
-if(session){document.getElementById('greeting').textContent='Welcome back to CLOVEN AI.';link.textContent='My ORYNQIA dashboard';link.href='https://orynqia.name.ng/dashboard.html';logoutButton.style.display='inline-flex';}
+if(session){
+ document.getElementById('greeting').textContent='Welcome back to CLOVEN AI.';
+ link.textContent='My ORYNQIA dashboard';
+ link.href='https://orynqia.name.ng/dashboard.html';
+ link.style.display='none';
+ logoutButton.style.display='inline-flex';
+ const notice=document.getElementById('notice');
+ if(notice)notice.innerHTML='<b>You are signed in to CLOVEN AI</b>Your ORYNQIA account is connected. Start a conversation whenever you are ready.';
+ chatFine.textContent='Your messages are linked to your ORYNQIA account.';
+}else{
+ link.style.display='inline-flex';
+ logoutButton.style.display='none';
+ if(sessionHandoffError)chatFine.textContent='We could not complete sign-in: '+sessionHandoffError+' Please return to ORYNQIA login and try again.';
+}
 
 async function loadMembershipStatus(){
   const badge=document.getElementById('membershipStatus');
