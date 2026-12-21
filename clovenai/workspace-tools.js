@@ -27,6 +27,22 @@
   if(recent&&!recent.children.length){const p=document.createElement('p');p.className='recent-empty';p.textContent='No recent conversations yet. Start a CLOVEN AI chat first.';recent.append(p);}
  }
  document.addEventListener('click',function(e){
+  const modeButton=e.target.closest('[data-mode]');
+  if(!modeButton)return;
+  const mode=modeButton.getAttribute('data-mode');
+  const landing=$('modeLanding');
+  const welcome=$('clovenWelcome');
+  document.querySelectorAll('.tool-panel').forEach(p=>{p.classList.remove('active');p.hidden=true;p.style.display='none';p.setAttribute('aria-hidden','true');});
+  if(welcome)welcome.hidden=true;
+  if(typeof window.activateClovenMode==='function'){
+    try{window.activateClovenMode(mode);}catch(err){console.error('CLOVEN mode activation failed:',err);}
+  }
+  if(landing){landing.hidden=false;landing.style.removeProperty('display');landing.style.visibility='visible';}
+  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b===modeButton));
+  const composer=$('composerArea');if(composer)composer.style.display='block';
+  e.preventDefault();e.stopImmediatePropagation();
+ },true);
+ document.addEventListener('click',function(e){
   const b=e.target.closest('[data-panel],#openRecents');if(!b)return;
   const name=b.id==='openRecents'?'recents':b.getAttribute('data-panel');
   if(!name)return;
