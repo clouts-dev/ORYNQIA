@@ -147,7 +147,7 @@ const supabase=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publi
 const $=id=>document.getElementById(id);let mode='signup';
 const params=new URLSearchParams(location.search);
 const allowedOrigins=['https://orynqia.name.ng','https://clovenai.orynqia.name.ng'];
-function getReturn(){let raw=params.get('return')||'https://orynqia.name.ng/dashboard.html';try{const u=new URL(raw,location.origin);if(!allowedOrigins.includes(u.origin))return 'https://orynqia.name.ng/dashboard.html';return u.href}catch{return 'https://orynqia.name.ng/dashboard.html'}}
+function getReturn(){const raw=params.get('return')||params.get('return_to')||params.get('next')||'https://orynqia.name.ng/dashboard.html';try{const u=new URL(raw,location.origin);if(!allowedOrigins.includes(u.origin))return 'https://orynqia.name.ng/dashboard.html';if(u.protocol!=='https:')return 'https://orynqia.name.ng/dashboard.html';return u.href}catch{return 'https://orynqia.name.ng/dashboard.html'}}
 let returnUrl=getReturn();
 const referralCode=params.get('ref');if(referralCode){const target=new URL(returnUrl);target.searchParams.set('ref',referralCode);returnUrl=target.href;}
 function msg(t,type=''){ $('message').textContent=t;$('message').className='msg '+type;$('message').style.display='block'}
