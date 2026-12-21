@@ -472,6 +472,21 @@ const sendButton=document.getElementById('sendButton');
 const engineStatus=document.getElementById('engineStatus');
 const chatFine=document.getElementById('chatFine');
 
+// Recover gracefully if the initial auth lookup was slow; do not leave chat disabled.
+sb.auth.onAuthStateChange((_event,nextSession)=>{
+ if(!nextSession||session)return;
+ session=nextSession;
+ setTimeout(()=>{
+  if(messageInput){messageInput.disabled=false;sendButton.disabled=false;}
+  if(engineStatus)engineStatus.textContent='Ready';
+  if(chatFine)chatFine.textContent='Your messages are linked to your ORYNQIA account.';
+  loadRecentConversations();
+  loadMembershipStatus();
+  if(typeof renderSavedExplanations==='function')renderSavedExplanations();
+  if(typeof renderSavedVocabulary==='function')renderSavedVocabulary();
+ },0);
+});
+
 const fileInput=document.getElementById('fileInput'),attachButton=document.getElementById('attachButton'),attachmentPreview=document.getElementById('attachmentPreview'),thinkButton=document.getElementById('thinkButton'),micButton=document.getElementById('micButton');
 let attachedText='',attachedName='',thinkEnabled=false;
 attachButton.addEventListener('click',()=>fileInput.click());
