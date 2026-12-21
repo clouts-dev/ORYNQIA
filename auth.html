@@ -117,6 +117,10 @@ input::placeholder{color:#777!important}
 .msg{background:#f2f2f2!important;color:#222!important}
 .msg.error{background:#fff0f0!important;color:#8b1e1e!important}
 .msg.success{background:#f0f7f1!important;color:#245b32!important}
+</style><style id="orynqia-absolute-white-lock">
+html,body{background:#fff!important;background-color:#fff!important;background-image:none!important;color:#111!important}
+body::before,body::after{display:none!important;content:none!important;background:transparent!important}
+main.card{background:#fff!important;color:#111!important}
 </style></head><body>
 
 <main class="card">
@@ -167,5 +171,5 @@ else if(session&&!params.has('mode')){try{await ensureProfile(session.user);hand
 if(params.get('mode')==='login')setMode('login');
 if(location.hash.includes('error_description'))msg(decodeURIComponent(location.hash.split('error_description=')[1]?.split('&')[0]||'Email confirmation failed.'),'error');
 </script>
-<script src="./assets/orynqia-experience.js" defer></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(e=>console.warn('ORYNQIA offline support unavailable:',e)));}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(e=>console.warn('ORYNQIA offline support unavailable:',e)));}</script>
 </body></html>
