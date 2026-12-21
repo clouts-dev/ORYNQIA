@@ -37,6 +37,29 @@ input:focus{outline-color:#246f69!important}
 .footer-mark{background:linear-gradient(145deg,#202b38,#087f78)!important}
 .fine{color:#aeb7c2!important}
 
+
+/* Clean white ORYNQIA sign-in page */
+:root{--navy:#111!important;--teal:#111!important;--ink:#111!important;--muted:#555!important;--line:#d7d7d7!important}
+html,body{background:#fff!important;background-color:#fff!important;background-image:none!important;color:#111!important}
+html{color-scheme:light}
+body:before{display:none!important}
+.card{background:#fff!important;border:1px solid #e5e5e5!important;border-radius:8px!important;box-shadow:0 8px 30px rgba(0,0,0,.06)!important;color:#111!important}
+.brand,h1,.eyebrow,label,.intro{color:#111!important}
+.intro{color:#444!important}
+.eyebrow{letter-spacing:.12em}
+a,.links a{color:#111!important;text-decoration:underline}
+.tabs{gap:0}
+.tabs button{border:1px solid #111!important;border-radius:4px!important;background:#fff!important;color:#111!important}
+.tabs button+button{border-left:0!important}
+.tabs button.active{background:#111!important;color:#fff!important;border-color:#111!important}
+label{color:#111!important}
+input{background:#fff!important;color:#111!important;border:1px solid #aaa!important;border-radius:4px!important}
+input::placeholder{color:#777!important}
+input:focus{outline:2px solid #777!important;border-color:#111!important}
+.submit{background:#111!important;color:#fff!important;border:1px solid #111!important;border-radius:4px!important;font-weight:800}
+.submit:hover{background:#333!important}
+.submit:disabled{opacity:.55}
+.msg{border-radius:4px!important}
 </style><link rel="manifest" href="/manifest.webmanifest">
 <style id="orynqia-visual-refresh">
 /* ORYNQIA visual refresh — colourful, friendly, anime-inspired accents */
@@ -85,16 +108,7 @@ linear-gradient(145deg,#fff 0%,#fff 56%,#fbfcfe 100%)}
 <div class="links"><a href="#" id="forgot">Forgot password?</a><a href="https://orynqia.name.ng">Back to ORYNQIA</a></div>
 </div>
 <div id="message" class="msg" role="status" aria-live="polite"></div>
-<section class="service-hub" aria-label="Connected ORYNQIA services">
-<div class="service-heading"><span class="service-heading-icon">✦</span><div><b>One account. A connected world.</b><small>Your ORYNQIA services, together.</small></div></div>
-<div class="service">
-<a href="https://orynqia.name.ng/" class="service-item"><span class="service-icon">⌂</span><span><b>ORYNQIA</b><small>Your central account</small></span></a>
-<a href="https://clovenai.orynqia.name.ng/clovenai/" class="service-item"><span class="service-icon">✧</span><span><b>CLOVEN AI</b><small>AI learning assistant</small></span></a>
-<a href="https://orynqia.name.ng/cbt.html" class="service-item"><span class="service-icon">▣</span><span><b>CBT Practice</b><small>Prepare with confidence</small></span></a>
-<a href="https://orynqia.name.ng/dashboard.html" class="service-item"><span class="service-icon">♧</span><span><b>Student services</b><small>Your learning space</small></span></a>
-</div></section>
-<div class="security-note"><span class="security-icon">♧</span><p><b>Your account. Your security.</b><br>Your account is securely managed by ORYNQIA. Register once and use your account across connected services. Never share your password or verification code.</p></div>
-<div class="footer"><span class="footer-mark">O</span><span><b>ORYNQIA Account</b><small>One identity for all your ORYNQIA services</small></span><a href="https://orynqia.name.ng/">Visit ORYNQIA ↗</a></div>
+
 </main>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
