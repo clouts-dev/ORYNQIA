@@ -51,6 +51,8 @@ const css=`
 `;
 
 function initDashboardTheme(){
+ // Pricing has its own enforced white-and-black design; do not apply the ecosystem dashboard gradient theme there.
+ if(location.pathname.replace(/\\/+$/, '').endsWith('/pricing.html'))return;
  const themes=[
   {name:'Anime Dream',bg:'#090b1e',primary:'#9b5cff',secondary:'#ff65b8',accent:'#35d6e8'},
   {name:'Ocean Glow',bg:'#071b2a',primary:'#087eae',secondary:'#21c7b7',accent:'#a5f3fc'},
