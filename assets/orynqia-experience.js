@@ -70,6 +70,10 @@ function initDashboardTheme(){
   body:not(.oq-light-theme) button:not(.logout),body:not(.oq-light-theme) .btn{border-color:color-mix(in srgb,var(--oq-primary) 42%,transparent)}
   body:not(.oq-light-theme) .btn:not(.secondary),body:not(.oq-light-theme) button.primary{background:linear-gradient(110deg,var(--oq-primary),var(--oq-secondary))!important;color:#fff!important}
   body:not(.oq-light-theme) .eyebrow,body:not(.oq-light-theme) .tag,body:not(.oq-light-theme) .panel-head a{color:var(--oq-accent)}
+  /* Keep ORYNQIA identity marks consistently white across dashboard headers and sidebars. */
+  body .top .brand,body .topbar .brand,body header .brand,body .admin-logo,body .admin-logo-text,body .admin-sidebar .brand,body .student-topbar .brand{color:#fff!important}
+  body .top,body .topbar,body header:has(.brand),body .student-topbar{background:#080f25!important}
+  body .top .brand a,body .topbar .brand a,body header .brand a{color:#fff!important}
   body.oq-light-theme{background:#f4f0ff!important;color:#241d3a!important}
   body.oq-light-theme main{background:transparent!important}
   body.oq-light-theme header,body.oq-light-theme .top,body.oq-light-theme .topbar,body.oq-light-theme .student-topbar,body.oq-light-theme .admin-sidebar,body.oq-light-theme .sidebar{background:#fff!important;color:#241d3a!important;border-color:#ded3fa!important}
