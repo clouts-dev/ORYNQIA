@@ -26,6 +26,8 @@
 .services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.service{min-height:116px;background:#fff;border:1px solid var(--line);border-radius:17px;padding:16px;display:flex;align-items:center;gap:13px;transition:transform .18s,border-color .18s,box-shadow .18s;box-shadow:0 4px 14px #18223c05}.service:hover{transform:translateY(-3px);border-color:#d4d1fa;box-shadow:0 12px 25px #18223c0c}.serviceicon{width:45px;height:45px;flex:0 0 45px;border-radius:14px;display:grid;place-items:center;font-size:1.2rem;font-weight:900}.c-lime{background:#f1f9df;color:#6e941f}.c-violet{background:#f0efff;color:#7164df}.c-cyan{background:#e5f8f7;color:#268e8a}.c-peach{background:#fff0e7;color:#c77b43}.servicetext strong{display:block;font-size:.79rem;margin-bottom:5px}.servicetext small{display:block;font-size:.65rem;color:#9aa0b1}.servicetext .ready{color:#438a54}
 .promo{display:grid;grid-template-columns:1fr auto;gap:15px;align-items:center;background:linear-gradient(110deg,#e9f5cf,#f3f7e7 62%,#e9f6f3);border:1px solid #e3edce;border-radius:20px;padding:20px 23px;overflow:hidden;position:relative}.promo:after{content:"✦";position:absolute;right:160px;top:-24px;font-size:110px;color:#b8d97555;transform:rotate(15deg)}.promo-tag{font-size:.62rem;font-weight:950;letter-spacing:.16em;text-transform:uppercase;color:#66822e}.promo h3{font-size:1.05rem;margin:7px 0 5px;letter-spacing:-.03em}.promo p{margin:0;color:#6f7b5b;font-size:.74rem;line-height:1.5}.promo a{position:relative;z-index:1;background:var(--night);color:#fff;border-radius:11px;padding:12px 15px;font-size:.72rem;font-weight:850;white-space:nowrap}
 .activity{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}.activityhead{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.activityhead strong{font-size:.82rem}.activityhead a{font-size:.7rem;color:var(--violet);font-weight:850}.empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:.75rem}.emptyicon{margin:0 auto 9px;width:39px;height:39px;display:grid;place-items:center;background:#f2f3f9;border-radius:13px;color:#8d95ab;font-size:1.1rem}.empty strong{display:block;color:#49516a;margin-bottom:4px}
+.txrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line);font-size:.73rem}
+.txrow:last-child{border-bottom:0}.txmain{min-width:0}.txmain strong{display:block;color:#30384e;font-size:.75rem}.txmain small{display:block;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.txright{text-align:right;white-space:nowrap}.txright strong{display:block;font-size:.75rem}.txstatus{display:inline-block;margin-top:4px;padding:4px 7px;border-radius:20px;background:#f1f2f6;color:#697189;font-size:.62rem;font-weight:850;text-transform:uppercase}.txstatus.delivered{background:#eaf7ef;color:#267348}.txstatus.failed,.txstatus.reversed{background:#fff0ef;color:#a33a32}
 .disclaimer{margin-top:17px;padding:12px 14px;border:1px solid #f1e5c9;background:#fffaf0;color:#856a31;border-radius:12px;font-size:.68rem;line-height:1.55}
 .bottom{display:none}.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#18213a;color:#fff;padding:12px 17px;border-radius:12px;font-size:.75rem;box-shadow:0 12px 30px #10172b30;transition:.2s;z-index:20;max-width:calc(100% - 30px)}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:800px){.gridtop{grid-template-columns:1fr}.sidecard{min-height:160px}.services{grid-template-columns:repeat(2,minmax(0,1fr))}.topnav>a{display:none}}
@@ -61,7 +63,7 @@
 </div>
 </section>
 <section class="section"><div class="promo"><div><div class="promo-tag">ORYNQIA • ONE ACCOUNT</div><h3>Your digital life, connected.</h3><p>Keep your profile and ORYNQIA services organised from your account centre.</p></div><a href="../account.html">Open account centre&nbsp; ↗</a></div></section>
-<section class="section"><div class="activity"><div class="activityhead"><strong>Recent transactions</strong><a href="../account.html">View account&nbsp; ↗</a></div><div class="empty"><div class="emptyicon">↻</div><strong>Your activity will appear here</strong>Once payments are enabled, you will find transaction updates and receipts in this space.</div></div></section>
+<section class="section"><div class="activity"><div class="activityhead"><strong>Recent transactions</strong><a href="../account.html">View account&nbsp; ↗</a></div><div id="transactionHistory"><div class="empty"><div class="emptyicon">↻</div><strong>Loading your activity…</strong>Checking your recent ORYNQIA transactions.</div></div></div></section>
 <div class="disclaimer"><strong>Service availability:</strong> Airtime currently opens a controlled VTpass sandbox test. Data, electricity, TV, internet, betting, education, wallet funding, transfers and withdrawals are shown as planned services and are not yet enabled for live transactions. No spendable balance is displayed here.</div>
 </main>
 <nav class="bottom"><a href="../index.html"><b>⌂</b>Home</a><a href="./pay.html"><b>▦</b>Pay</a><a href="../account.html"><b>◉</b>Account</a></nav>
@@ -73,6 +75,23 @@ document.querySelectorAll('[data-coming]').forEach(el=>el.addEventListener('clic
 const toggle=document.getElementById('toggleBalance'),balance=document.getElementById('balanceValue');let hidden=true;
 toggle.addEventListener('click',()=>{hidden=!hidden;balance.textContent=hidden?'₦ ••••••':'Not available yet';toggle.textContent=hidden?'Hide balance  ◉':'Show balance  ◎'});
 document.getElementById('serviceSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll('#serviceGrid .service').forEach(card=>{card.style.display=card.dataset.name.includes(q)?'flex':'none'})});
+</script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const client=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const history=document.getElementById('transactionHistory');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=kobo=>'₦'+(Number(kobo||0)/100).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
+async function loadHistory(){
+  const {data:{session}}=await client.auth.getSession();
+  if(!session){history.innerHTML='<div class="empty"><div class="emptyicon">◉</div><strong>Sign in to view your activity</strong>Your payment history is private to your ORYNQIA account.</div>';return;}
+  const {data,error}=await client.functions.invoke('vtpass-airtime',{body:{action:'list_transactions'}});
+  if(error||data?.error){history.innerHTML='<div class="empty"><strong>Could not load transactions</strong>Please refresh to try again.</div>';return;}
+  const rows=data?.transactions||[];
+  if(!rows.length){history.innerHTML='<div class="empty"><div class="emptyicon">↻</div><strong>No transactions yet</strong>Your completed and pending VTpass sandbox tests will appear here.</div>';return;}
+  history.innerHTML=rows.map(t=>'<div class="txrow"><div class="txmain"><strong>'+esc((t.service_id||'Payment').toUpperCase())+' · '+esc(t.phone||'')+'</strong><small>'+esc(t.request_id)+' · '+esc(new Date(t.created_at).toLocaleString('en-NG'))+'</small></div><div class="txright"><strong>'+money(t.amount_kobo)+'</strong><span class="txstatus '+esc(t.provider_status)+'">'+esc(t.provider_status)+'</span></div></div>').join('');
+}
+loadHistory();
 </script>
 <script src="/assets/orynqia-experience.js" defer></script>
 </body>
