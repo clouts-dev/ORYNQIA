@@ -96,6 +96,8 @@ body{background:radial-gradient(ellipse at 80% -10%,#0a2b76 0,transparent 34%),l
 .timer-display{font-size:2.8rem;letter-spacing:-.06em;font-weight:900;color:var(--navy);font-variant-numeric:tabular-nums;margin:15px 0}
 @media(max-width:760px){.layout{margin:12px auto}.body{padding:24px 16px}.welcome{text-align:left}.resource-links{grid-template-columns:1fr}.tool-panel{padding:16px}.top{height:66px}}
 
+/* Keep the workspace container visible so its selected tool panels can open. */
+.feature-hub{display:block!important}
 /* Clean, chat-first dashboard: keep advanced centres out of the homepage */
 .grid{display:none!important}
 .feature-hub{margin:0;padding:0;border:0}
@@ -387,6 +389,7 @@ body.theme-light .dictionary-example{background:#eff6ff;color:#29415d}
 <section class="tool-panel" id="panel-tools"><h2>Study productivity tools</h2><p>Quick calculations and common unit conversions.</p><h3 style="font-size:.85rem;color:#173d50;margin:17px 0 5px">Scientific calculator</h3><div class="tool-row"><input class="tool-input" id="calcInput" placeholder="Example: (25*4)+sqrt(81)"><button class="tool-button" id="calcRun">Calculate</button></div><div class="tool-result" id="calcResult" hidden></div><h3 style="font-size:.85rem;color:#173d50;margin:18px 0 5px">Unit converter</h3><div class="tool-row"><input class="tool-input" id="unitValue" type="number" placeholder="Value"><select class="tool-select" id="unitType"><option value="km-mi">Kilometres → Miles</option><option value="mi-km">Miles → Kilometres</option><option value="kg-lb">Kilograms → Pounds</option><option value="lb-kg">Pounds → Kilograms</option><option value="c-f">Celsius → Fahrenheit</option><option value="f-c">Fahrenheit → Celsius</option><option value="m-cm">Metres → Centimetres</option><option value="cm-m">Centimetres → Metres</option></select><button class="tool-button" id="unitRun">Convert</button></div><div class="tool-result" id="unitResult" hidden></div><h3 style="font-size:.85rem;color:#173d50;margin:18px 0 5px">Percentage calculator</h3><div class="tool-row"><input class="tool-input" id="percentA" type="number" placeholder="Percentage"><span style="align-self:center">of</span><input class="tool-input" id="percentB" type="number" placeholder="Number"><button class="tool-button" id="percentRun">Calculate</button></div><div class="tool-result" id="percentResult" hidden></div></section>
 <section class="tool-panel" id="panel-timer"><h2>Focus timer</h2><p>Set a focused study session. Keep this tab open while the timer runs.</p><div class="tool-row"><input class="tool-input" id="timerMinutes" type="number" min="1" max="180" value="25" aria-label="Focus minutes"><button class="tool-button" id="timerStart">Start focus</button><button class="tool-button alt" id="timerPause">Pause</button><button class="tool-button alt" id="timerReset">Reset</button></div><div class="timer-display" id="timerDisplay">25:00</div><div class="tool-result" id="timerStatus">Ready for your next focused session.</div></section>
 <section class="tool-panel" id="panel-saved"><h2>Saved explanations</h2><p>Your saved CLOVEN AI explanations are stored in this browser on this device.</p><div class="tool-list" id="savedExplanationList"></div><h3 style="margin-top:24px">My saved vocabulary</h3><p>Words you save in the dictionary appear here.</p><div class="tool-list" id="savedVocabularyList"></div></section>
+<section class="tool-panel" id="panel-recents"><h2>Recent conversations</h2><p>Open a previous CLOVEN AI conversation from your ORYNQIA account.</p><div id="recentConversationsPanel"></div></section>
 <section class="tool-panel" id="panel-resources"><h2>Official education resources</h2><p>Use official sources for examination notices, registration and scholarship information. Always verify deadlines and requirements on the provider's website.</p><div class="resource-links"><a href="https://www.jamb.gov.ng/" target="_blank" rel="noopener">JAMB official website ↗</a><a href="https://waec.org/" target="_blank" rel="noopener">WAEC ↗</a><a href="https://neco.gov.ng/" target="_blank" rel="noopener">NECO ↗</a><a href="https://www.nuc.edu.ng/" target="_blank" rel="noopener">NUC ↗</a><a href="https://education.gov.ng/" target="_blank" rel="noopener">Federal Ministry of Education ↗</a><a href="https://www.chevening.org/scholarships/" target="_blank" rel="noopener">Chevening scholarships ↗</a><a href="https://www.mastercardfdn.org/" target="_blank" rel="noopener">Mastercard Foundation ↗</a><a href="https://orynqia.name.ng/" target="_blank" rel="noopener">ORYNQIA ecosystem ↗</a></div></section></section>
 </div>
 <div class="composer"><div id="chatLog" aria-live="polite" style="display:grid;gap:12px;margin-bottom:12px"></div><div id="attachmentPreview"></div><form id="chatForm" class="input-wrap"><button class="composer-tool" id="attachButton" type="button" title="Attach a text or PDF file" aria-label="Attach file">＋</button><input id="fileInput" type="file" accept=".txt,.md,.csv,.json,.pdf,text/plain,text/markdown,text/csv,application/json,application/pdf" hidden><button class="composer-tool" id="thinkButton" type="button" aria-pressed="false" title="Add deeper reasoning instructions">◎ Think</button><input id="message" type="text" placeholder="Ask CLOVEN AI a question…" maxlength="8000" autocomplete="off"><button class="composer-tool" id="micButton" type="button" title="Dictate your question" aria-label="Use microphone">🎙</button><button id="sendButton" type="submit" aria-label="Send message">↑</button></form><p class="fine" id="chatFine">Sign in with your ORYNQIA account to start chatting. AI responses may require verification.</p></div><div class="foot">CLOVEN AI · An academic assistant from ORYNQIA</div>
@@ -517,7 +520,13 @@ let speechRecognition=null;
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SpeechRecognition){speechRecognition=new SpeechRecognition();speechRecognition.lang='en-NG';speechRecognition.interimResults=true;speechRecognition.continuous=false;speechRecognition.onresult=e=>{let transcript='';for(let i=e.resultIndex;i<e.results.length;i++)transcript+=e.results[i][0].transcript;messageInput.value=transcript;};speechRecognition.onend=()=>{micButton.classList.remove('active');micButton.textContent='🎙';};micButton.addEventListener('click',()=>{try{micButton.classList.add('active');micButton.textContent='Listening…';speechRecognition.start();}catch(e){chatFine.textContent='Microphone is already active.';}});}else{micButton.addEventListener('click',()=>{chatFine.textContent='Voice typing is not supported by this browser. Try Chrome and allow microphone access.';});}
 function renderSavedExplanations(){const list=document.getElementById('savedExplanationList');if(!list)return;const key='cloven-saved-'+(session?.user?.id||'guest');const items=JSON.parse(localStorage.getItem(key)||'[]');list.replaceChildren();if(!items.length){const empty=document.createElement('p');empty.textContent='No saved explanations yet. Use “Save explanation” under an AI response.';list.append(empty);return;}items.forEach((item,index)=>{const row=document.createElement('div');row.className='tool-item';const preview=document.createElement('span');preview.textContent=item.text.slice(0,180);const actions=document.createElement('div');actions.style.cssText='display:flex;gap:6px;flex-wrap:wrap';const open=document.createElement('button');open.className='tool-button';open.textContent='Open';open.addEventListener('click',()=>{chatLog.replaceChildren();addBubble('assistant',item.text);document.getElementById('panel-saved').classList.remove('active');messageInput.focus();});const del=document.createElement('button');del.className='tool-button alt';del.textContent='Delete';del.addEventListener('click',()=>{const next=JSON.parse(localStorage.getItem(key)||'[]');next.splice(index,1);localStorage.setItem(key,JSON.stringify(next));renderSavedExplanations();});actions.append(open,del);row.append(preview,actions);list.append(row);});}
-document.getElementById('openRecents').addEventListener('click',()=>{document.getElementById('recentConversations').scrollIntoView({behavior:'smooth',block:'center'});if(!session)chatFine.textContent='Sign in to view your saved conversation history.';});
+document.getElementById('openRecents').addEventListener('click',()=>{
+ const panel=document.getElementById('panel-recents');
+ const destination=document.getElementById('recentConversationsPanel');
+ const recent=document.getElementById('recentConversations');
+ if(panel&&destination&&recent){destination.appendChild(recent);panel.classList.add('active');document.querySelectorAll('.tool-panel').forEach(x=>{if(x!==panel)x.classList.remove('active')});panel.scrollIntoView({behavior:'smooth',block:'start'});}
+ if(!session)chatFine.textContent='Sign in to view your saved conversation history.';
+});
 renderSavedExplanations();
 
 function addBubble(role,text){const el=document.createElement('div');el.style.cssText='padding:14px 16px;border:1px solid #294477;border-radius:14px;line-height:1.75;font-size:.88rem;'+(role==='user'?'background:#173b7a;color:#fff;margin-left:12%;white-space:pre-wrap':'background:#0b2052;color:#f4f7ff;margin-right:12%');if(role==='assistant'){el.className='assistant-message';el.innerHTML=md.render(String(text||''));const save=document.createElement('button');save.type='button';save.className='composer-tool';save.textContent='☆ Save explanation';save.style.marginTop='12px';save.addEventListener('click',()=>{const key='cloven-saved-'+(session?.user?.id||'guest');const items=JSON.parse(localStorage.getItem(key)||'[]');items.unshift({text:String(text||''),savedAt:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(items.slice(0,100)));save.textContent='✓ Saved';renderSavedExplanations();});el.appendChild(save);}else{el.textContent=String(text||'');}chatLog.appendChild(el);el.scrollIntoView({behavior:'smooth',block:'nearest'});return el;} 
@@ -828,8 +837,7 @@ document.getElementById('timerMinutes').addEventListener('change',()=>{if(!timer
   document.querySelectorAll('[data-panel]').forEach(item=>item.classList.toggle('active',item===button));
   panel.scrollIntoView({behavior:'smooth',block:'start'});
  });
- const recent=document.getElementById('openRecents');
- if(recent)recent.addEventListener('click',()=>{document.getElementById('recentConversations')?.scrollIntoView({behavior:'smooth',block:'center'});});
+ /* Recent conversations is opened by the main workspace handler above. */
 })();
 </script>
 <style id="cloven-panel-navigation-v2">
@@ -867,4 +875,20 @@ document.getElementById('timerMinutes').addEventListener('change',()=>{if(!timer
  }
  setTimeout(fallbackPlanCheck,12000);
 })();
-</script></body></html>
+
+<style id="cloven-workspace-navigation-fix">
+/* The tool panels live inside .feature-hub; keep that parent visible. */
+#cloven-features{display:block!important;visibility:visible!important;opacity:1!important}
+#cloven-features>.tool-panel{display:none!important}
+#cloven-features>.tool-panel.active{display:block!important;visibility:visible!important;opacity:1!important}
+#panel-recents #recentConversations{display:grid;gap:8px;margin-top:12px}
+#panel-recents .recent-chat{background:#102b67!important;color:#fff!important;border:1px solid #42619a!important;border-radius:9px;padding:10px;text-align:left}
+#panel-recents .recent-delete-one{background:#7d2435!important;color:#fff!important}
+#openRecents{cursor:pointer;position:relative;z-index:2;pointer-events:auto}
+@media(max-width:760px){
+ .side{display:block!important;position:relative!important;z-index:20!important;max-height:none!important;overflow:visible!important}
+ .side .side-title,.side .side-link[data-panel],.side #openRecents{display:flex!important}
+ .side .side-title{display:block!important}
+ .side-link[data-panel],#openRecents{min-height:42px!important;width:100%!important}
+}
+</style></script></body></html>
