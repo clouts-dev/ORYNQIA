@@ -77,4 +77,18 @@ footer{background:#07182d;color:#b5c5d4;padding:38px 0}.foot-row{display:flex;ju
 </div></div></section>
 </main>
 <footer><div class="wrap"><div class="foot-row"><div class="foot-brand">CLOVEN AI<small>An academic assistant from ORYNQIA</small></div><div class="foot-links"><a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQs</a><a href="https://orynqia.name.ng/auth.html?return=https%3A%2F%2Fclovenai.orynqia.name.ng%2Fclovenai%2F">Sign in / Register</a><a href="https://whatsapp.com/channel/0029VbElSoe05MUjAHctg51H">Community</a></div></div><div class="copyright">© 2026 CLOVEN AI · ORYNQIA. Learn clearly. Prepare confidently. Plan your future.</div></div></footer>
+<script>
+/* If ORYNQIA returns an authenticated handoff to the public landing page,
+   forward it to the actual CLOVEN workspace so the workspace can consume it. */
+(()=>{
+  const params=new URLSearchParams(location.search);
+  if(params.get('orynqia_handoff')!=='1') return;
+  const target=new URL('/clovenai/',location.origin);
+  params.delete('orynqia_handoff');
+  for(const [key,value] of params) target.searchParams.append(key,value);
+  target.searchParams.set('orynqia_handoff','1');
+  target.hash=location.hash;
+  location.replace(target.href);
+})();
+</script>
 </body></html>
