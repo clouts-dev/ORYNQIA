@@ -15,8 +15,12 @@ async function start(){
  const {data:{session}}=await db.auth.getSession();if(!session){location.href='./auth.html?next='+encodeURIComponent(location.pathname+location.search);return}
  const {data:book,error:be}=await db.from('orynqia_textbooks').select('id,title,exam,subject,edition,publication_status,premium_only').eq('id',bookId).maybeSingle();
  if(be||!book){fail('This textbook is unavailable to this account.');return}
- const now=new Date();let premium=false,isAdmin=false;
- if(book.premium_only){const [sub,admin]=await Promise.all([db.from('subscriptions').select('starts_at,ends_at').eq('user_id',session.user.id).eq('status','active'),db.from('user_roles').select('role').eq('user_id',session.user.id).eq('role','admin').maybeSingle()]);premium=!!sub.data?.some(s=>(!s.starts_at||new Date(s.starts_at)<=now)&&(!s.ends_at||new Date(s.ends_at)>now));isAdmin=!!admin.data;if(!premium&&!isAdmin){fail('This chapter is reserved for active ORYNQIA Premium members.');$('status').innerHTML+=' <a href="./pricing.html">View Premium plans</a>';return}}
+ const now=new Date();
+ const adminResult=await db.from('user_roles').select('role').eq('user_id',session.user.id).eq('role','admin').maybeSingle();
+ const isAdmin=!!adminResult.data;
+ if(book.publication_status!=='published'&&!isAdmin){fail('This textbook is still being prepared and reviewed. It is not available for student reading yet.');return}
+ let premium=false;
+ if(book.premium_only&&!isAdmin){const sub=await db.from('subscriptions').select('starts_at,ends_at').eq('user_id',session.user.id).eq('status','active');premium=!!sub.data?.some(s=>(!s.starts_at||new Date(s.starts_at)<=now)&&(!s.ends_at||new Date(s.ends_at)>now));if(!premium){fail('This chapter is reserved for active ORYNQIA Premium members.');$('status').innerHTML+=' <a href="./pricing.html">View Premium plans</a>';return}}
  const {data:chapterList}=await db.from('textbook_chapters').select('chapter_number,title').eq('textbook_id',bookId).order('chapter_number');
  const {data:chapter,error:ce}=await db.from('textbook_chapters').select('chapter_number,title,learning_objectives,lesson_content,formulas,worked_examples,practice_questions').eq('textbook_id',bookId).eq('chapter_number',chapterNo).maybeSingle();
  if(ce||!chapter){fail('This chapter is not available for student reading yet. If you are an administrator, confirm your account has textbook preview permission.');return}
