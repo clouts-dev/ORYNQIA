@@ -1,25 +1,89 @@
-const CACHE_NAME='orynqia-shell-v1';
-const SHELL=['/','/index.html','/offline.html','/auth.html','/dashboard.html','/cbt.html','/question-bank.html','/practice-history.html','/textbooks.html','/manifest.webmanifest','/favicon.svg','/orynqia-logo.svg','/pwa-icon-192.svg','/pwa-icon-512.svg'];
+/* ORYNQIA offline application shell.
+ * Bump the cache version whenever the shell or offline behavior changes.
+ * Network-first navigation and assets keep deployed fixes from getting stuck
+ * behind an old cache; cached copies remain available when the device is offline.
+ */
+const CACHE_NAME='orynqia-shell-v2';
+const SHELL=[
+ '/',
+ '/index.html',
+ '/offline.html',
+ '/auth.html',
+ '/dashboard.html',
+ '/cbt.html',
+ '/question-bank.html',
+ '/practice-history.html',
+ '/textbooks.html',
+ '/manifest.webmanifest',
+ '/favicon.svg',
+ '/orynqia-logo.svg',
+ '/pwa-icon-192.svg',
+ '/pwa-icon-512.svg'
+];
+
 self.addEventListener('install',event=>{
- event.waitUntil((async()=>{const cache=await caches.open(CACHE_NAME);await Promise.allSettled(SHELL.map(url=>cache.add(url)));await self.skipWaiting();})());
+ event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE_NAME);
+  await Promise.allSettled(SHELL.map(async path=>{
+   try{
+    const response=await fetch(path,{cache:'reload'});
+    if(response.ok)await cache.put(path,response);
+   }catch(error){/* Keep installation available on unreliable connections. */}
+  }));
+  await self.skipWaiting();
+ })());
 });
+
 self.addEventListener('activate',event=>{
- event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('orynqia-')&&k!==CACHE_NAME).map(k=>caches.delete(k)));await self.clients.claim();})());
+ event.waitUntil((async()=>{
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(key=>key.startsWith('orynqia-shell-')&&key!==CACHE_NAME).map(key=>caches.delete(key)));
+  await self.clients.claim();
+ })());
 });
+
+async function networkFirst(request,cacheKey){
+ const cache=await caches.open(CACHE_NAME);
+ try{
+  const response=await fetch(request);
+  if(response&&response.ok)await cache.put(cacheKey||request,response.clone());
+  return response;
+ }catch(error){
+  const cached=await cache.match(cacheKey||request);
+  if(cached)return cached;
+  throw error;
+ }
+}
+
 self.addEventListener('fetch',event=>{
- const req=event.request;if(req.method!=='GET')return;
- const url=new URL(req.url);
+ const request=event.request;
+ if(request.method!=='GET')return;
+ const url=new URL(request.url);
+
+ // Never cache authenticated Supabase/API responses or cross-origin user data.
  if(url.origin!==self.location.origin){
   if(url.hostname==='cdn.jsdelivr.net'){
-   event.respondWith((async()=>{const cache=await caches.open(CACHE_NAME);const hit=await cache.match(req);try{const fresh=await fetch(req);if(fresh.ok)cache.put(req,fresh.clone());return fresh;}catch(e){if(hit)return hit;throw e;}})());
+   event.respondWith(networkFirst(request));
   }
   return;
  }
- if(req.mode==='navigate'){
-  event.respondWith((async()=>{const cache=await caches.open(CACHE_NAME);try{const fresh=await fetch(req);if(fresh.ok)cache.put(req,fresh.clone());return fresh;}catch(e){return (await cache.match(req))||(await cache.match(url.pathname))||(await cache.match('/offline.html'));}})());
+
+ // Only cache the public application shell and static same-origin assets.
+ if(request.mode==='navigate'){
+  event.respondWith((async()=>{
+   try{return await networkFirst(request,url.pathname);}
+   catch(error){
+    const cache=await caches.open(CACHE_NAME);
+    return (await cache.match(request))||
+      (await cache.match(url.pathname))||
+      (await cache.match('/offline.html'))||
+      Response.error();
+   }
+  })());
   return;
  }
- if(['style','script','image','font'].includes(req.destination)||url.pathname.endsWith('.webmanifest')){
-  event.respondWith((async()=>{const cache=await caches.open(CACHE_NAME);const hit=await cache.match(req);if(hit)return hit;const fresh=await fetch(req);if(fresh.ok)cache.put(req,fresh.clone());return fresh;})());
+
+ if(['style','script','image','font'].includes(request.destination)||url.pathname.endsWith('.webmanifest')){
+  event.respondWith(networkFirst(request));
  }
 });
