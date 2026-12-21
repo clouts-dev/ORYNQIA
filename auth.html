@@ -100,7 +100,24 @@ radial-gradient(ellipse at 92% 82%,rgba(226,232,240,.42),transparent 30%),
 linear-gradient(145deg,#fff 0%,#fff 56%,#fbfcfe 100%)}
 .card{position:relative;z-index:1;background:rgba(255,255,255,.98);border-color:#e8edf2;box-shadow:0 22px 70px rgba(24,45,66,.09)}
 </style>
-</head><body>
+<style id="orynqia-final-monochrome">
+/* Enforce the requested white, black and grey account-page palette */
+:root{color-scheme:light!important}
+html,body{background:#fff!important;background-color:#fff!important;background-image:none!important;color:#111!important}
+body:before,body:after{display:none!important;content:none!important;background:none!important}
+.card{background:#fff!important;color:#111!important}
+.brand,h1,.eyebrow,label,.intro,.fine,.links a{color:#111!important}
+.intro,.fine{color:#444!important}
+a,.links a{color:#111!important}
+.tabs button,.tabs button:hover{background:#fff!important;color:#111!important;border-color:#111!important;box-shadow:none!important}
+.tabs button.active{background:#111!important;color:#fff!important;border-color:#111!important}
+.submit,.submit:hover,.submit:focus{background:#111!important;color:#fff!important;border-color:#111!important;box-shadow:none!important}
+input,input:focus{background:#fff!important;color:#111!important;border-color:#888!important;outline-color:#888!important}
+input::placeholder{color:#777!important}
+.msg{background:#f2f2f2!important;color:#222!important}
+.msg.error{background:#fff0f0!important;color:#8b1e1e!important}
+.msg.success{background:#f0f7f1!important;color:#245b32!important}
+</style></head><body>
 
 <main class="card">
 <a class="brand" href="https://orynqia.name.ng"><span class="logo"><img src="./favicon.svg" alt="ORYNQIA" width="30" height="30"></span><span>ORYNQIA</span></a>
