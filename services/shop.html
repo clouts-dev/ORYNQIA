@@ -49,7 +49,7 @@ let user=null,products=[],selectedProduct=null,store=null,selectedPickupPoint=nu
 function status(id,msg,type=''){const el=$(id);el.textContent=msg;el.className='status '+type}
 function gate(url){location.href='../auth.html?return_to='+encodeURIComponent(location.origin+'/services/shop.html'+(url||''))}
 async function init(){
- const {data:{user:current}}=await db.auth.getUser();user=current;const pricing=await db.from("delivery_pricing_settings").select("standard_base_fee,express_surcharge,scheduled_surcharge").eq("id",1).maybeSingle();if(pricing.data)deliveryPricing=pricing.data;
+ const {data:{user:current}}=await db.auth.getUser();user=current;const pricing=await db.from("delivery_pricing_settings").select("standard_base_fee,express_surcharge,scheduled_surcharge,included_distance_km,extra_km_fee").eq("id",1).maybeSingle();if(pricing.data)deliveryPricing=pricing.data;
  $('authBtn').textContent=user?'My account':'Sign in';$('authBtn').onclick=()=>location.href=user?'../account.html':'../auth.html?return_to='+encodeURIComponent(location.origin+'/services/shop.html');
  $('sellerGate').textContent=user?'Your seller workspace is ready below.':'Sign in with your ORYNQIA account to open a store or list products.';
  if(user){$('sellerWorkspace').classList.remove('hidden');await loadStore();await loadSellerListings();await loadVendorOrders();await loadSellerStats();await loadBuyerOrders();const{data:roles}=await db.from('user_roles').select('role').eq('user_id',user.id);isAdmin=Boolean(roles?.some(r=>r.role==='admin'));if(isAdmin){$('adminPanel').classList.remove('hidden');await loadAdminQueue()}}
