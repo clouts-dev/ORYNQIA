@@ -6,6 +6,7 @@
  function activePanel(name,button){
   const panel=$('panel-'+name);if(!panel)return false;
   $('newChatWelcome')?.setAttribute('hidden','');
+  const composer=$('composerArea');if(composer)composer.style.display=name==='recents'?'block':'none';
   if(hub){hub.style.display='block';hub.style.visibility='visible';hub.style.opacity='1';}
   document.querySelectorAll('.tool-panel').forEach(p=>{p.classList.toggle('active',p===panel);p.style.display=p===panel?'block':'none';p.setAttribute('aria-hidden',p===panel?'false':'true');});
   document.querySelectorAll('.side-link[data-panel]').forEach(b=>{b.classList.toggle('active',b===button);if(b!==button)b.setAttribute('aria-current','false');else b.setAttribute('aria-current','page');});
