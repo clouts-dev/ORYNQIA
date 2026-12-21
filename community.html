@@ -124,7 +124,7 @@ if(b.dataset.closeQuestion){const {error}=await db.from('student_questions').upd
 document.getElementById('feed').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.react){const postId=b.dataset.react,reaction=b.dataset.reaction;const {data:existing}=await db.from('post_reactions').select('id').eq('post_id',postId).eq('user_id',user.id).eq('reaction',reaction).maybeSingle();const result=existing?await db.from('post_reactions').delete().eq('id',existing.id):await db.from('post_reactions').insert({post_id:postId,user_id:user.id,reaction});if(result.error){alert('Could not update reaction: '+result.error.message);return}await loadFeed()}
- if(b.dataset.reportPost){const reason=prompt('Why are you reporting this post?');if(reason?.trim()){const {error}=await db.from('community_reports').insert({reporter_id:user.id,target_type:'post',target_id:b.dataset.reportPost,reason:reason.trim()});alert(error?'Could not submit report: '+error.message:'Report sent to the ORYNQIA moderation team.')}}
+ if(b.dataset.reportPost){const reason=prompt('Why are you reporting this post? (At least 5 characters)');if(reason?.trim().length>=5){const {error}=await db.from('community_reports').insert({reporter_id:user.id,target_type:'post',target_id:b.dataset.reportPost,reason:reason.trim()});alert(error?'Could not submit report: '+error.message:'Report sent to the ORYNQIA moderation team.')}}
 });
 document.getElementById('feed').addEventListener('submit',async e=>{
  const form=e.target.closest('.commentForm');if(!form)return;e.preventDefault();const input=form.querySelector('input'),body=input.value.trim();if(!body)return;
