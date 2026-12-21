@@ -173,7 +173,14 @@ async function loadQuestions(){
   if(prescribed)query=query.eq('year',2027).eq('subject','Literature-in-English');
   const {data,error}=await query;
   if(error)throw error;
-  valid=(data||[]).map(q=>({...q,options:[q.option_a,q.option_b,q.option_c,q.option_d,q.option_e].filter(v=>v!==null&&v!==undefined&&String(v).trim()!==''),answer:correctIndex(q.correct_option)})).filter(q=>q.question_text&&q.answer>=0&&q.options.length>=2);
+  valid=(data||[]).map(q=>{
+   const optionPairs=[q.option_a,q.option_b,q.option_c,q.option_d,q.option_e]
+    .map((value,index)=>({value,index}))
+    .filter(x=>x.value!==null&&x.value!==undefined&&String(x.value).trim()!=='');
+   const originalAnswer=correctIndex(q.correct_option);
+   const answer=optionPairs.findIndex(x=>x.index===originalAnswer);
+   return {...q,options:optionPairs.map(x=>x.value),answer};
+  }).filter(q=>q.question_text&&q.answer>=0&&q.options.length>=2);
   const offlineEligible=valid.filter(q=>q.access_level==='free'&&['original','public_domain'].includes(q.rights_status));
   if(offlineEligible.length){
    try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:new Date().toISOString(),questions:offlineEligible}));}catch(e){console.warn('Could not save offline question pack:',e.message);}
