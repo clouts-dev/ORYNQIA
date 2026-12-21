@@ -97,7 +97,39 @@ function initDashboardTheme(){
  addEventListener('storage',e=>{if(e.key===key&&e.newValue)apply(e.newValue,false)});
 }
 
+
+function initOrynqiaBrandSystem(){
+ if(document.getElementById('oq-brand-system-style'))return;
+ const style=document.createElement('style');style.id='oq-brand-system-style';style.textContent=`
+ #oq-global-trust{max-width:1180px;margin:30px auto 18px;padding:0 20px}
+ #oq-global-trust .oq-trust-card{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid #dce8ee;border-radius:17px;background:linear-gradient(110deg,#f8fcff,#f2fbf9);color:#294354}
+ #oq-global-trust .oq-trust-icon{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:13px;background:#e2f4f0;color:#118e83;font-size:20px}
+ #oq-global-trust b{display:block;font-size:13px}#oq-global-trust p{margin:4px 0 0;color:#71828d;font-size:11px;line-height:1.55}
+ #oq-global-trust .oq-trust-links{display:flex;gap:7px;flex-wrap:wrap;margin-left:auto}
+ #oq-global-trust a{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #e2eaf0;border-radius:10px;background:#fff;color:#365a70;text-decoration:none;font-size:11px;font-weight:800}
+ #oq-global-trust a:hover{border-color:#8fcfc4;color:#087f75}
+ footer:not(#oq-global-trust footer){position:relative}
+ footer.oq-polished-footer{display:flex!important;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;padding:19px 16px!important;margin:25px auto 12px!important;border-top:1px solid #ffffff20!important;font-size:12px!important}
+ footer.oq-polished-footer a{font-weight:750;text-decoration:none}
+ @media(max-width:650px){#oq-global-trust .oq-trust-card{align-items:flex-start;flex-wrap:wrap}#oq-global-trust .oq-trust-links{margin-left:54px}}
+ `;document.head.appendChild(style);
+ const footer=document.querySelector('body>footer');
+ if(footer){footer.classList.add('oq-polished-footer');}
+ if(!document.querySelector('body.oq-no-global-trust')&&!document.getElementById('oq-global-trust')){
+  const block=document.createElement('section');block.id='oq-global-trust';block.setAttribute('aria-label','ORYNQIA account security and connected services');
+  block.innerHTML='<div class="oq-trust-card"><span class="oq-trust-icon" aria-hidden="true">♧</span><div><b>One ORYNQIA account. Connected services.</b><p>Your account is securely managed by ORYNQIA. Use your identity across learning, AI and student services. Keep your password and verification codes private.</p></div><nav class="oq-trust-links" aria-label="ORYNQIA services"><a href="https://orynqia.name.ng/">⌂ ORYNQIA</a><a href="https://clovenai.orynqia.name.ng/clovenai/">✧ CLOVEN AI</a><a href="https://orynqia.name.ng/cbt.html">▣ CBT Practice</a><a href="https://orynqia.name.ng/dashboard.html">♧ Student services</a></nav></div>';
+  const main=document.querySelector('main')||document.querySelector('#app')||document.body.lastElementChild;
+  if(main&&main.parentNode){main.parentNode.insertBefore(block,main.nextSibling);}else document.body.appendChild(block);
+ }
+ // Preserve existing brand artwork. Only add the official mark when a header brand has no logo artwork at all.
+ document.querySelectorAll('header .brand,header a.brand,.topbar .brand').forEach(brand=>{
+  if(brand.querySelector('img,svg,.logo,.brand-mark,.brandmark,.brand-icon'))return;
+  const mark=document.createElement('img');mark.src='/favicon.svg';mark.alt='';mark.width=28;mark.height=28;mark.setAttribute('aria-hidden','true');mark.style.cssText='width:28px;height:28px;object-fit:contain;flex:none;margin-right:8px';brand.prepend(mark);
+ });
+}
+
 function init(){
+ initOrynqiaBrandSystem();
  initDashboardTheme();
  if(document.getElementById('orynqia-help-launch'))return;
  const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
