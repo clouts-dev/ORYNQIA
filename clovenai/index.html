@@ -814,4 +814,34 @@ document.getElementById('timerMinutes').addEventListener('change',()=>{if(!timer
 .tool-panel.active{display:block!important;visibility:visible!important;opacity:1!important}
 .tool-panel:not(.active){display:none!important}
 @media(max-width:760px){.side .side-title,.side .side-link[data-panel],.side .side-link[href]{display:flex!important}.side{position:relative;z-index:5}.side-link[data-panel]{min-height:42px}}
-</style></body></html>
+</style><script id="cloven-independent-fallback">
+(function(){
+ // Keep navigation and dictionary usable even if a third-party module is slow to load.
+ if(!window.__clovenPanelFallback){window.__clovenPanelFallback=true;document.addEventListener('click',function(e){const b=e.target.closest('[data-panel]');if(!b)return;const p=document.getElementById('panel-'+b.dataset.panel);if(!p)return;document.querySelectorAll('.tool-panel').forEach(x=>x.classList.toggle('active',x===p));document.querySelectorAll('[data-panel]').forEach(x=>x.classList.toggle('active',x===b));p.scrollIntoView({behavior:'smooth',block:'start'});});}
+ function speak(text){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=.86;window.speechSynthesis.speak(u);}
+ function button(label,fn){const b=document.createElement('button');b.type='button';b.className='tool-button alt';b.textContent=label;b.addEventListener('click',fn);return b;}
+ function fallbackLookup(){
+  const input=document.getElementById('dictWord'),out=document.getElementById('dictResult'),search=document.getElementById('dictSearch');if(!input||!out||!search)return;
+  const word=input.value.trim();out.hidden=false;out.replaceChildren();if(!word){out.textContent='Type an English word first.';return;}
+  const loading=document.createElement('p');loading.textContent='Looking up “'+word+'”…';out.append(loading);search.disabled=true;
+  fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word)).then(async r=>{const d=await r.json();if(!r.ok||!Array.isArray(d))throw new Error(d.message||'No dictionary entry found.');out.replaceChildren();d.forEach(entry=>{
+   const card=document.createElement('article');card.className='dictionary-entry';const head=document.createElement('div');head.className='dictionary-word-heading';const h=document.createElement('h3');h.textContent=entry.word;head.append(h,button('🔊 Pronounce',()=>speak(entry.word)));card.append(head);
+   if(entry.phonetic){const p=document.createElement('p');p.className='dictionary-phonetic';p.textContent=entry.phonetic;card.append(p);}
+   (entry.phonetics||[]).forEach(p=>{if(p.audio){const b=button('▶ Play recorded pronunciation',()=>{const a=new Audio(p.audio);a.play().catch(()=>speak(entry.word));});card.append(b);}if(p.text){const t=document.createElement('span');t.className='dictionary-phonetic';t.textContent=' '+p.text+' ';card.append(t);}});
+   (entry.meanings||[]).forEach(m=>{const sec=document.createElement('section');sec.className='dictionary-meaning';const title=document.createElement('h4');title.textContent=m.partOfSpeech;sec.append(title);(m.definitions||[]).slice(0,8).forEach((def,i)=>{const p=document.createElement('p');p.textContent=(i+1)+'. '+def.definition;sec.append(p);if(def.example){const ex=document.createElement('blockquote');ex.className='dictionary-example';ex.textContent='“'+def.example+'”';sec.append(ex,button('🔊 Hear example',()=>speak(def.example)));}});if(m.synonyms?.length){const syn=document.createElement('p');syn.className='dictionary-related';syn.textContent='Synonyms: '+m.synonyms.slice(0,20).join(', ');sec.append(syn);}if(m.antonyms?.length){const ant=document.createElement('p');ant.className='dictionary-related';ant.textContent='Antonyms: '+m.antonyms.slice(0,20).join(', ');sec.append(ant);}card.append(sec);});
+   const save=button('☆ Save word',()=>{const key='cloven-vocabulary-guest';let a=[];try{a=JSON.parse(localStorage.getItem(key)||'[]')}catch{}if(!a.some(x=>x.word===entry.word))a.unshift({word:entry.word,entry});localStorage.setItem(key,JSON.stringify(a.slice(0,200)));save.textContent='✓ Saved';});card.append(save);out.append(card);
+  });}).catch(err=>{out.replaceChildren();const p=document.createElement('p');p.className='dictionary-error';p.textContent=err.message||'Dictionary lookup failed.';out.append(p);}).finally(()=>search.disabled=false);
+ }
+ setTimeout(function(){if(!window.__clovenDictionaryReady){const input=document.getElementById('dictWord'),search=document.getElementById('dictSearch');if(input&&search&&!search.dataset.fallback){search.dataset.fallback='1';search.addEventListener('click',fallbackLookup);input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fallbackLookup();}});}}},1800);
+ // A stuck badge is never left showing an endless spinner. Recheck using the user's stored Supabase session.
+ async function fallbackPlanCheck(){
+  const badge=document.getElementById('membershipStatus');if(!badge||badge.textContent.trim()!=='Checking plan…')return;
+  let auth=null;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.includes('mekiuquhbnorwigijsqa')&&k.endsWith('-auth-token')){auth=JSON.parse(localStorage.getItem(k)||'null');break;}}}catch{}
+  const session=auth?.currentSession||auth;const token=session?.access_token;const user=session?.user;
+  if(!token||!user?.id){badge.textContent='Plan status unavailable';badge.classList.add('error');return;}
+  try{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),7000);const url='https://mekiuquhbnorwigijsqa.supabase.co/rest/v1/subscriptions?select=status,starts_at,ends_at,plan_name&user_id=eq.'+encodeURIComponent(user.id)+'&order=ends_at.desc&limit=10';const response=await fetch(url,{signal:controller.signal,headers:{apikey:'sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',Authorization:'Bearer '+token}});clearTimeout(timer);if(!response.ok)throw new Error('Plan lookup returned '+response.status);const rows=await response.json();const active=rows.some(x=>x.status==='active'&&(!x.starts_at||Date.parse(x.starts_at)<=Date.now())&&(!x.ends_at||Date.parse(x.ends_at)>Date.now()));badge.textContent=active?'✦ Premium active':'Free plan';badge.classList.remove('error','premium','free');badge.classList.add(active?'premium':'free');const notice=document.getElementById('notice');if(notice)notice.innerHTML=active?'<b>ORYNQIA Premium active</b>Your shared Premium membership is active on CLOVEN AI.':'<b>ORYNQIA Free plan</b>Your account is connected. You can continue using CLOVEN AI.';
+  }catch(e){badge.textContent='Plan check unavailable';badge.classList.remove('premium','free');badge.classList.add('error');badge.title='Tap to retry the membership check.';badge.style.cursor='pointer';badge.onclick=()=>{badge.textContent='Checking plan…';setTimeout(fallbackPlanCheck,0);};}
+ }
+ setTimeout(fallbackPlanCheck,12000);
+})();
+</script></body></html>
