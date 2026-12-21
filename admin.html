@@ -38,7 +38,8 @@ async function loadBooks(){
   list.forEach(ch=>{
    if((ch.lesson_content||'').replace(/<[^>]*>/g,' ').trim().length<1200)issues.push('Chapter '+ch.chapter_number+': expand lesson to at least 1,200 characters');
    if(!Array.isArray(ch.learning_objectives)||ch.learning_objectives.length<3)issues.push('Chapter '+ch.chapter_number+': add at least 3 objectives');
-   if(!Array.isArray(ch.worked_examples)||ch.worked_examples.length<3)issues.push('Chapter '+ch.chapter_number+': add at least 3 worked examples');\n   else if(ch.worked_examples.some(ex=>/apply the definition|relevant definition|chapter concept|state one central principle/i.test(JSON.stringify(ex))))issues.push('Chapter '+ch.chapter_number+': replace generic examples with topic-specific worked solutions');
+   if(!Array.isArray(ch.worked_examples)||ch.worked_examples.length<3)issues.push('Chapter '+ch.chapter_number+': add at least 3 worked examples');
+   else if(ch.worked_examples.some(ex=>/apply the definition|relevant definition|chapter concept|state one central principle/i.test(JSON.stringify(ex))))issues.push('Chapter '+ch.chapter_number+': replace generic examples with topic-specific worked solutions');
    if(!Array.isArray(ch.practice_questions)||ch.practice_questions.length<5)issues.push('Chapter '+ch.chapter_number+': add at least 5 chapter-specific questions');
   });
   return {count:list.length,issues};
