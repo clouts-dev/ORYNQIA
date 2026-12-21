@@ -66,6 +66,7 @@ body.has-student-shell .status{background:#101e3c;color:#c5d8ff}
 <div class="field" style="margin-bottom:16px"><label for="practiceMode">Practice type</label><select id="practiceMode"><option value="general">General CBT — four subjects</option><option value="single">Single-subject practice</option><option value="wounds">Wounds to Wings — Literature-in-English</option></select></div>
 <div class="setup">
 <div class="field"><label for="exam">Examination</label><select id="exam"><option>JAMB UTME</option><option>WAEC</option><option>NECO</option><option>NABTEB</option><option>GCE</option><option>Post-UTME</option><option>SAT</option><option>TOEFL</option></select></div>
+<div class="field"><label for="questionYear">Examination year</label><select id="questionYear"><option value="">All available years</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2017">2017</option><option value="2016">2016</option><option value="2015">2015</option><option value="2014">2014</option><option value="2013">2013</option><option value="2012">2012</option><option value="2011">2011</option><option value="2010">2010</option></select></div>
 <div id="generalFields" style="display:contents">
 <div class="field"><label for="stream">Academic stream</label><select id="stream"><option value="Science">Science</option><option value="Art">Art / Humanities</option><option value="Commercial">Commercial</option><option value="General">General</option></select></div>
 <div class="field"><label for="course">Intended course</label><select id="course"><option value="">Choose your course</option></select></div>
@@ -80,7 +81,7 @@ body.has-student-shell .status{background:#101e3c;color:#c5d8ff}
 <button class="primary start" id="start">Load questions and start CBT</button>
 <div class="status" id="status" role="status">Choose your academic stream and intended course. ORYNQIA will suggest a practice combination.</div>
 <p class="muted small" id="comboNote">Important: subject combinations can vary by institution. Confirm your exact course and institution requirements with <a href="https://eligibility.jamb.gov.ng/" target="_blank" rel="noopener" style="color:#1769aa;text-decoration:underline">JAMB IBASS</a> before registration.</p>
-<p class="muted small">Only published questions with cleared rights are used. Your result is saved on this device and synced to your student account when you are signed in.</p>
+<p class="muted small">Choose a year to narrow the ORYNQIA question bank. The separate authentic ALOC historical archive is being prepared but remains locked until commercial licensing and data-use permissions are confirmed. Only published questions with cleared rights are used. Your result is saved on this device and synced to your student account when you are signed in.</p>
 </section>
 <section class="exam-layout" id="examArea">
 <div class="panel"><div class="exam-head"><div><strong id="examTitle">Practice test</strong><div class="muted small" id="progress"></div></div><div class="timer" id="timer">30:00</div></div><div id="question"></div><div class="controls"><button class="secondary" id="prev">← Previous</button><button class="primary" id="next">Next →</button></div></div>
@@ -155,6 +156,7 @@ async function loadQuestions(){
  if(!prescribed&&(picked.length!==required||(mode==='general'&&new Set(picked).size!==4))){setStatus(mode==='single'?'Please choose one subject.':'Please choose four different subjects from your academic stream.',true);return;}
  activeSubjects=picked;
  if(prescribed)$('exam').value='JAMB UTME';
+ if(prescribed)$('questionYear').value='2026';
  $('start').disabled=true;setStatus('Checking access and loading available questions…');
  const exam=$('exam').value;
  const cacheKey=offlineQuestionCacheKey(exam,picked,mode);
@@ -170,6 +172,8 @@ async function loadQuestions(){
    isPremium=(subs||[]).some(s=>(!s.starts_at||new Date(s.starts_at)<=new Date())&&(!s.ends_at||new Date(s.ends_at)>new Date()));
   }
   let query=db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,access_level,rights_status').eq('is_published',true).in('rights_status',['licensed','permission_granted','original','public_domain']).eq('exam',exam).in('subject',picked).order('year',{ascending:false}).limit(100);
+  const requestedYear=$('questionYear').value;
+  if(requestedYear&&!prescribed)query=query.eq('year',Number(requestedYear));
   if(prescribed)query=query.eq('year',2027).eq('subject','Literature-in-English');
   const {data,error}=await query;
   if(error)throw error;
@@ -250,7 +254,7 @@ async function submitTest(){
  $('again').addEventListener('click',()=>location.reload());window.scrollTo(0,0);
 }
 $('stream').addEventListener('change',fillSubjects);$('course').addEventListener('change',applyCourseCombination);fillCourses();fillSubjects();
-$('practiceMode').addEventListener('change',()=>{const mode=$('practiceMode').value;const prescribed=mode==='wounds';$('generalFields').style.display=prescribed?'none':'contents';if(prescribed){$('exam').value='JAMB UTME';$('exam').disabled=true;setStatus('Wounds to Wings practice uses JAMB Literature-in-English questions. Free students can access 10 questions; Premium students can access the full available set.');}else{$('exam').disabled=false;const single=mode==='single';for(let n=2;n<=4;n++)$('subject'+n+'Field').style.display=single?'none':'block';if(single){fillSubjects();if(!$('subject1').value)$('subject1').value=streams[$('stream').value][0];}setStatus(single?'One subject is selected automatically. You can change it before starting.':'Choose four different subjects. Questions will be loaded from the live ORYNQIA database.');}});
+$('practiceMode').addEventListener('change',()=>{const mode=$('practiceMode').value;const prescribed=mode==='wounds';$('generalFields').style.display=prescribed?'none':'contents';if(prescribed){$('exam').value='JAMB UTME';$('exam').disabled=true;setStatus('Wounds to Wings practice uses JAMB Literature-in-English questions. Free students can access 10 questions; Premium students can access the full available set.');}else{$('exam').disabled=false;const single=mode==='single';for(let n=2;n<=4;n++)$('subject'+n+'Field').style.display=single?'none':'block';if(single){fillSubjects();if(!$('subject1').value)$('subject1').value=streams[$('stream').value][0];}setStatus(single?'One subject is selected automatically. You can change it before starting.':'Choose four different subjects and an optional examination year. Questions will be loaded from the live ORYNQIA database.');}});
 $('start').addEventListener('click',loadQuestions);$('prev').addEventListener('click',()=>{if(current>0){current--;render()}});$('next').addEventListener('click',()=>{if(current<questions.length-1){current++;render()}else $('navigator').scrollIntoView({behavior:'smooth'})});$('submit').addEventListener('click',()=>{if(confirm('Submit your test now?'))submitTest();});
 
 document.getElementById('studentSearchForm')?.addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('studentSearchInput').value.trim();location.href='./question-bank.html'+(q?'?q='+encodeURIComponent(q):'')});
