@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff"><title>My Account | ORYNQIA</title>
+<link rel="icon" href="./favicon.svg"><link rel="manifest" href="/manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{height:68px;border-bottom:1px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100vw - 960px)/2));gap:14px}
+.brand{font-weight:950;font-size:20px;text-decoration:none;color:#111;display:flex;align-items:center;gap:9px}.brand img{width:32px;height:32px}
+nav{display:flex;gap:9px;align-items:center}nav a,nav button{border:1px solid #111;border-radius:7px;background:#fff;color:#111;padding:9px 12px;font-weight:750;text-decoration:none;font-size:12px;cursor:pointer}
+main{width:min(960px,calc(100% - 32px));margin:34px auto 60px}.intro{margin-bottom:22px}.eyebrow{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#555}h1{font-size:clamp(27px,5vw,38px);letter-spacing:-.045em;margin:5px 0}.muted{color:#666;font-size:13px}
+.layout{display:grid;grid-template-columns:260px 1fr;gap:16px}.side,.panel{border:1px solid #e5e5e5;border-radius:12px;background:#fff;padding:20px}.side h2{font-size:15px;margin:0 0 6px}.side p{font-size:12px;color:#666;line-height:1.6}.account-email{overflow-wrap:anywhere;font-weight:750;font-size:13px}.panel h2{font-size:18px;margin:0 0 4px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.field{margin-top:14px}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:1px solid #c9c9c9;border-radius:7px;padding:11px 12px;font:inherit;font-size:13px;background:#fff;color:#111}.field textarea{min-height:100px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #999;outline-offset:1px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.primary,.secondary{border:1px solid #111;border-radius:7px;padding:11px 16px;font-weight:850;cursor:pointer}.primary{background:#111;color:#fff}.secondary{background:#fff;color:#111}.primary:disabled{opacity:.55;cursor:wait}.message{display:none;padding:11px 13px;border-radius:7px;background:#f1f1f1;color:#222;font-size:13px;margin-top:14px}.message.error{display:block;background:#fff0f0;color:#8a2020}.message.success{display:block;background:#eff8f0;color:#245b32}.security{margin-top:16px;padding-top:14px;border-top:1px solid #eee;color:#666;font-size:11px;line-height:1.6}footer{text-align:center;padding:20px;color:#777;font-size:11px}
+@media(max-width:680px){header{padding:0 14px}.layout{grid-template-columns:1fr}.grid{grid-template-columns:1fr}main{margin-top:24px}.side,.panel{padding:16px}}
+</style></head><body>
+<header><a class="brand" href="./"><img src="./favicon.svg" alt="">ORYNQIA</a><nav><a href="./ecosystem-dashboard.html">Ecosystem</a><button id="signOutTop" type="button">Sign out</button></nav></header>
+<main>
+<div class="intro"><div class="eyebrow">ONE ORYNQIA ACCOUNT</div><h1>Account profile</h1><p class="muted">Update your personal and learning details once. Your profile is stored centrally in ORYNQIA.</p></div>
+<div class="layout">
+<aside class="side"><h2>Signed in account</h2><p class="account-email" id="accountEmail">Checking account…</p><p id="accountCreated">Loading account details…</p><div class="security">Your profile is private to your signed-in account. You can update only your own profile. Account sign-out ends your active Supabase sessions.</div><div class="actions"><button class="secondary" id="signOutSide" type="button">Sign out everywhere</button></div></aside>
+<section class="panel"><h2>Personal information</h2><p class="muted">Fields marked optional can be left blank.</p>
+<form id="profileForm">
+<div class="grid">
+<div class="field"><label for="fullName">Full name</label><input id="fullName" maxlength="100" autocomplete="name" required></div>
+<div class="field"><label for="username">Username</label><input id="username" maxlength="40" autocomplete="username" placeholder="Choose a username"></div>
+<div class="field"><label for="phone">Phone number</label><input id="phone" maxlength="30" autocomplete="tel" placeholder="+234…"></div>
+<div class="field"><label for="institution">School / institution</label><input id="institution" maxlength="120" autocomplete="organization"></div>
+<div class="field"><label for="studyLevel">Study level</label><select id="studyLevel"><option value="">Select study level</option><option>Secondary school</option><option>Undergraduate</option><option>Graduate</option><option>Postgraduate</option><option>Working professional</option><option>Other</option></select></div>
+<div class="field"><label for="targetExam">Target examination</label><select id="targetExam"><option value="">Select examination</option><option>JAMB UTME</option><option>WAEC</option><option>NECO</option><option>GCE</option><option>Post-UTME</option><option>SAT</option><option>TOEFL</option><option>Other</option></select></div>
+</div>
+<div class="field"><label for="bio">About me</label><textarea id="bio" maxlength="500" placeholder="A short introduction (optional)"></textarea></div>
+<div class="actions"><button class="primary" id="saveBtn" type="submit">Save profile</button><button class="secondary" id="reloadBtn" type="button">Discard changes</button></div>
+<div class="message" id="message" role="status" aria-live="polite"></div>
+</form></section></div></main><footer>© <span id="year"></span> ORYNQIA · One account across connected services.</footer>
+<script type="module">
+import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);let user=null;
+function message(text,type=''){const el=$('message');el.textContent=text;el.className='message '+type;el.style.display='block'}
+function value(id){return $(id).value.trim()}
+async function loadProfile(){const{data:{user:current},error:authError}=await db.auth.getUser();if(authError||!current){location.replace('./auth.html?return_to='+encodeURIComponent(location.origin+'/account.html'));return}user=current;
+$('accountEmail').textContent=user.email||'Signed in';$('accountCreated').textContent='Account created '+new Date(user.created_at).toLocaleDateString();
+const{data,error}=await db.from('profiles').select('full_name,username,phone,institution,study_level,target_exam,bio').eq('id',user.id).maybeSingle();if(error)throw error;
+const p=data||{};$('fullName').value=p.full_name||user.user_metadata?.full_name||'';$('username').value=p.username||'';$('phone').value=p.phone||'';$('institution').value=p.institution||'';$('studyLevel').value=p.study_level||'';$('targetExam').value=p.target_exam||'';$('bio').value=p.bio||''}
+$('profileForm').addEventListener('submit',async e=>{e.preventDefault();if(!user)return;const btn=$('saveBtn');btn.disabled=true;btn.textContent='Saving…';try{const full_name=value('fullName');if(!full_name)throw new Error('Please enter your full name.');
+const row={id:user.id,full_name,username:value('username')||null,phone:value('phone')||null,institution:value('institution')||null,study_level:value('studyLevel')||null,target_exam:value('targetExam')||null,bio:value('bio')||null,updated_at:new Date().toISOString()};
+const{error}=await db.from('profiles').upsert(row,{onConflict:'id'});if(error)throw error;
+const{error:metaError}=await db.auth.updateUser({data:{full_name}});if(metaError)throw metaError;
+message('Your ORYNQIA profile has been saved.','success');
+}catch(err){message(err.message||'Could not save your profile. Please try again.','error')}finally{btn.disabled=false;btn.textContent='Save profile'}});
+$('reloadBtn').addEventListener('click',async()=>{try{await loadProfile();$('message').style.display='none'}catch(e){message(e.message,'error')}});
+async function signOut(){const{error}=await db.auth.signOut({scope:'global'});if(error){message('Sign out failed: '+error.message,'error');return}location.replace('./auth.html?mode=login')}
+$('signOutTop').addEventListener('click',signOut);$('signOutSide').addEventListener('click',signOut);
+$('year').textContent=new Date().getFullYear();
+try{await loadProfile()}catch(e){message(e.message||'Unable to load your profile.','error')}
+</script></body></html>
