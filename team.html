@@ -20,7 +20,31 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}a{color:inherit;text-decoration:none}img{display:block;max-width:100%}.shell{width:min(var(--max),calc(100% - 44px));margin:auto}
 body:before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 12% 12%,#15376a55,transparent 36%),radial-gradient(ellipse at 90% 44%,#34236a44,transparent 35%),linear-gradient(145deg,#050b18,#071225 52%,#050b18)}
 .site-nav{height:82px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid #ffffff13;position:relative;z-index:10}.brand{font-size:19px;font-weight:950;letter-spacing:.04em}.brand span{color:var(--cyan)}.nav-links{display:flex;align-items:center;gap:24px;color:#c5d4e9;font-size:13px;font-weight:750}.nav-links a:hover{color:var(--cyan)}.nav-cta{padding:10px 15px;border:1px solid #4d7aa8;border-radius:999px;color:#e6f5ff}
-.hero{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding:82px 0 92px;min-height:620px}.hero-copy{position:relative;z-index:2;max-width:590px}.kicker{display:inline-flex;align-items:center;gap:9px;color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}.kicker:before{content:"";width:25px;height:1px;background:var(--cyan)}h1{font-size:clamp(48px,6.2vw,76px);line-height:1.02;letter-spacing:-.065em;margin:22px 0 16px;font-weight:900}.hero-title-accent{background:linear-gradient(100deg,#fff 10%,#8bcaff 52%,#75f0dc);-webkit-background-clip:text;background-clip:text;color:transparent}.role{font-size:18px;color:#b9d8fa;font-weight:800}.hero-copy>p{max-width:540px;color:var(--muted);font-size:16px;line-height:1.85;margin:22px 0}.tags{display:flex;flex-wrap:wrap;gap:9px;margin:25px 0}.tags span{font-size:12px;color:#d8e9ff;background:#122541;border:1px solid #284668;border-radius:999px;padding:8px 12px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.button{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 18px;border-radius:12px;font-size:13px;font-weight:900;background:linear-gradient(110deg,#1677ee,#3aa9f5);box-shadow:0 12px 30px #1677ee33;transition:transform .2s,box-shadow .2s}.button:hover{transform:translateY(-3px);box-shadow:0 16px 36px #1677ee55}.button.ghost{background:#ffffff08;border:1px solid #ffffff2a;box-shadow:none}
+
+.hero{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:42px;align-items:center;padding:58px 0 72px;min-height:650px}
+.hero-slider{isolation:isolate}.hero-copy{max-width:610px}.text-slides{position:relative;min-height:300px}
+.text-slide{position:absolute;inset:0;opacity:0;transform:translateY(24px);pointer-events:none;transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
+.text-slide.is-active{position:relative;opacity:1;transform:translateY(0);pointer-events:auto}
+.text-slide h1{max-width:610px;font-size:clamp(48px,6.3vw,78px);margin:20px 0 15px}
+.text-slide p{max-width:540px;color:var(--muted);font-size:16px;line-height:1.85;margin:20px 0 0}
+.slider-controls{display:flex;align-items:center;gap:13px;margin:28px 0 8px}
+.slide-arrow{width:38px;height:38px;border-radius:50%;border:1px solid #426489;background:#10233d;color:#e8f6ff;font-size:19px;cursor:pointer;transition:.2s}
+.slide-arrow:hover{background:#1c4770;border-color:var(--cyan);transform:translateY(-2px)}
+.slide-dots{display:flex;align-items:center;gap:7px}
+.slide-dot{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:#55708f;cursor:pointer;transition:width .25s,background .25s}
+.slide-dot.is-active{width:25px;border-radius:99px;background:var(--cyan)}
+.slide-count{margin-left:5px;color:#809bb9;font-size:11px;letter-spacing:.14em}.slide-count b{color:#fff}
+.anime-stage{min-height:500px;position:relative;border-radius:30px;overflow:hidden;border:1px solid #3a5b80;background:radial-gradient(circle at 50% 50%,#233f70,#0b1529 72%);box-shadow:0 35px 90px #0008}
+.anime-frame{position:absolute;inset:0;opacity:0;transform:scale(1.07);transition:opacity .8s ease,transform 5.5s ease}
+.anime-frame.is-active{opacity:1;transform:scale(1);z-index:1}
+.anime-frame img{width:100%;height:100%;object-fit:cover;filter:saturate(1.05) contrast(1.04)}
+.anime-frame:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#050b18e8 0%,transparent 48%),linear-gradient(90deg,#07122555,transparent 70%)}
+.art-caption{position:absolute;z-index:2;left:25px;bottom:24px;color:#a8f6ed;font-size:10px;font-weight:950;letter-spacing:.2em}
+.anime-orbit{position:absolute;z-index:2;pointer-events:none;border:1px solid #6de5d344;border-radius:50%;width:110%;height:80%;left:-5%;top:10%;transform:rotate(-22deg)}
+.orbit-two{width:85%;height:110%;left:8%;top:-5%;transform:rotate(28deg);border-color:#8b9bff33}
+.anime-stage .visual-stamp{right:18px;top:20px;z-index:4}
+.anime-credit{position:absolute;z-index:4;right:20px;bottom:23px;color:#b2c5dc;font-size:10px}.anime-credit a{color:#8feee2;text-decoration:underline;text-underline-offset:3px}
+.hero-copy{position:relative;z-index:2;max-width:590px}.kicker{display:inline-flex;align-items:center;gap:9px;color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}.kicker:before{content:"";width:25px;height:1px;background:var(--cyan)}h1{font-size:clamp(48px,6.2vw,76px);line-height:1.02;letter-spacing:-.065em;margin:22px 0 16px;font-weight:900}.hero-title-accent{background:linear-gradient(100deg,#fff 10%,#8bcaff 52%,#75f0dc);-webkit-background-clip:text;background-clip:text;color:transparent}.role{font-size:18px;color:#b9d8fa;font-weight:800}.hero-copy>p{max-width:540px;color:var(--muted);font-size:16px;line-height:1.85;margin:22px 0}.tags{display:flex;flex-wrap:wrap;gap:9px;margin:25px 0}.tags span{font-size:12px;color:#d8e9ff;background:#122541;border:1px solid #284668;border-radius:999px;padding:8px 12px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.button{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 18px;border-radius:12px;font-size:13px;font-weight:900;background:linear-gradient(110deg,#1677ee,#3aa9f5);box-shadow:0 12px 30px #1677ee33;transition:transform .2s,box-shadow .2s}.button:hover{transform:translateY(-3px);box-shadow:0 16px 36px #1677ee55}.button.ghost{background:#ffffff08;border:1px solid #ffffff2a;box-shadow:none}
 .hero-art{position:relative;min-height:470px;display:flex;align-items:center;justify-content:center}.hero-photo{position:relative;width:100%;height:440px;border-radius:28px;overflow:hidden;border:1px solid #6da5c655;background:#10223c;box-shadow:0 28px 70px #0008}.hero-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#061225e8 0%,transparent 64%),linear-gradient(120deg,#142a4b33,transparent 60%)}.hero-photo img{width:100%;height:100%;object-fit:cover;filter:saturate(.82) contrast(1.06)}.photo-note{position:absolute;z-index:2;left:26px;right:26px;bottom:25px}.photo-note small{display:block;color:#8de8df;font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}.photo-note strong{display:block;max-width:380px;font-size:clamp(21px,2.5vw,31px);line-height:1.16;letter-spacing:-.04em}.visual-stamp{position:absolute;z-index:3;right:-18px;top:28px;padding:15px 18px;border:1px solid #71d9d1aa;border-radius:15px;background:#0a1b30ed;box-shadow:0 15px 38px #0007}.visual-stamp b{display:block;font-size:20px;color:#fff}.visual-stamp span{font-size:9px;letter-spacing:.15em;color:#9dbbd6;text-transform:uppercase}
 .section{padding:75px 0;border-top:1px solid #ffffff13}.section-head{max-width:680px;margin-bottom:32px}.section-label{color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}.section h2{font-size:clamp(30px,4vw,48px);line-height:1.05;letter-spacing:-.05em;margin:10px 0 14px}.section-head p,.about-copy p{color:var(--muted);line-height:1.85}.about-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:stretch}.about-copy,.origin-card{border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#10213cdd,#091426dd);padding:30px}.about-copy p{margin:0 0 14px}.origin-card{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:270px;background:radial-gradient(circle at 90% 0%,#6c54d544,transparent 44%),linear-gradient(145deg,#14284b,#0a1428)}.origin-card:after{content:"✦";position:absolute;right:24px;top:5px;font-size:130px;color:#9bcfff12}.origin-card strong{font-size:23px;max-width:260px;line-height:1.2}.origin-card p{color:var(--muted);font-size:14px;max-width:310px}.origin-meta{display:flex;gap:9px;flex-wrap:wrap}.origin-meta span{font-size:11px;border:1px solid #49638b;border-radius:999px;padding:7px 10px;color:#d7e7ff}
 .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.product-card{overflow:hidden;border:1px solid var(--line);border-radius:20px;background:#0b172a;transition:transform .25s,border-color .25s}.product-card:hover{transform:translateY(-6px);border-color:#5b9bc5}.product-image{height:205px;position:relative;overflow:hidden;background:#14243c}.product-image img{width:100%;height:100%;object-fit:cover;transition:transform .5s;filter:saturate(.85) brightness(.8)}.product-card:hover .product-image img{transform:scale(1.06)}.product-image:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#071225dd,transparent 70%)}.product-number{position:absolute;z-index:1;left:18px;bottom:14px;color:#d9f4ff;font-size:11px;font-weight:900;letter-spacing:.15em}.product-body{padding:21px}.product-body h3{margin:0 0 8px;font-size:20px}.product-body p{margin:0 0 17px;color:var(--muted);font-size:13px;line-height:1.75}.text-link{color:var(--cyan);font-size:12px;font-weight:900}
@@ -28,8 +52,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;bac
 .closing{padding:38px;border:1px solid #345274;border-radius:24px;background:radial-gradient(circle at 90% 0%,#3152a344,transparent 45%),linear-gradient(120deg,#10233f,#0a1528);display:flex;align-items:center;justify-content:space-between;gap:24px}.closing h2{font-size:clamp(26px,4vw,40px);margin:0 0 8px;letter-spacing:-.04em}.closing p{margin:0;color:var(--muted);font-size:14px}
 footer{padding:34px 0 48px;color:#8da3c1;font-size:12px}.footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid #ffffff14;padding-top:25px}.footer-links{display:flex;gap:18px;flex-wrap:wrap}.footer-links a:hover{color:var(--cyan)}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}.reveal.visible{opacity:1;transform:none}
-@media(max-width:850px){.hero{grid-template-columns:1fr;gap:34px;padding:56px 0 65px;min-height:auto}.hero-copy{max-width:720px}.hero-art{min-height:390px}.hero-photo{height:390px}.visual-stamp{right:12px;top:15px}.about-grid,.vision{grid-template-columns:1fr}.product-grid{grid-template-columns:1fr 1fr}.nav-links{gap:13px}}
-@media(max-width:600px){.shell{width:min(100% - 30px,var(--max))}.site-nav{height:auto;min-height:72px;align-items:flex-start;flex-direction:column;justify-content:center;padding:14px 0}.nav-links{width:100%;overflow-x:auto;white-space:nowrap;padding-bottom:3px;font-size:12px}.nav-cta{display:none}.hero{padding-top:34px}.hero-art{min-height:300px}.hero-photo{height:300px;border-radius:19px}.photo-note{left:17px;right:17px;bottom:17px}.photo-note strong{font-size:21px}.visual-stamp{right:9px;top:9px;padding:10px 12px}.visual-stamp b{font-size:16px}.visual-stamp span{font-size:7px}.product-grid{grid-template-columns:1fr}.product-image{height:190px}.section{padding:55px 0}.about-copy,.origin-card{padding:22px}.closing{padding:25px;align-items:flex-start;flex-direction:column}}
+@media(max-width:850px){.hero{grid-template-columns:1fr;gap:30px;padding:45px 0 58px;min-height:auto}.text-slides{min-height:290px}.anime-stage{min-height:440px}.hero-copy{max-width:720px}.hero-art{min-height:390px}.hero-photo{height:390px}.visual-stamp{right:12px;top:15px}.about-grid,.vision{grid-template-columns:1fr}.product-grid{grid-template-columns:1fr 1fr}.nav-links{gap:13px}}
+@media(max-width:600px){.shell{width:min(100% - 30px,var(--max))}.text-slides{min-height:340px}.text-slide h1{font-size:clamp(43px,13vw,62px)}.anime-stage{min-height:340px;border-radius:21px}.anime-stage .visual-stamp{right:10px;top:10px}.art-caption{left:16px;bottom:18px}.anime-credit{right:14px;bottom:17px;font-size:9px}.slider-controls{margin-top:20px}.site-nav{height:auto;min-height:72px;align-items:flex-start;flex-direction:column;justify-content:center;padding:14px 0}.nav-links{width:100%;overflow-x:auto;white-space:nowrap;padding-bottom:3px;font-size:12px}.nav-cta{display:none}.hero{padding-top:34px}.hero-art{min-height:300px}.hero-photo{height:300px;border-radius:19px}.photo-note{left:17px;right:17px;bottom:17px}.photo-note strong{font-size:21px}.visual-stamp{right:9px;top:9px;padding:10px 12px}.visual-stamp b{font-size:16px}.visual-stamp span{font-size:7px}.product-grid{grid-template-columns:1fr}.product-image{height:190px}.section{padding:55px 0}.about-copy,.origin-card{padding:22px}.closing{padding:25px;align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.product-card,.product-image img,.button{transition:none}}
 </style>
 </head>
@@ -42,19 +66,53 @@ footer{padding:34px 0 48px;color:#8da3c1;font-size:12px}.footer-inner{display:fl
 </nav>
 </header>
 <main>
-<section class="hero">
-<div class="hero-copy">
-<div class="kicker">The builder behind the ecosystem</div>
-<h1>Meet <span class="hero-title-accent">BOGE BOY.</span></h1>
-<div class="role">Founder &amp; CEO, BLOT</div>
-<p>Turning ideas into useful digital experiences. I build software, learning platforms and creative solutions designed to help people learn, create and grow.</p>
-<div class="tags"><span>Software development</span><span>Digital solutions</span><span>Skills training</span><span>Video editing</span><span>Freelancing</span></div>
-<div class="actions"><a class="button" href="./ecosystem-dashboard.html">Explore the ecosystem <span>↗</span></a><a class="button ghost" href="https://clouts-dev.github.io/blueoncetech/">Blueonce Tech</a></div>
-</div>
-<div class="hero-art" aria-label="Creative technology workspace photograph">
-<div class="hero-photo"><img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&amp;fit=crop&amp;w=1400&amp;q=88" alt="Modern creative technology workspace with collaborative desks" fetchpriority="high"><div class="photo-note"><small>Ideas into experiences</small><strong>Building digital tools for learning, creativity and growth.</strong></div></div>
-<div class="visual-stamp"><b>BLOT</b><span>Technology · Creativity · Growth</span></div>
-</div>
+<section class="hero hero-slider" aria-label="Meet the founder">
+  <div class="hero-copy">
+    <div class="kicker">The builder behind the ecosystem</div>
+    <div class="text-slides" aria-live="polite">
+      <article class="text-slide is-active" data-slide="0">
+        <h1>Meet <span class="hero-title-accent">BOGE BOY.</span></h1>
+        <div class="role">Founder &amp; CEO, BLOT</div>
+        <p>Turning ideas into useful digital experiences. I build software, learning platforms and creative solutions designed to help people learn, create and grow.</p>
+      </article>
+      <article class="text-slide" data-slide="1" aria-hidden="true">
+        <h1>Ideas into <span class="hero-title-accent">reality.</span></h1>
+        <div class="role">Software · Products · Digital experiences</div>
+        <p>From the first sketch to the final launch, I turn ambitious ideas into useful websites, apps and platforms.</p>
+      </article>
+      <article class="text-slide" data-slide="2" aria-hidden="true">
+        <h1>Built with <span class="hero-title-accent">creativity.</span></h1>
+        <div class="role">Technology meets imagination</div>
+        <p>Code, design, video and digital skills come together to create experiences that help people and businesses move forward.</p>
+      </article>
+      <article class="text-slide" data-slide="3" aria-hidden="true">
+        <h1>Learn. Create. <span class="hero-title-accent">Grow.</span></h1>
+        <div class="role">The vision behind BLOT</div>
+        <p>Building a connected digital future through learning, innovation and practical technology for everyone.</p>
+      </article>
+    </div>
+    <div class="tags"><span>Software development</span><span>Digital solutions</span><span>Skills training</span><span>Video editing</span><span>Freelancing</span></div>
+    <div class="slider-controls" aria-label="Founder introduction slides">
+      <button class="slide-arrow" type="button" data-prev aria-label="Previous slide">←</button>
+      <div class="slide-dots" role="group" aria-label="Choose a slide">
+        <button class="slide-dot is-active" type="button" data-go="0" aria-label="Slide 1" aria-current="true"></button>
+        <button class="slide-dot" type="button" data-go="1" aria-label="Slide 2"></button>
+        <button class="slide-dot" type="button" data-go="2" aria-label="Slide 3"></button>
+        <button class="slide-dot" type="button" data-go="3" aria-label="Slide 4"></button>
+      </div>
+      <button class="slide-arrow" type="button" data-next aria-label="Next slide">→</button>
+      <span class="slide-count"><b id="slideCurrent">01</b> / 04</span>
+    </div>
+    <div class="actions"><a class="button" href="./ecosystem-dashboard.html">Explore the ecosystem <span>↗</span></a><a class="button ghost" href="https://clouts-dev.github.io/blueoncetech/">Blueonce Tech</a></div>
+  </div>
+  <div class="hero-art anime-stage" aria-label="Anime-style digital creator illustrations">
+    <div class="anime-frame is-active" data-art="0"><img src="https://images.stockcake.com/public/6/a/8/6a8aa786-d94d-4645-88f0-cd3fa3177132_medium/anime-programmer-coding-stockcake.jpg" alt="Anime-style programmer working at a multi-screen coding desk" fetchpriority="high"><span class="art-caption">01 — THE BUILDER</span></div>
+    <div class="anime-frame" data-art="1" aria-hidden="true"><img src="https://images.stockcake.com/public/1/7/b/17b29dee-4e30-446f-8e4a-4f45576ca5e2_medium/coding-night-vibes-stockcake.jpg" alt="Anime-style creator in a neon-lit digital workspace" loading="lazy"><span class="art-caption">02 — THE CREATOR</span></div>
+    <div class="anime-frame" data-art="2" aria-hidden="true"><img src="https://images.stockcake.com/public/f/1/d/f1d62fd7-7527-46be-8cea-9eb0ed5f9fb0_medium/coding-anime-style-stockcake.jpg" alt="Anime-style developer surrounded by futuristic digital interfaces" loading="lazy"><span class="art-caption">03 — THE VISION</span></div>
+    <div class="anime-orbit orbit-one"></div><div class="anime-orbit orbit-two"></div>
+    <div class="visual-stamp"><b>BLOT</b><span>Technology · Creativity · Growth</span></div>
+    <div class="anime-credit">Anime artwork via <a href="https://stockcake.com/" target="_blank" rel="noopener">StockCake</a></div>
+  </div>
 </section>
 <section class="section reveal">
 <div class="section-head"><div class="section-label">The person behind the work</div><h2>Curiosity, code and a big vision.</h2><p>A little about the person building the products and the purpose behind them.</p></div>
@@ -85,6 +143,32 @@ footer{padding:34px 0 48px;color:#8da3c1;font-size:12px}.footer-inner{display:fl
 </div>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
+(()=>{
+ const textSlides=[...document.querySelectorAll('.text-slide')];
+ const artSlides=[...document.querySelectorAll('.anime-frame')];
+ const dots=[...document.querySelectorAll('.slide-dot')];
+ const current=document.getElementById('slideCurrent');
+ if(!textSlides.length||!artSlides.length)return;
+ let index=0,timer=null;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const show=(next)=>{
+  index=(next+textSlides.length)%textSlides.length;
+  textSlides.forEach((el,i)=>{const active=i===index;el.classList.toggle('is-active',active);el.setAttribute('aria-hidden',String(!active));});
+  artSlides.forEach((el,i)=>{const active=i===index%artSlides.length;el.classList.toggle('is-active',active);el.setAttribute('aria-hidden',String(!active));});
+  dots.forEach((el,i)=>{const active=i===index;el.classList.toggle('is-active',active);if(active)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current');});
+  if(current)current.textContent=String(index+1).padStart(2,'0');
+ };
+ const stop=()=>{if(timer)window.clearInterval(timer);timer=null;};
+ const start=()=>{stop();if(!reduced)timer=window.setInterval(()=>show(index+1),5600);};
+ document.querySelector('[data-prev]')?.addEventListener('click',()=>{show(index-1);start();});
+ document.querySelector('[data-next]')?.addEventListener('click',()=>{show(index+1);start();});
+ dots.forEach((dot)=>dot.addEventListener('click',()=>{show(Number(dot.dataset.go)||0);start();}));
+ const stage=document.querySelector('.anime-stage');
+ stage?.addEventListener('mouseenter',stop);stage?.addEventListener('mouseleave',start);
+ stage?.addEventListener('focusin',stop);stage?.addEventListener('focusout',start);
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+ show(0);start();
+})();
 const observer=('IntersectionObserver'in window)?new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}}),{threshold:.12}):null;
 document.querySelectorAll('.reveal').forEach(el=>observer?observer.observe(el):el.classList.add('visible'));
 </script>
