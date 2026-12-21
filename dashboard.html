@@ -397,17 +397,18 @@ async function init(){
  const referralCode=new URLSearchParams(location.search).get('ref');if(referralCode){try{const linked=await timed(db.functions.invoke('attach-referral',{body:{referral_code:referralCode}}),'Applying referral code',7000);if(linked.error)console.warn('Referral attribution:',linked.error.message);else{const clean=new URL(location.href);clean.searchParams.delete('ref');history.replaceState({},'',clean.href)}}catch(e){console.warn('Referral attribution skipped:',e.message)}}
  const roleCheck=await timed(db.from('user_roles').select('role').eq('user_id',user.id),'Checking account permissions',9000).catch(e=>({data:[],error:e}));if(roleCheck.error)console.warn('Role lookup:',roleCheck.error.message);roles=(roleCheck.data||[]).map(x=>x.role);isAdmin=roles.includes('admin');
  const safeQuery=(promise,label)=>timed(promise,label,10000).catch(error=>({data:null,error}));
- const [p,h,s,m]=await Promise.all([
+ const [p,h,s,m,entitlement]=await Promise.all([
   safeQuery(db.from('profiles').select('*').eq('id',user.id).maybeSingle(),'Loading your profile'),
   safeQuery(db.from('practice_attempts').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),'Loading practice history'),
-  safeQuery(db.from('subscriptions').select('status,starts_at,ends_at,plan_name').eq('user_id',user.id).order('ends_at',{ascending:false}).limit(10),'Checking Premium membership'),
-  safeQuery(db.from('study_materials').select('id,title,exam,subject,year,is_premium,file_path').eq('published',true).order('created_at',{ascending:false}).limit(50),'Loading study materials')
+  safeQuery(db.from('subscriptions').select('status,starts_at,ends_at,plan_name').eq('user_id',user.id).order('ends_at',{ascending:false}).limit(10),'Loading membership history'),
+  safeQuery(db.from('study_materials').select('id,title,exam,subject,year,is_premium,file_path').eq('published',true).order('created_at',{ascending:false}).limit(50),'Loading study materials'),
+  safeQuery(db.rpc('has_active_premium'),'Checking shared Premium entitlement')
  ]);
- if(p.error)console.warn('Profile:',p.error.message);if(h.error)console.warn('History:',h.error.message);if(s.error)console.warn('Subscription:',s.error.message);if(m.error)console.warn('Materials:',m.error.message);
+ if(p.error)console.warn('Profile:',p.error.message);if(h.error)console.warn('History:',h.error.message);if(s.error)console.warn('Subscription history:',s.error.message);if(m.error)console.warn('Materials:',m.error.message);if(entitlement.error)console.warn('Shared entitlement:',entitlement.error.message);
  profile=p.data||null;attempts=h.data||[];materials=m.data||[];
  latestSubscription=(s.data||[]).slice().sort((a,b)=>new Date(b.ends_at||b.starts_at||0)-new Date(a.ends_at||a.starts_at||0))[0]||null;
  subscription=(s.data||[]).find(x=>x.status==='active'&&(!x.starts_at||new Date(x.starts_at)<=new Date())&&(!x.ends_at||new Date(x.ends_at)>new Date()))||null;
- premium=!!subscription;render();
+ premium=entitlement.data===true;render();
 }
 document.getElementById('accountTopNav').addEventListener('click',()=>{document.getElementById('account')?.scrollIntoView({behavior:'smooth',block:'start'});});
 document.getElementById('logout').addEventListener('click',async()=>{if(db)await db.auth.signOut({scope:'local'});location.href='./auth.html'});
