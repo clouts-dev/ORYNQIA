@@ -6,7 +6,43 @@
 
 :root{--shell-accent:#176fff;--shell-accent2:#20c9d8}
 .admin-sidebar{position:fixed;z-index:80;left:0;top:0;bottom:0;width:224px;display:flex;flex-direction:column;padding:17px 12px;background:linear-gradient(180deg,#0c142b,#080e20);border-right:1px solid #ffffff18;overflow-y:auto;overflow-x:hidden}.admin-logo{display:flex;align-items:center;gap:10px;padding:4px 8px 16px;border-bottom:1px solid #ffffff14}.admin-logo-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(140deg,var(--shell-accent),var(--shell-accent2));font-size:20px}.admin-logo-text strong{display:block;color:#fff;font-size:1rem}.admin-logo-text small{display:block;color:#9eafd0;font-size:.59rem;letter-spacing:.09em;margin-top:3px}.admin-profile{display:flex;align-items:center;gap:10px;padding:16px 7px 14px;border-bottom:1px solid #ffffff14}.admin-avatar{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(140deg,var(--shell-accent),var(--shell-accent2));font-size:20px}.admin-profile-copy b{display:block;color:#fff;font-size:.8rem}.admin-profile-copy small{display:block;color:#9eafd0;font-size:.67rem;margin-top:3px}.admin-nav{display:grid;gap:5px;padding:13px 0}.admin-nav a{display:flex;align-items:center;gap:10px;min-height:41px;padding:9px 10px;border:1px solid transparent;border-radius:11px;color:#cbd8f2!important;font-size:.78rem;font-weight:750;text-decoration:none}.admin-nav a>span:first-child{width:23px;flex:0 0 23px;text-align:center;font-size:1rem}.admin-nav a:hover,.admin-nav a.active{background:color-mix(in srgb,var(--shell-accent) 20%,#111a32);border-color:color-mix(in srgb,var(--shell-accent) 48%,transparent);color:#fff!important;box-shadow:inset 3px 0 var(--shell-accent)}.top{position:sticky!important;top:0!important;z-index:70!important;height:70px!important;margin-left:224px!important;padding:0 26px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;background:#0b1227ed!important;border-bottom:1px solid #ffffff16!important;backdrop-filter:blur(16px)}.top .brand{color:#fff!important;font-size:1rem!important;font-weight:900}.top .shell-actions{display:flex;gap:9px;align-items:center}.top .shell-actions a,.top .shell-actions button{padding:9px 12px;border-radius:10px;background:#ffffff0b;border:1px solid #ffffff18;color:#dce7ff!important;font-size:.75rem;font-weight:800}.top .shell-actions button{cursor:pointer}body.has-student-shell header.top{display:flex!important}body.has-student-shell main{margin:0 0 0 224px!important;width:calc(100% - 224px)!important;max-width:none!important;padding:30px clamp(18px,3vw,48px) 64px!important}body.has-student-shell main>*{width:100%;max-width:1440px;margin-left:auto!important;margin-right:auto!important}body.has-student-shell .wrap{width:100%;max-width:1440px;margin:0 auto!important}body.has-student-shell .footer{margin-left:224px;padding:24px 18px;text-align:center}@media(max-width:900px){.admin-sidebar{width:66px;padding:13px 7px}.admin-logo{justify-content:center;padding:4px 0 13px}.admin-logo-text,.admin-profile-copy,.admin-nav .nav-label{display:none}.admin-profile{justify-content:center;padding:12px 0}.admin-nav a{justify-content:center;padding:11px 5px}.admin-nav a>span:first-child{width:auto}.top{margin-left:66px!important;padding:0 14px!important}body.has-student-shell main{margin-left:66px!important;width:calc(100% - 66px)!important;padding:22px 14px 65px!important}body.has-student-shell .footer{margin-left:66px}}@media(max-width:600px){.admin-sidebar{width:56px;padding:10px 5px}.admin-logo-mark{width:36px;height:36px}.admin-profile{display:none}.admin-nav{padding-top:12px}.admin-nav a{padding:10px 4px}.top{height:62px!important;margin-left:56px!important}.top .shell-actions a,.top .shell-actions button{padding:7px 8px;font-size:.67rem}body.has-student-shell main{margin-left:56px!important;width:calc(100% - 56px)!important;padding:16px 10px 55px!important}body.has-student-shell .footer{margin-left:56px}}
-</style></head><body class="has-student-shell">
+</style><style id="orynqia-sidebar-content-alignment">
+/* Keep every student page's content inside the area to the RIGHT of its fixed sidebar. */
+html,body{max-width:100%;overflow-x:hidden}
+body.has-student-shell main,
+body.has-student-shell main.wrap{
+  display:block!important;box-sizing:border-box!important;
+  width:calc(100% - 224px)!important;max-width:none!important;min-width:0!important;
+  margin:0 0 0 224px!important;
+  padding:30px clamp(18px,3vw,48px) 64px!important;
+}
+body.has-student-shell main>.wrap,
+body.has-student-shell main>.content,
+body.has-student-shell main>.hero,
+body.has-student-shell main>.layout{
+  box-sizing:border-box!important;width:100%!important;max-width:1440px!important;
+  margin-left:auto!important;margin-right:auto!important;min-width:0!important;
+}
+body.has-student-shell main.wrap>.hero,
+body.has-student-shell main.wrap>.filters,
+body.has-student-shell main.wrap>.grid,
+body.has-student-shell main.wrap>.empty{
+  box-sizing:border-box!important;width:100%!important;max-width:1440px!important;
+}
+@media(max-width:900px){
+  body.has-student-shell main,body.has-student-shell main.wrap{
+    width:calc(100% - 66px)!important;margin-left:66px!important;
+    padding:22px 16px 60px!important;
+  }
+}
+@media(max-width:600px){
+  body.has-student-shell main,body.has-student-shell main.wrap{
+    width:calc(100% - 56px)!important;margin-left:56px!important;
+    padding:16px 12px 52px!important;
+  }
+}
+</style>
+</head><body class="has-student-shell">
 <header class="top"><a class="brand" href="./dashboard.html">ORYNQIA · STUDENT</a><div class="shell-actions"><a href="./cbt.html">CBT Practice</a><a href="./practice-history.html">My Results</a><a href="./">Website</a><button class="nav-action logout" id="logout" type="button">Log out</button></div></header><aside class="admin-sidebar" aria-label="Student navigation"><div class="admin-logo"><span class="admin-logo-mark">O</span><span class="admin-logo-text"><strong>ORYNQIA</strong><small>LEARNING DASHBOARD</small></span></div><div class="admin-profile"><span class="admin-avatar">🎒</span><span class="admin-profile-copy"><b>Student workspace</b><small>Personal dashboard</small></span></div><nav class="admin-nav"><a href="./dashboard.html"><span>⌂</span><span class="nav-label">Home</span></a><a href="./question-bank.html"><span>♧</span><span class="nav-label">Study</span></a><a href="./cbt.html" ><span>▣</span><span class="nav-label">CBT practice</span></a><a href="./practice-history.html" ><span>◷</span><span class="nav-label">My results</span></a><a href="./question-bank.html"><span>▤</span><span class="nav-label">Past questions</span></a><a href="./community.html" ><span>💚</span><span class="nav-label">Community</span></a><a href="./community.html#groups" ><span>👥</span><span class="nav-label">Study groups</span></a><a href="./live-classes.html" class="active"><span>🎥</span><span class="nav-label">Live classes</span></a><a href="./ecosystem-dashboard.html"><span>🌐</span><span class="nav-label">Ecosystem</span></a><a href="./auth.html"><span>♙</span><span class="nav-label">Account</span></a><a href="./support.html"><span>❔</span><span class="nav-label">Help & support</span></a></nav></aside>
 <main><div class="wrap"><section class="hero"><span class="eyebrow">LEARN TOGETHER · LIVE</span><h1>Live Class Centre</h1><p>Join guided lessons, revision sessions and interactive learning when a class is scheduled. Your ORYNQIA live-class space is ready for published sessions.</p></section><section class="panel"><div class="empty"><span class="icon">📅</span><div><h2>No live classes published yet</h2><p>When a tutor or ORYNQIA administrator schedules a session, its class details and join link will appear here. Check the community for study-group discussions in the meantime.</p></div></div><div class="actions"><a class="btn" href="./community.html">Open community</a><a class="btn alt" href="./community.html#groups">Explore study groups</a></div></section></div></main>
 <script type="module">import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true}});const{data:{session}}=await db.auth.getSession();if(!session)location.replace('./auth.html?return_to='+encodeURIComponent(location.href));document.getElementById('logout').addEventListener('click',async()=>{await db.auth.signOut();location.href='./auth.html'});</script><script src="./assets/orynqia-experience.js" defer></script></body></html>
