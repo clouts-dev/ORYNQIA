@@ -1,4 +1,5 @@
 (()=>{'use strict';
+const ngPicker=document.createElement('script');ngPicker.src='/assets/nigeria-location-data.js';ngPicker.defer=true;document.head.appendChild(ngPicker);
 const KEY='orynqia_tour_v2_homepage_seen';
 const path=location.pathname.toLowerCase();
 const isAI=/clovenai/.test(path);
