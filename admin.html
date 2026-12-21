@@ -119,6 +119,60 @@ table th{color:#56638d}table td,table th{border-bottom:1px solid #edf0fa;padding
 @media(max-width:600px){.workspace-dropdown{width:min(420px,calc(100vw - 78px));padding:9px;gap:5px}.workspace-dropdown a{min-height:43px;padding:8px 7px;font-size:.72rem;gap:6px}.workspace-dropdown a span{flex-basis:22px;width:22px;height:22px;font-size:.9rem}.workspace-dropdown-head{padding:4px 5px 9px}.workspace-dropdown-head small{font-size:.67rem}}
 @media(max-width:360px){.workspace-dropdown{grid-template-columns:1fr}.workspace-dropdown a{font-size:.78rem}}
 
+
+/* Google-inspired compact app launcher and refined admin chrome */
+.top{height:60px;padding:0 22px 0 230px;gap:12px}
+.top .brand{font-size:.94rem;font-weight:750;letter-spacing:-.025em}
+.workspace-menu summary{gap:7px;padding:7px 10px;border-radius:10px;background:#fff;border:1px solid #e5e7eb;color:#374151;box-shadow:0 1px 3px rgba(15,23,42,.06);font-size:.75rem;font-weight:600}
+.workspace-menu summary>span:first-child{width:23px;height:23px;border-radius:7px;font-size:.86rem}
+.workspace-menu summary:hover{background:#f8faff;box-shadow:0 2px 7px rgba(15,23,42,.09)}
+.workspace-dropdown{width:312px;max-width:calc(100vw - 82px);padding:12px 10px 10px;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;border:1px solid #e5e7eb;border-radius:18px;background:#fff;box-shadow:0 8px 28px rgba(32,33,36,.2);backdrop-filter:none}
+.workspace-dropdown-head{padding:2px 8px 9px;margin-bottom:4px;border-bottom:1px solid #f0f1f3}
+.workspace-dropdown-head strong{font-size:.76rem;font-weight:650;color:#3c4043;letter-spacing:0}
+.workspace-dropdown-head small{font-size:.64rem;color:#80868b}
+.workspace-dropdown a{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-height:76px;padding:8px 3px;border:1px solid transparent;border-radius:12px;background:transparent;color:#3c4043;font-size:.64rem;font-weight:500;line-height:1.25;text-align:center;white-space:normal}
+.workspace-dropdown a span{width:37px;height:37px;flex:0 0 37px;border-radius:13px;display:grid;place-items:center;background:#f1f3f4;font-size:1.22rem}
+.workspace-dropdown a:hover,.workspace-dropdown a:focus-visible{background:#f5f8ff;border-color:transparent;color:#202124;box-shadow:none;transform:none}
+.workspace-dropdown a:hover span{background:#e8f0fe}
+.admin-sidebar{width:210px;padding:14px 10px}
+.admin-logo{gap:8px;padding:3px 6px 13px;font-size:.94rem;font-weight:750;letter-spacing:-.02em}
+.admin-logo-mark{width:32px;height:32px;border-radius:10px;font-size:18px}
+.admin-logo-text small{font-size:.53rem!important;letter-spacing:.025em}
+.admin-profile{gap:8px;padding:12px 6px}
+.admin-avatar{width:34px;height:34px;font-size:19px;border-width:2px}
+.admin-profile b{font-size:.74rem;font-weight:650}
+.admin-profile small{font-size:.63rem}
+.admin-nav{gap:3px;margin-top:5px}
+.admin-nav a{gap:8px;padding:8px 8px;border-radius:9px;font-size:.72rem;font-weight:550}
+.admin-nav a span{width:21px;font-size:.98rem}
+.admin-nav a:hover,.admin-nav a.active{box-shadow:none}
+.admin-nav .nav-foot{margin-top:8px;padding-top:10px}
+.wrap{padding-left:230px}
+.hero{padding:19px 22px;min-height:0;border-radius:14px}
+.hero h1{font-size:clamp(1.18rem,2.2vw,1.55rem);font-weight:700}
+.hero .muted{font-size:.83rem;line-height:1.5}
+.panel{padding:17px;border-radius:14px}
+.panel h2{font-size:.96rem;font-weight:650}
+.metric{padding:14px;border-radius:13px}
+.metric b{font-size:1.38rem!important}
+@media(max-width:900px){
+ .admin-sidebar{width:66px;padding:12px 6px}
+ .top{padding-left:80px}
+ .wrap{padding:18px 14px 80px 80px}
+ .workspace-dropdown{width:312px;max-width:calc(100vw - 82px)}
+}
+@media(max-width:600px){
+ .top{height:58px;padding:0 9px 0 65px;gap:7px}
+ .top .brand{font-size:.8rem}
+ .workspace-menu summary{padding:6px 8px;font-size:.68rem}
+ .workspace-dropdown{width:min(312px,calc(100vw - 74px));grid-template-columns:repeat(3,minmax(0,1fr));padding:9px 7px}
+ .workspace-dropdown a{min-height:68px;font-size:.59rem}
+ .workspace-dropdown a span{width:33px;height:33px;flex-basis:33px;font-size:1.08rem}
+ .wrap{padding:13px 9px 85px 65px}
+ .hero{padding:16px 14px}
+ .panel{padding:12px}
+}
+@media(max-width:360px){.workspace-dropdown{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head><body id="adminTop"><aside class="admin-sidebar"><div class="admin-logo"><span class="admin-logo-mark">🎓</span><span class="admin-logo-text">ORYNQIA<br><small style="font-size:.66rem;color:#c9caff;font-weight:650">ADMIN CONTROL CENTRE</small></span></div><div class="admin-profile"><span class="admin-avatar">🧑🏽‍💻</span><span><b>Administrator</b><small>Management workspace</small></span></div><nav class="admin-nav" aria-label="Admin navigation"><a class="active" href="#adminTop"><span>▦</span><span class="nav-label">Dashboard overview</span></a><a href="#financeControlCentre"><span>📈</span><span class="nav-label">Finance & Revenue</span></a><a href="#referralProfitGuide"><span>🎁</span><span class="nav-label">Referral rewards</span></a><a href="#queues"><span>👥</span><span class="nav-label">Review queues</span></a><a href="#supportDesk"><span>💬</span><span class="nav-label">Support desk</span></a><a href="#alocConnector"><span>📚</span><span class="nav-label">Question sources</span></a><a href="#dispatchForm"><span>🚚</span><span class="nav-label">Campus delivery</span></a><a href="./dashboard.html"><span>🎒</span><span class="nav-label">Student dashboard</span></a><a href="./"><span>🏠</span><span class="nav-label">Visit website</span></a></nav></aside><header class="top"><a class="brand" href="#adminTop">ORYNQIA · ADMIN</a><details class="workspace-menu"><summary aria-label="Open ORYNQIA workspace menu"><span aria-hidden="true">☰</span> <span>Workspaces & tools</span> <span class="menu-chevron" aria-hidden="true">⌄</span></summary><nav class="workspace-dropdown" aria-label="ORYNQIA workspaces and tools"><div class="workspace-dropdown-head"><strong>ORYNQIA workspaces</strong><small>Jump directly to a service or admin tool</small></div><a href="./dashboard.html"><span>🎒</span> Student dashboard</a><a href="./tutor-dashboard.html"><span>👩‍🏫</span> Tutor dashboard</a><a href="./services/shop.html"><span>🛍️</span> Shop</a><a href="./learn.html"><span>📚</span> Classroom</a><a href="./opportunities.html"><span>🚀</span> Opportunities</a><a href="./community.html"><span>💬</span> Community</a><a href="./textbook-production.html"><span>📖</span> Textbook PDFs</a><a href="./question-sources.html"><span>🔌</span> Question APIs</a><a href="#financeControlCentre"><span>📈</span> Finance & Revenue</a><a href="#supportDesk"><span>🎧</span> Support Desk</a></nav></details></header><main class="wrap"><section class="hero"><h1>ORYNQIA Business & Revenue Control Centre ✨</h1><p class="muted">Welcome back, Administrator! Monitor your learning ecosystem, manage students and services, review submissions, and keep track of business performance from one place.</p></section><div id="status" class="status">Checking administrator access…</div><div class="metrics" id="metrics"></div><div id="queues"></div><section class="panel" id="supportDesk"><h2>🎧 ORYNQIA Help & Support Desk</h2><p class="muted">All student support tickets appear here. Open a request, reply privately, update its status and follow the conversation. Internal notes are not enabled in this first release.</p><div class="actions" style="margin:10px 0"><select id="supportFilter" style="background:#070d20;color:white;border:1px solid #29416d;padding:10px;border-radius:8px"><option value="all">All tickets</option><option value="open">Open</option><option value="in_progress">In progress</option><option value="waiting_for_user">Waiting for student</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select><button class="btn" id="supportRefresh">Refresh tickets</button><span id="supportCount" class="muted"></span></div><div class="item" style="grid-template-columns:minmax(240px, .8fr) minmax(280px,1.2fr);align-items:start"><div id="supportTicketList" class="muted">Loading support requests…</div><div id="supportConversation"><p class="empty">Select a ticket to read the conversation and reply.</p></div></div></section>
 <section class="panel"><h2>🔗 ORYNQIA Rewards settings</h2><p class="muted">Configure direct referral rewards. Commissions are earned only on verified Premium payments, for direct referrals only. No downline commissions.</p><form id="referralSettingsForm"><label><input type="checkbox" id="referralActive"> Activate direct referral commissions</label><div style="display:flex;gap:12px;flex-wrap:wrap;margin:10px 0"><label>First Premium payment (%) <input id="referralFirstRate" type="number" min="0" max="30" step="0.5" value="10" style="display:block;margin-top:5px;padding:10px;background:#070d20;color:white;border:1px solid #29416d;border-radius:8px"></label><label>Renewal commission (%) <input id="referralRenewalRate" type="number" min="0" max="30" step="0.5" value="5" style="display:block;margin-top:5px;padding:10px;background:#070d20;color:white;border:1px solid #29416d;border-radius:8px"></label><label>Minimum withdrawal (₦) <input id="referralMinimum" type="number" min="1000" step="500" value="5000" style="display:block;margin-top:5px;padding:10px;background:#070d20;color:white;border:1px solid #29416d;border-radius:8px"></label></div><button class="btn">Save referral settings</button><div id="referralSettingsStatus" class="muted"></div></form></section><section class="panel" id="financeControlCentre">
