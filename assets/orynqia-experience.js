@@ -49,7 +49,56 @@ const css=`
 @media(max-width:600px){#orynqia-help-launch{right:12px;bottom:76px;padding:11px 14px}#orynqia-need-help-launch{right:12px;bottom:12px;padding:11px 14px}#orynqia-tour-card{padding:20px}}
 @media(prefers-reduced-motion:reduce){.orynqia-reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}#orynqia-help-launch:hover{transform:none}}
 `;
+
+function initDashboardTheme(){
+ const themes=[
+  {name:'Anime Dream',bg:'#090b1e',primary:'#9b5cff',secondary:'#ff65b8',accent:'#35d6e8'},
+  {name:'Ocean Glow',bg:'#071b2a',primary:'#087eae',secondary:'#21c7b7',accent:'#a5f3fc'},
+  {name:'Sunset Pop',bg:'#24101f',primary:'#e34f85',secondary:'#ff9b54',accent:'#ffd166'},
+  {name:'Light Candy',bg:'#f4f0ff',primary:'#7047d8',secondary:'#e34e9b',accent:'#168da5'}
+ ];
+ const key='orynqia-dashboard-theme';
+ if(!document.getElementById('orynqia-shared-theme-css')){
+  const style=document.createElement('style');style.id='orynqia-shared-theme-css';
+  style.textContent=`
+  :root{--oq-bg:#090b1e;--oq-primary:#9b5cff;--oq-secondary:#ff65b8;--oq-accent:#35d6e8}
+  body:not(.oq-light-theme){background-color:var(--oq-bg)!important;background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--oq-primary) 19%,transparent),transparent 38%),radial-gradient(ellipse at 95% 12%,color-mix(in srgb,var(--oq-accent) 14%,transparent),transparent 34%),linear-gradient(145deg,color-mix(in srgb,var(--oq-bg) 92%,#000),var(--oq-bg))!important;color:#f1f5ff}
+  body:not(.oq-light-theme) header,body:not(.oq-light-theme) .top,body:not(.oq-light-theme) .topbar,body:not(.oq-light-theme) .student-topbar,body:not(.oq-light-theme) .admin-sidebar,body:not(.oq-light-theme) .sidebar{background:color-mix(in srgb,var(--oq-bg) 90%,#000)!important;border-color:color-mix(in srgb,var(--oq-primary) 24%,#1b2945)!important}
+  body:not(.oq-light-theme) .panel,body:not(.oq-light-theme) .card,body:not(.oq-light-theme) .book,body:not(.oq-light-theme) .tile,body:not(.oq-light-theme) .account-card,body:not(.oq-light-theme) .stat,body:not(.oq-light-theme) .body,body:not(.oq-light-theme) .feed{background:color-mix(in srgb,var(--oq-bg) 82%,#14264a)!important;border-color:color-mix(in srgb,var(--oq-primary) 28%,#243452)!important;color:#edf3ff}
+  body:not(.oq-light-theme) .hero{background:linear-gradient(120deg,color-mix(in srgb,var(--oq-bg) 75%,var(--oq-primary)),color-mix(in srgb,var(--oq-bg) 78%,var(--oq-accent)))!important;border-color:color-mix(in srgb,var(--oq-primary) 45%,#253452)!important}
+  body:not(.oq-light-theme) .admin-nav a.active,body:not(.oq-light-theme) .admin-nav a:hover,body:not(.oq-light-theme) .side-link.active,body:not(.oq-light-theme) .student-sidebar a.active{background:color-mix(in srgb,var(--oq-primary) 25%,#101b35)!important;border-color:color-mix(in srgb,var(--oq-primary) 45%,transparent)!important;color:#fff!important}
+  body:not(.oq-light-theme) button:not(.logout),body:not(.oq-light-theme) .btn{border-color:color-mix(in srgb,var(--oq-primary) 42%,transparent)}
+  body:not(.oq-light-theme) .btn:not(.secondary),body:not(.oq-light-theme) button.primary{background:linear-gradient(110deg,var(--oq-primary),var(--oq-secondary))!important;color:#fff!important}
+  body:not(.oq-light-theme) .eyebrow,body:not(.oq-light-theme) .tag,body:not(.oq-light-theme) .panel-head a{color:var(--oq-accent)}
+  body.oq-light-theme{background:#f4f0ff!important;color:#241d3a!important}
+  body.oq-light-theme main{background:transparent!important}
+  body.oq-light-theme header,body.oq-light-theme .top,body.oq-light-theme .topbar,body.oq-light-theme .student-topbar,body.oq-light-theme .admin-sidebar,body.oq-light-theme .sidebar{background:#fff!important;color:#241d3a!important;border-color:#ded3fa!important}
+  body.oq-light-theme .panel,body.oq-light-theme .card,body.oq-light-theme .book,body.oq-light-theme .tile,body.oq-light-theme .account-card,body.oq-light-theme .stat,body.oq-light-theme .body,body.oq-light-theme .feed{background:linear-gradient(145deg,#fff,#f1eaff)!important;color:#241d3a!important;border-color:#ded3fa!important}
+  body.oq-light-theme .hero{background:linear-gradient(120deg,#e9ddff,#fce8f3)!important;border-color:#d9c9fa!important}
+  body.oq-light-theme h1,body.oq-light-theme h2,body.oq-light-theme h3,body.oq-light-theme .brand,body.oq-light-theme .admin-nav a,body.oq-light-theme .admin-profile-copy b{color:#33245b!important}
+  body.oq-light-theme p,body.oq-light-theme .muted,body.oq-light-theme .empty,body.oq-light-theme small{color:#655b7d}
+  body.oq-light-theme input,body.oq-light-theme select,body.oq-light-theme textarea{background:#fff!important;color:#241d3a!important;border-color:#d3c6ee!important}
+  body.oq-light-theme .admin-nav a.active,body.oq-light-theme .admin-nav a:hover{background:#eee5ff!important;color:#482c9a!important}
+  body.oq-light-theme .btn:not(.secondary),body.oq-light-theme button.primary{background:linear-gradient(110deg,#7047d8,#e34e9b)!important;color:#fff!important}
+  `;
+  document.head.appendChild(style);
+ }
+ function apply(name,save=true){
+  const t=themes.find(x=>x.name===name)||themes[0],root=document.documentElement;
+  root.dataset.oqTheme=t.name;
+  root.style.setProperty('--oq-bg',t.bg);root.style.setProperty('--oq-primary',t.primary);root.style.setProperty('--oq-secondary',t.secondary);root.style.setProperty('--oq-accent',t.accent);
+  document.body.classList.toggle('oq-light-theme',t.name==='Light Candy');
+  document.querySelectorAll('[data-oq-theme-select]').forEach(s=>{if(s.value!==t.name)s.value=t.name});
+  if(save){try{localStorage.setItem(key,t.name)}catch(_){}}
+ }
+ let saved='Anime Dream';try{saved=localStorage.getItem(key)||saved}catch(_){}
+ apply(saved,false);
+ document.addEventListener('change',e=>{if(e.target&&e.target.matches('[data-oq-theme-select]'))apply(e.target.value,true)});
+ addEventListener('storage',e=>{if(e.key===key&&e.newValue)apply(e.newValue,false)});
+}
+
 function init(){
+ initDashboardTheme();
  if(document.getElementById('orynqia-help-launch'))return;
  const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
  const progress=document.createElement('div');progress.id='orynqia-reading-progress';progress.setAttribute('aria-hidden','true');document.body.appendChild(progress);
