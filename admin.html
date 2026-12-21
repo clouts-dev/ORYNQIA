@@ -24,6 +24,44 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(24,184,200,.35)!i
 @media(max-width:700px){.hero:after{right:12px;top:10px;font-size:1.35rem;letter-spacing:5px}}
 </style>
 <style id="orynqia-mascot-companion">.oq-companion{position:fixed;right:20px;bottom:18px;z-index:60;display:flex;align-items:center;gap:11px;max-width:min(340px,calc(100vw - 32px));padding:11px 14px 11px 10px;border:1px solid rgba(255,255,255,.5);border-radius:20px;background:linear-gradient(120deg,#fff,#f3efff);color:#26345c;box-shadow:0 12px 34px rgba(43,48,111,.2);font:inherit}.oq-mascot-face{width:52px;height:52px;flex:0 0 52px;border-radius:17px;display:grid;place-items:center;font-size:31px;background:linear-gradient(145deg,#7d55ed,#21bfd0);box-shadow:inset 0 0 0 2px #ffffff88}.oq-companion strong{display:block;font-size:.88rem;color:#35256e}.oq-companion small{display:block;font-size:.75rem;line-height:1.35;color:#52617d;margin-top:3px}.oq-companion button{border:0;background:transparent;color:#64708a;font-size:18px;cursor:pointer;margin-left:auto;align-self:flex-start}@media(max-width:600px){.oq-companion{right:10px;bottom:10px;max-width:calc(100vw - 20px);padding:8px 10px}.oq-mascot-face{width:43px;height:43px;flex-basis:43px;font-size:26px}}</style>
+
+<style id="orynqia-admin-sidebar-compact">
+/* Compact, polished admin identity and sidebar navigation */
+.admin-sidebar{width:224px;padding:16px 12px}
+.admin-logo{gap:9px;padding:4px 7px 14px;font-size:1.04rem}
+.admin-logo-mark{width:35px;height:35px;border-radius:11px;font-size:20px}
+.admin-logo-text small{font-size:.58rem!important;letter-spacing:.045em}
+.admin-profile{gap:9px;padding:13px 7px}
+.admin-avatar{width:39px;height:39px;font-size:22px;border-width:2px}
+.admin-profile b{font-size:.82rem}
+.admin-profile small{font-size:.68rem}
+.admin-nav{gap:4px;margin-top:5px}
+.admin-nav a{gap:9px;padding:9px 9px;border-radius:10px;font-size:.79rem}
+.admin-nav a span{width:23px;font-size:1.03rem}
+.top{padding-left:246px}
+.wrap{padding-left:246px}
+@media(max-width:900px){
+ .admin-sidebar{width:66px;padding:13px 7px}
+ .admin-logo{justify-content:center;padding:4px 0 13px}
+ .admin-logo .admin-logo-text,.admin-profile>span:last-child,.admin-nav a .nav-label{display:none}
+ .admin-profile{justify-content:center;padding:12px 0}
+ .admin-avatar{width:38px;height:38px}
+ .admin-nav{gap:5px;margin-top:8px}
+ .admin-nav a{justify-content:center;padding:11px 5px}
+ .admin-nav a span{width:auto}
+ .top{padding-left:80px}
+ .wrap{padding-left:80px}
+}
+@media(max-width:600px){
+ .admin-sidebar{width:54px;padding:10px 5px}
+ .admin-logo-mark{width:36px;height:36px}
+ .admin-profile{display:none}
+ .admin-nav{margin-top:12px}
+ .admin-nav a{padding:10px 4px}
+ .top{padding-left:66px}
+ .wrap{padding-left:66px}
+}
+</style>
 <style id="orynqia-admin-dashboard-v2">
 :root{--a-violet:#7651ed;--a-cyan:#18b9d0;--a-pink:#ed69a8;--a-orange:#ff9b43;--a-green:#27bd82;--a-ink:#15265c}
 body{background:linear-gradient(135deg,#f4f2ff 0%,#eef8ff 52%,#fff5fa 100%);color:#18234f;min-height:100vh}
