@@ -775,34 +775,25 @@ if(session){
 async function loadMembershipStatus(){
   const badge=document.getElementById('membershipStatus');
   const notice=document.getElementById('welcomeMembership');
-  const setState=(text,state)=>{
-    badge.textContent=text;
-    badge.classList.remove('premium','free','error');
-    if(state)badge.classList.add(state);
-  };
-  if(!session){
-    setState('Sign in to view plan','free');
-    return;
-  }
-  setState('Checking plan…',null);
+  const setState=(text,state)=>{badge.textContent=text;badge.classList.remove('premium','free','error');if(state)badge.classList.add(state);};
+  if(!session){setState('Sign in to view plan','free');return;}
+  setState('Checking CLOVEN plan…',null);
   try{
-    const lookup=sb.rpc('get_my_question_allowance');
-    const result=await Promise.race([
-      lookup,
-      new Promise(resolve=>setTimeout(()=>resolve({timeout:true}),10000))
-    ]);
-    if(result.timeout)throw new Error('The membership check timed out. Please refresh and try again.');
-    if(result.error)throw result.error;
-    const plan=String(result.data?.plan||'free').toLowerCase();
-    const labels={free:'Free',student:'Student',premium:'Premium',pro:'Pro',annual:'Premium Annual'};
-    const label=labels[plan]||'Free';
-    const paid=plan!=='free';
-    setState(paid?'✦ '+label+' active':'Free plan',paid?'premium':'free');
-    if(notice)notice.innerHTML='<b style="display:block;color:#ffe29a;margin-bottom:3px">ORYNQIA '+label+' '+(paid?'active':'plan')+'</b><span>'+(paid?'Your '+label+' membership is active and shared across ORYNQIA, CBT and CLOVEN AI.':'You are currently on the Free plan. Upgrade once through ORYNQIA to unlock additional membership benefits.')+'</span>';
+    const {data,error}=await sb.from('product_entitlements')
+      .select('plan_code,plan_name,monthly_message_limit,starts_at,ends_at')
+      .eq('product_code','cloven_ai').eq('status','active')
+      .lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString())
+      .order('starts_at',{ascending:false}).limit(1).maybeSingle();
+    if(error)throw error;
+    const paid=Boolean(data);
+    const label=paid?(data.plan_name||'CLOVEN AI'):'Free';
+    const limit=paid?Number(data.monthly_message_limit||0):30;
+    setState(paid?'✦ '+label+' active':'Free · 30 messages/month',paid?'premium':'free');
+    if(notice)notice.innerHTML='<b style="display:block;color:#ffe29a;margin-bottom:3px">CLOVEN AI '+(paid?label+' active':'Free plan')+'</b><span>'+(paid?'Your CLOVEN AI plan includes '+limit.toLocaleString()+' messages per month and is active until '+new Date(data.ends_at).toLocaleDateString()+'.':'Your free plan includes 30 AI messages each month. Upgrade for more messages and advanced study tools. Your ORYNQIA Student/CBT membership is separate unless you choose Combo.')+'</span>';
   }catch(error){
-    console.error('CLOVEN membership lookup failed:',error);
+    console.error('CLOVEN entitlement lookup failed:',error);
     setState('Membership unavailable','error');
-    if(notice)notice.innerHTML='<b style="display:block;color:#ffe29a;margin-bottom:3px">Membership status unavailable</b><span>'+String(error.message||'We could not check your ORYNQIA subscription.')+' Please refresh or open your ORYNQIA dashboard.</span>';
+    if(notice)notice.innerHTML='<b style="display:block;color:#ffe29a;margin-bottom:3px">CLOVEN plan status unavailable</b><span>'+String(error.message||'We could not check your CLOVEN AI plan.')+' Please refresh or try again.</span>';
   }
 }
 loadMembershipStatus();
@@ -986,7 +977,7 @@ loadSharedConversation();
 
 
 // CLOVEN AI plan checkout from the main CLOVEN workspace.
-document.querySelectorAll('[data-cloven-plan]').forEach(button=>button.addEventListener('click',async()=>{const status=document.getElementById('clovenPlanStatus');document.querySelectorAll('[data-cloven-plan]').forEach(b=>b.disabled=true);const label=button.textContent;button.textContent='Starting checkout…';try{if(!session){location.href='https://one.orynqia.name.ng/auth.html?mode=login&return='+encodeURIComponent('https://clovenai.orynqia.name.ng/');return;}const{data,error}=await sb.functions.invoke('initialize-payment',{body:{plan:button.dataset.clovenPlan}});if(error)throw error;if(!data?.authorization_url)throw new Error(data?.error||'Checkout could not be started.');location.assign(data.authorization_url);}catch(error){status.textContent=error.message||'Unable to start payment.';document.querySelectorAll('[data-cloven-plan]').forEach(b=>{b.disabled=false;b.textContent=b.dataset.clovenPlan==='student'?'Subscribe Student':b.dataset.clovenPlan==='monthly'?'Subscribe Premium':'Subscribe Pro';});}}));
+document.querySelectorAll('[data-cloven-plan]').forEach(button=>button.addEventListener('click',async()=>{const status=document.getElementById('clovenPlanStatus');document.querySelectorAll('[data-cloven-plan]').forEach(b=>b.disabled=true);const label=button.textContent;button.textContent='Starting checkout…';try{if(!session){location.href='https://one.orynqia.name.ng/auth.html?mode=login&return='+encodeURIComponent('https://clovenai.orynqia.name.ng/');return;}const{data,error}=await sb.functions.invoke('initialize-payment',{body:{product:'cloven_ai',plan:button.dataset.clovenPlan}});if(error)throw error;if(!data?.authorization_url)throw new Error(data?.error||'Checkout could not be started.');location.assign(data.authorization_url);}catch(error){status.textContent=error.message||'Unable to start payment.';document.querySelectorAll('[data-cloven-plan]').forEach(b=>{b.disabled=false;b.textContent=b.dataset.clovenPlan==='student'?'Subscribe Student':b.dataset.clovenPlan==='monthly'?'Subscribe Premium':'Subscribe Pro';});}}));
 window.__clovenCoreReady=true;
 </script><footer style="margin:20px auto;padding:18px;text-align:center;border-top:1px solid #294477;color:#c5d2ec;font-size:12px">CLOVEN AI · by ORYNQIA · <a href="https://orynqia.name.ng/team.html" style="color:#83c6ff">Meet BOGE BOY</a> · <a href="https://orynqia.name.ng/blueoncetech/" style="color:#83c6ff">Developed by Blueonce Technology ↗</a> · <a href="./home.html" style="color:#83c6ff">Home</a></footer>
 <script>(function(){const b=document.body,k='orynqia_theme';try{if(localStorage.getItem(k)==='light')b.classList.add('theme-light')}catch(e){}const t=document.getElementById('themeToggle');if(t){const paint=()=>t.textContent=b.classList.contains('theme-light')?'☾':'☀';paint();t.addEventListener('click',()=>{b.classList.toggle('theme-light');try{localStorage.setItem(k,b.classList.contains('theme-light')?'light':'dark')}catch(e){}paint()})}})();</script><div class="blot-splash" id="blotSplash" aria-label="CLOVEN AI by BLOT"><div class="blot-splash-inner"><div class="blot-splash-mark">B</div><h2>CLOVEN AI</h2><p>BY BLOT</p><div class="blot-loading"><span></span></div><small>Preparing your academic assistant…</small></div></div><script>(function(){const s=document.getElementById('blotSplash');if(!s)return;setTimeout(()=>{s.classList.add('hide');setTimeout(()=>s.remove(),500)},5000);s.addEventListener('click',()=>{s.classList.add('hide');setTimeout(()=>s.remove(),500)});})();</script><script src="../assets/orynqia-experience.js" defer></script><script>
