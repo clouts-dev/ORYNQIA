@@ -271,7 +271,8 @@ async function loadQuestions(){
  questions=shuffle(valid);current=0;answers={};finished=false;remaining=Number($('duration').value)*60;examStartedAt=new Date();
  $('setup').style.display='none';$('result').style.display='none';$('examArea').style.display='grid';
  $('examTitle').textContent=exam+' · '+(prescribed?'Wounds to Wings — Literature-in-English':picked.join(', '));
- const allowanceNote=questionAllowance?.unlimited?'Unlimited annual question allowance':(String(questionAllowance?.questions_remaining??valid.length)+' questions remaining this membership period');
+ const planLabel=({free:'Free',student:'Student',premium:'Premium',pro:'Pro',annual:'Premium Annual'}[String(questionAllowance?.plan||'free').toLowerCase()]||'Free');
+ const allowanceNote=questionAllowance?.unlimited?'Premium Annual membership · Unlimited question allowance':(planLabel+' membership · '+String(questionAllowance?.questions_remaining??valid.length)+' questions remaining this period');
  if(offlineMode)setStatus('Offline practice is active. These free original/public-domain questions were saved on this device. Your score is saved locally; cloud syncing requires you to reconnect. · '+allowanceNote);
  else setStatus((prescribed?(isPremium?'Premium access: all available Wounds to Wings questions loaded.':'Free access: your available Wounds to Wings preview questions are loaded.'):(valid.some(q=>q.source==='ALOC')?'Questions loaded from ORYNQIA and the licensed ALOC historical archive.':'Questions loaded from ORYNQIA question bank.'))+' · '+allowanceNote);
  render();updateTimer();clock=setInterval(tick,1000);window.scrollTo(0,0);$('start').disabled=false;
