@@ -1,5 +1,5 @@
 import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-if(location.hostname!=="one.orynqia.name.ng"&&location.hostname.endsWith("orynqia.name.ng")&&!location.pathname.includes("wallet")){
+const membershipOnlyHosts=new Set(["ajoora.orynqia.name.ng","business.orynqia.name.ng","business-centre.orynqia.name.ng","host.orynqia.name.ng"]);\nconst isRootServiceHub=location.hostname==="orynqia.name.ng"&&/^(\\/business-centre(?:\\.html)?|\\/service-hub(?:\\.html)?)$/i.test(location.pathname);\nif((membershipOnlyHosts.has(location.hostname)||isRootServiceHub)&&!location.pathname.includes("wallet")){
  const db=createClient("https://mekiuquhbnorwigijsqa.supabase.co","sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
  let banner=null;
  function removeBanner(){banner?.remove();banner=null;}
