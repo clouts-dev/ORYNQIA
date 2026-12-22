@@ -779,17 +779,23 @@ async function loadMembershipStatus(){
   if(!session){setState('Sign in to view plan','free');return;}
   setState('Checking CLOVEN plan…',null);
   try{
+    const now=new Date().toISOString();
     const {data,error}=await sb.from('product_entitlements')
       .select('plan_code,plan_name,monthly_message_limit,starts_at,ends_at')
-      .eq('product_code','cloven_ai').eq('status','active')
-      .lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString())
+      .eq('product_code','cloven_ai').eq('status','active').eq('approval_status','approved')
+      .lte('starts_at',now).gt('ends_at',now)
       .order('starts_at',{ascending:false}).limit(1).maybeSingle();
     if(error)throw error;
-    const paid=Boolean(data);
+    const {data:pending,pendingError}=await sb.from('product_entitlements')
+      .select('plan_code,plan_name,ends_at')
+      .eq('product_code','cloven_ai').eq('status','pending_approval').eq('approval_status','pending')
+      .gt('ends_at',now).order('created_at',{ascending:false}).limit(1).maybeSingle();
+    if(pendingError)throw pendingError;
+    const paid=Boolean(data),approvalPending=Boolean(pending);
     const label=paid?(data.plan_name||'CLOVEN AI'):'Free';
     const limit=paid?Number(data.monthly_message_limit||0):30;
-    setState(paid?'✦ '+label+' active':'Free · 30 messages/month',paid?'premium':'free');
-    if(notice)notice.innerHTML='<b style="display:block;color:#ffe29a;margin-bottom:3px">CLOVEN AI '+(paid?label+' active':'Free plan')+'</b><span>'+(paid?'Your CLOVEN AI plan includes '+limit.toLocaleString()+' messages per month and is active until '+new Date(data.ends_at).toLocaleDateString()+'.':'Your free plan includes 30 AI messages each month. Upgrade for more messages and advanced study tools. Your ORYNQIA Student/CBT membership is separate unless you choose Combo.')+'</span>';
+    setState(paid?'✦ '+label+' active':approvalPending?'Payment verified · approval pending':'Free · 30 messages/month',paid?'premium':'free');
+    if(notice)notice.innerHTML='<b style="display:block;color:#ffe29a;margin-bottom:3px">CLOVEN AI '+(paid?label+' active':approvalPending?'Payment verified — approval pending':'Free plan')+'</b><span>'+(paid?'Your CLOVEN AI plan includes '+limit.toLocaleString()+' messages per month and is active until '+new Date(data.ends_at).toLocaleDateString()+'.'+(approvalPending?' Your next package ('+pending.plan_name+') is awaiting administrator approval.':''):approvalPending?'Your payment for '+pending.plan_name+' was verified. Paid access is locked until an administrator approves it; it will unlock automatically after approval. Your free 30-message allowance remains available.':'Your free plan includes 30 AI messages each month. Upgrade for more messages and advanced study tools. Your ORYNQIA Student/CBT membership is separate unless you choose Combo.')+'</span>';
   }catch(error){
     console.error('CLOVEN entitlement lookup failed:',error);
     setState('Membership unavailable','error');
