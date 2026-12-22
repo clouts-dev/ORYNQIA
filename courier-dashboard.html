@@ -45,6 +45,8 @@ a{color:#111;text-decoration:none}.top{height:auto;min-height:66px;padding:13px 
 <script src="./assets/nigeria-location-data.js" defer></script><script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true}});
+async function acceptCentralSession(){const params=new URLSearchParams(location.hash.slice(1));const access=params.get('access_token'),refresh=params.get('refresh_token');if(!access||!refresh)return null;history.replaceState(null,document.title,location.pathname+location.search);const {data,error}=await db.auth.setSession({access_token:access,refresh_token:refresh});if(error)throw error;return data.session;}
+
 const $=id=>document.getElementById(id), root=$('workspaceContent');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>'₦'+Number(v||0).toLocaleString('en-NG');
@@ -116,6 +118,7 @@ function renderAdmin(){
 }
 let adminProfiles=[];
 async function init(){
+ await acceptCentralSession();
  const {data:{session},error:sessionError}=await db.auth.getSession();
  if(sessionError)throw sessionError;
  if(!session){$('workspaceIntro').textContent='You can explore the features above. Sign in to apply or manage deliveries.';root.innerHTML='<div class="panel"><h2>Sign in to continue</h2><p class="muted">Use your ORYNQIA account to submit a courier application or open your delivery workspace.</p><a class="btn" href="'+loginUrl+'">Sign in with ORYNQIA</a></div>';return;}
