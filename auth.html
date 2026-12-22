@@ -146,7 +146,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const supabase=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);let mode='signup';
 const params=new URLSearchParams(location.search);
-const allowedOrigins=['https://orynqia.name.ng','https://clovenai.orynqia.name.ng','https://one.orynqia.name.ng','https://dashboard.orynqia.name.ng','https://connect.orynqia.name.ng','https://ajoora.orynqia.name.ng'];
+const allowedOrigins=['https://orynqia.name.ng','https://clovenai.orynqia.name.ng','https://one.orynqia.name.ng','https://dashboard.orynqia.name.ng','https://connect.orynqia.name.ng','https://ajoora.orynqia.name.ng','https://team.orynqia.name.ng','https://nexus.orynqia.name.ng','https://myajoora.orynqia.name.ng'];
 function getReturn(){const raw=params.get('return')||params.get('return_to')||params.get('next')||'https://dashboard.orynqia.name.ng/';try{const u=new URL(raw,location.origin);if(!allowedOrigins.includes(u.origin)||u.protocol!=='https:'||u.pathname==='/auth.html')return 'https://dashboard.orynqia.name.ng/';u.hash='';return u.href}catch{return 'https://dashboard.orynqia.name.ng/'}}
 const hasExplicitReturn=params.has('return')||params.has('return_to')||params.has('next');
 let returnUrl=getReturn();
