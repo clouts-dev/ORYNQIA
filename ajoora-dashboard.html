@@ -158,4 +158,5 @@ async function signOut(){await db.auth.signOut();location.href='https://one.oryn
 $('logout').addEventListener('click',signOut);$('logout2').addEventListener('click',signOut);
 boot().catch(e=>{console.error(e);say('refStatus','Dashboard could not load all account information. Please refresh.');});
 </script>
+<script type="module" src="/session-timeout.js"></script>
 </body></html>
