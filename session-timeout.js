@@ -44,7 +44,7 @@ async function signOut() {
   if (signingOut) return;
   signingOut = true;
   if (tick) clearInterval(tick);
-  try { await client.auth.signOut({ scope: "global" }); } catch (e) { console.warn("ORYNQIA idle sign-out:", e); }
+  try { const result = await client.auth.signOut({ scope: "global" }); if (result?.error) await client.auth.signOut({ scope: "local" }); } catch (e) { console.warn("ORYNQIA sign-out:", e); try { await client.auth.signOut({ scope: "local" }); } catch {} }
   try { document.cookie = ACTIVITY_COOKIE + "=; Domain=.orynqia.name.ng; Path=/; Max-Age=0; SameSite=Lax; Secure"; } catch {}
   location.replace(loginUrl());
 }
@@ -77,6 +77,19 @@ function start() {
   } catch {}
   tick = setInterval(checkIdle, 1000);
 }
+// Catch logout controls consistently across every dashboard using this shared script.
+document.addEventListener("click", event => {
+  const control = event.target?.closest?.("button,a,[role='button'],input[type='button'],input[type='submit']");
+  if (!control) return;
+  const id = String(control.id || "").toLowerCase();
+  const label = [control.getAttribute("aria-label") || "", control.getAttribute("title") || "", control.textContent || "", control.value || ""].join(" ").toLowerCase().replace(/\\s+/g, " ").trim();
+  if (id === "signoutothers" || /sign out (other|all other)|other sessions/.test(label)) return;
+  const isLogout = /^(logout|log out|sign out|signout)$/.test(id) || /^(log ?out|sign ?out)( now| of this device)?$/.test(label);
+  if (!isLogout) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  signOut();
+}, true);
 client.auth.onAuthStateChange((event, session) => {
   if (session?.user) start();
   if (event === "SIGNED_OUT" && active && !signingOut) location.replace(loginUrl());
