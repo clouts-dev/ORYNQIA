@@ -28,7 +28,7 @@ $("logout").addEventListener("click",async()=>{await supabase.auth.signOut();loc
   badge("studentBadge",student);badge("clovenBadge",cloven);
   $("studentInfo").textContent=student?((allowance.plan||"").toUpperCase()+" membership · "+(allowance.unlimited?"Unlimited questions":(allowance.questions_remaining+" questions remaining"))+"."): "Free access · 10 practice questions. Choose a Student plan to unlock more CBT practice.";
   const e=cloven?ents[0]:null;
-  $("clovenInfo").textContent=e?(e.plan_name+" · "+e.monthly_message_limit.toLocaleString()+" messages per membership period · Expires "+new Date(e.ends_at).toLocaleDateString()):"Free CLOVEN AI access · 30 messages each month. Choose a CLOVEN plan for a larger allowance.";
+  $("clovenInfo").textContent=e?(e.plan_name+" · "+e.monthly_message_limit.toLocaleString()+" messages each month · Expires "+new Date(e.ends_at).toLocaleDateString()):"Free CLOVEN AI access · 30 messages each month. Choose a CLOVEN plan for a larger allowance.";
   if(student&&cloven)status("Both services are active on your account. You can use Student/CBT and CLOVEN AI without signing in again.");
   else if(student||cloven)status("You currently have access to one service. Choose a Combo plan to bundle both services, or purchase the other product separately.");
   else status("Your free account is ready. Choose a Combo plan to unlock both services, or start with one product.");
