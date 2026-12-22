@@ -69,11 +69,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(24,184,200,.35)!i
 <script type="module">
 import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const db=createClient("https://mekiuquhbnorwigijsqa.supabase.co","sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF",{auth:{persistSession:true,autoRefreshToken:true}});
+async function acceptCentralSession(client){const p=new URLSearchParams(location.hash.slice(1));const access=p.get('access_token'),refresh=p.get('refresh_token');if(!access||!refresh)return null;history.replaceState(null,document.title,location.pathname+location.search);const {data,error}=await client.auth.setSession({access_token:access,refresh_token:refresh});if(error)throw error;return data.session;}
+
 const $=id=>document.getElementById(id),money=n=>"₦"+Number(n||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
 let user,settings;
 function table(target,headers,rows,empty){const root=$(target);if(!rows.length){root.className="empty";root.textContent=empty;return}root.className="tablewrap";const t=document.createElement("table"),h=document.createElement("tr");headers.forEach(x=>{const th=document.createElement("th");th.textContent=x;h.append(th)});const thead=document.createElement("thead");thead.append(h);t.append(thead);const b=document.createElement("tbody");rows.forEach(row=>{const tr=document.createElement("tr");row.forEach(val=>{const td=document.createElement("td");td.textContent=String(val??"—");tr.append(td)});b.append(tr)});t.append(b);root.replaceChildren(t)}
 async function init(){
- const {data:{session}}=await db.auth.getSession();
+ await acceptCentralSession(db);const {data:{session}}=await db.auth.getSession();
  if(!session){location.href="./auth.html?return="+encodeURIComponent(location.pathname+location.search);return}
  user=session.user;
  const codeRow=await db.from("referral_profiles").select("referral_code").eq("user_id",user.id).maybeSingle();
