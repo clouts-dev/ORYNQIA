@@ -9,7 +9,7 @@ const IDLE_LIMIT = 15 * 60 * 1000;
 const WARNING_WINDOW = 60 * 1000;
 const ACTIVITY_KEY = "orynqia_dashboard_last_activity_v1";
 const ACTIVITY_COOKIE = "orynqia_dashboard_last_activity";
-const LOGIN_URL = "https://one.orynqia.name.ng/auth.html?mode=login";
+const loginUrl = () => "https://one.orynqia.name.ng/auth.html?mode=login&return=" + encodeURIComponent(location.origin + location.pathname + location.search);
 const client = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
 });
@@ -45,7 +45,7 @@ async function signOut() {
   signingOut = true;
   if (tick) clearInterval(tick);
   try { await client.auth.signOut({ scope: "local" }); } catch (e) { console.warn("ORYNQIA idle sign-out:", e); }
-  location.replace(LOGIN_URL);
+  location.replace(loginUrl());
 }
 function showWarning(remaining) {
   const el = buildWarning();
