@@ -12,9 +12,11 @@
 </main>
 <script type="module">
 import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const db=createClient("https://mekiuquhbnorwigijsqa.supabase.co","sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF");
+const db=createClient("https://mekiuquhbnorwigijsqa.supabase.co","sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+async function acceptCentralSession(){const p=new URLSearchParams(location.hash.slice(1));const access=p.get("access_token"),refresh=p.get("refresh_token");if(!access||!refresh)return null;history.replaceState(null,document.title,location.pathname+location.search);const{data,error}=await db.auth.setSession({access_token:access,refresh_token:refresh});if(error)throw error;return data.session;}
 const $=id=>document.getElementById(id),money=n=>"₦"+Number(n||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
 async function init(){
+ await acceptCentralSession();
  const {data:{session},error}=await db.auth.getSession();if(error)throw error;
  if(!session){location.href="https://one.orynqia.name.ng/auth.html?mode=login&return="+encodeURIComponent("https://clovenai.orynqia.name.ng/dashboard.html");return}
  const name=session.user.user_metadata?.full_name||session.user.email?.split("@")[0]||"Student";$("welcome").textContent="Welcome back, "+name+".";
