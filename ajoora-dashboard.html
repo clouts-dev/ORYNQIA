@@ -121,6 +121,7 @@ function renderActivity(){
 }
 async function boot(){
  await acceptCentralSession();
+ await acceptCentralSession();
  const {data:{session}}=await db.auth.getSession();
  if(!session){$('loginPanel').classList.remove('hide');document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.querySelector('.top').classList.add('hide');document.querySelector('.sidebar').classList.add('hide');const back=new URL(location.href);back.hash='';$('loginBtn').href='https://one.orynqia.name.ng/auth.html?return_to='+encodeURIComponent(back.href);return;}
  user=session.user;const name=user.user_metadata?.full_name||user.email?.split('@')[0]||'Member';
