@@ -786,20 +786,19 @@ async function loadMembershipStatus(){
   }
   setState('Checking plan…',null);
   try{
-    const lookup=sb.rpc('has_active_premium');
+    const lookup=sb.rpc('get_my_question_allowance');
     const result=await Promise.race([
       lookup,
       new Promise(resolve=>setTimeout(()=>resolve({timeout:true}),10000))
     ]);
-    if(result.timeout)throw new Error('The subscription check timed out. Please refresh and try again.');
+    if(result.timeout)throw new Error('The membership check timed out. Please refresh and try again.');
     if(result.error)throw result.error;
-    if(result.data===true){
-      setState('✦ Premium active','premium');
-      if(notice)notice.innerHTML='<b style="display:block;color:#ffe29a;margin-bottom:3px">ORYNQIA Premium active</b><span>Your shared Premium membership is active on CLOVEN AI.</span>';
-    }else{
-      setState('Free plan','free');
-      if(notice)notice.innerHTML='<b style="display:block;color:#ffe29a;margin-bottom:3px">ORYNQIA Free plan</b><span>You are currently on the Free plan. Upgrade once through ORYNQIA to unlock shared Premium benefits.</span>';
-    }
+    const plan=String(result.data?.plan||'free').toLowerCase();
+    const labels={free:'Free',student:'Student',premium:'Premium',pro:'Pro',annual:'Premium Annual'};
+    const label=labels[plan]||'Free';
+    const paid=plan!=='free';
+    setState(paid?'✦ '+label+' active':'Free plan',paid?'premium':'free');
+    if(notice)notice.innerHTML='<b style="display:block;color:#ffe29a;margin-bottom:3px">ORYNQIA '+label+' '+(paid?'active':'plan')+'</b><span>'+(paid?'Your '+label+' membership is active and shared across ORYNQIA, CBT and CLOVEN AI.':'You are currently on the Free plan. Upgrade once through ORYNQIA to unlock additional membership benefits.')+'</span>';
   }catch(error){
     console.error('CLOVEN membership lookup failed:',error);
     setState('Membership unavailable','error');
