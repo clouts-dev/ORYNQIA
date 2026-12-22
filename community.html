@@ -83,8 +83,10 @@ body.has-student-shell main.wrap>.empty{
 <script type="module">
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+async function acceptCentralSession(){const params=new URLSearchParams(location.hash.slice(1));const access=params.get('access_token'),refresh=params.get('refresh_token');if(!access||!refresh)return null;history.replaceState(null,document.title,location.pathname+location.search);const {data,error}=await db.auth.setSession({access_token:access,refresh_token:refresh});if(error)throw error;return data.session;}
+
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const {data:{session}}=await db.auth.getSession();if(!session)location.replace('./auth.html?return_to='+encodeURIComponent(location.href));
+await acceptCentralSession();const {data:{session}}=await db.auth.getSession();if(!session)location.replace('./auth.html?return_to='+encodeURIComponent(location.href));
 const user=session?.user;if(!user)throw new Error('Sign-in required');let currentGroup=null;
 const profileRes=await db.from('profiles').select('full_name').eq('id',user.id).maybeSingle();
 const displayName=profileRes.data?.full_name||user.email?.split('@')[0]||'Student';
