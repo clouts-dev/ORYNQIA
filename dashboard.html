@@ -392,6 +392,7 @@ async function bindAccountSettings(){
 async function init(){
  const {createClient}=await timed(import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'),'Loading account service',20000);
  db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const handoff=new URLSearchParams(location.hash.slice(1));const handoffAccess=handoff.get('access_token'),handoffRefresh=handoff.get('refresh_token');if(handoffAccess&&handoffRefresh){history.replaceState(null,document.title,location.pathname+location.search);const accepted=await db.auth.setSession({access_token:handoffAccess,refresh_token:handoffRefresh});if(accepted.error)throw accepted.error;}
  const auth=await timed(db.auth.getSession(),'Checking your sign-in',20000);
  user=auth.data?.session?.user;if(!user){location.href='https://one.orynqia.name.ng/auth.html';return}
  const referralCode=new URLSearchParams(location.search).get('ref');if(referralCode){try{const linked=await timed(db.functions.invoke('attach-referral',{body:{referral_code:referralCode}}),'Applying referral code',7000);if(linked.error)console.warn('Referral attribution:',linked.error.message);else{const clean=new URL(location.href);clean.searchParams.delete('ref');history.replaceState({},'',clean.href)}}catch(e){console.warn('Referral attribution skipped:',e.message)}}
