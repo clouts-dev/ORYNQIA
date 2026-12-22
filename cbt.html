@@ -214,10 +214,7 @@ async function loadQuestions(){
   questionAllowance=allowanceData||{plan:'free',question_limit:10,questions_remaining:10,unlimited:false};
   const initialRemainingAllowance=questionAllowance.unlimited?Infinity:Number(questionAllowance.questions_remaining??0);
   if(initialRemainingAllowance<=0){setStatus('You have used your '+String(questionAllowance.plan||'Free')+' membership question allowance. Upgrade your plan or wait for your allowance to renew.',true);$('start').disabled=false;return;}
-  isPremium=false;
-  const {data:subs,error:subError}=await db.from('subscriptions').select('status,starts_at,ends_at').eq('user_id',user.id).eq('status','active').limit(10);
-  if(!subError)isPremium=(subs||[]).some(s=>(!s.starts_at||new Date(s.starts_at)<=new Date())&&(!s.ends_at||new Date(s.ends_at)>new Date()));
-  else console.warn('Membership lookup:',subError.message);
+  isPremium=['student','premium','pro','annual'].includes(String(questionAllowance.plan||'free').toLowerCase());
   let query=db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,access_level,rights_status').eq('is_published',true).in('rights_status',['licensed','permission_granted','original','public_domain']).eq('exam',exam).in('subject',picked).order('year',{ascending:false}).limit(100);
   const requestedYear=$('questionYear').value;
   if(requestedYear&&!prescribed)query=query.eq('year',Number(requestedYear));
