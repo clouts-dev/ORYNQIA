@@ -1,4 +1,20 @@
 (()=>{'use strict';
+// Central one-time wallet activation gate for signed-in members.
+(async()=>{try{
+ const path=location.pathname.toLowerCase();
+ if(['/auth.html','/wallet.html','/wallet-return.html','/pricing.html'].includes(path))return;
+ const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+ const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError||!session)return;
+ const {data:wallet,error}=await db.from('wallet_accounts').select('activation_status,activated_at').eq('user_id',session.user.id).maybeSingle();
+ if(!error&&wallet?.activation_status==='active'&&wallet?.activated_at)return;
+ const returnUrl=location.href;
+ const target=new URL('https://one.orynqia.name.ng/wallet.html');target.searchParams.set('return',returnUrl);
+ target.hash=new URLSearchParams({access_token:session.access_token,refresh_token:session.refresh_token,token_type:'bearer'}).toString();
+ location.replace(target.href);
+ }catch(error){console.warn('ORYNQIA wallet activation check unavailable:',error)}})();
+
 const KEY='orynqia_tour_v2_homepage_seen';
 const path=location.pathname.toLowerCase();
 const isAI=/clovenai/.test(path);
