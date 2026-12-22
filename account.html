@@ -46,7 +46,7 @@ main{width:min(960px,calc(100% - 32px));margin:34px auto 60px}.intro{margin-bott
 </div></main><footer>© <span id="year"></span> ORYNQIA · One account across connected services.</footer>
 <script src="./assets/nigeria-location-data.js" defer></script><script type="module">
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 async function acceptCentralSession(client){const p=new URLSearchParams(location.hash.slice(1));const access=p.get('access_token'),refresh=p.get('refresh_token');if(!access||!refresh)return null;history.replaceState(null,document.title,location.pathname+location.search);const {data,error}=await client.auth.setSession({access_token:access,refresh_token:refresh});if(error)throw error;return data.session;}
 
 const $=id=>document.getElementById(id);let user=null;
