@@ -189,7 +189,7 @@ else{
  const admin=await db.from('user_roles').select('role').eq('user_id',user.id).eq('role','admin').maybeSingle();if(admin.data)document.getElementById('adminCard').hidden=false;
 }
 document.getElementById('year').textContent=new Date().getFullYear();
-document.getElementById('logout').addEventListener('click',async()=>{await db.auth.signOut();location.replace('./auth.html');});
+document.getElementById('logout').addEventListener('click',async()=>{await db.auth.signOut({scope:'global'});location.replace('https://one.orynqia.name.ng/auth.html?mode=login&return='+encodeURIComponent(location.origin+location.pathname));});
 document.getElementById('studentSearchForm')?.addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('studentSearchInput').value.trim();location.href='./question-bank.html'+(q?'?q='+encodeURIComponent(q):'')});
 </script><script src="./assets/orynqia-experience.js" defer></script><aside class="oq-companion" id="oqCompanion" aria-label="Your ORYNQIA guide"><span class="oq-mascot-face" aria-hidden="true">🌟</span><span><strong>Your ORYNQIA guide ✨</strong><small>One account, many opportunities. Explore your learning and business tools.</small></span><a href="./dashboard.html">Study dashboard ↗</a><button type="button" aria-label="Close companion" onclick="document.getElementById('oqCompanion')?.remove()">×</button></aside>
 <script id="oq-dashboard-controls">
