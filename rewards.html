@@ -25,7 +25,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(24,184,200,.35)!i
 </style>
 </head><body>
 <header class="top"><a class="brand" href="./dashboard.html">ORYNQIA</a><nav><a href="./dashboard.html">Dashboard</a>　<a href="./payment-history.html">Payments</a></nav></header>
-<main class="wrap"><section class="hero"><div class="muted">ORYNQIA REWARDS</div><h1>Refer. Learn. Earn.</h1><p>Invite friends to learn with ORYNQIA. Earn rewards when people you directly refer make eligible, verified paid-plan purchases. Signing up is free. To use connected ORYNQIA services and withdraw referral earnings, activate your ORYNQIA account once with at least ₦1,000 in wallet funding. The money is credited to your wallet.</p></section>
+<main class="wrap"><section class="hero"><div class="muted">ORYNQIA REWARDS</div><h1>Refer. Learn. Earn.</h1><p>Invite friends to learn with ORYNQIA. Earn rewards when people you directly refer make eligible, verified paid-plan purchases. Signing up is free. To join the referral rewards programme and withdraw earnings, activate your ORYNQIA account once with at least ₦1,000 in wallet funding. The money is credited to your wallet.</p></section>
 <section class="stats"><div class="stat"><span>Direct referrals</span><strong id="refCount">—</strong></div><div class="stat"><span>Total commissions</span><strong id="totalEarned">₦0</strong></div><div class="stat"><span>Approved balance</span><strong id="available">₦0</strong></div><div class="stat"><span>Pending commissions</span><strong id="pending">₦0</strong></div></section>
 <section class="panel"><h2>Your personal referral link</h2><p class="muted">Share this link with friends. Referral attribution is attached to the first valid signup and cannot be changed later.</p><div class="share"><input id="refLink" readonly placeholder="Generating your personal link…"><button class="btn" id="copy">Copy link</button></div><div id="linkStatus" class="status">Preparing your referral code…</div></section>
 <section class="panel"><h2>Your rewards activity</h2><div id="activity" class="empty">Loading referral activity…</div></section>
@@ -80,6 +80,9 @@ async function init(){
  await acceptCentralSession(db);const {data:{session}}=await db.auth.getSession();
  if(!session){location.href="./auth.html?return="+encodeURIComponent(location.pathname+location.search);return}
  user=session.user;
+ const wallet=await db.from("wallet_accounts").select("activation_status,activated_at").eq("user_id",user.id).maybeSingle();
+ if(wallet.error)throw wallet.error;
+ if(wallet.data?.activation_status!=="active"||!wallet.data?.activated_at){const gate=new URL("https://one.orynqia.name.ng/wallet.html");gate.searchParams.set("return","https://orynqia.name.ng/rewards.html");location.href=gate.href;return;}
  const codeRow=await db.from("referral_profiles").select("referral_code").eq("user_id",user.id).maybeSingle();
  if(codeRow.error)throw codeRow.error;
  let code=codeRow.data?.referral_code;
