@@ -11,7 +11,7 @@ async function acceptCentralSession(client){const p=new URLSearchParams(location
 const params=new URLSearchParams(location.search);
 const reference=params.get("reference")||params.get("trxref");
 const mark=document.getElementById("mark"),title=document.getElementById("title"),message=document.getElementById("message"),actions=document.getElementById("actions"),referenceBox=document.getElementById("reference");
-function fail(text){mark.className="mark fail";mark.textContent="!";title.textContent="We couldn't confirm the payment";message.textContent=text;actions.hidden=false;actions.querySelector("a").href="./auth.html?mode=login&return="+encodeURIComponent(location.origin+"/payment-return.html"+location.search);referenceBox.textContent=reference?"Payment reference: "+reference:"";}
+function fail(text){mark.className="mark fail";mark.textContent="!";title.textContent="We couldn't confirm the payment";message.textContent=text;actions.hidden=false;actions.querySelector("a").href="https://one.orynqia.name.ng/auth.html?mode=login&return="+encodeURIComponent(location.origin+"/payment-return.html"+location.search);referenceBox.textContent=reference?"Payment reference: "+reference:"";}
 (async()=>{
  if(!reference){mark.className="mark wait";mark.textContent="i";title.textContent="No payment to verify";message.textContent="This page is used after you return from Paystack checkout. You opened it without a transaction reference, so there is no payment to check. If you have not made a payment, nothing is wrong.";actions.hidden=false;actions.querySelector("a").href="https://dashboard.orynqia.name.ng/";referenceBox.textContent="";return;}
  referenceBox.textContent="Payment reference: "+reference;
