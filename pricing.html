@@ -97,6 +97,20 @@ function showStatus(message, isError = false) {
   statusBox.style.color = "#111";
 }
 async function getAccessToken() {
+  // ONE transfers the authenticated session to this subdomain in the URL fragment.
+  // Accept it here because browser storage is isolated between subdomains.
+  const hash = new URLSearchParams(window.location.hash.slice(1));
+  const accessToken = hash.get("access_token");
+  const refreshToken = hash.get("refresh_token");
+  if (accessToken && refreshToken) {
+    const { data, error } = await supabase.auth.setSession({
+      access_token: accessToken,
+      refresh_token: refreshToken
+    });
+    if (error) throw error;
+    window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+    return data.session;
+  }
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
   if (!data.session) throw new Error("Please sign in with your ORYNQIA account before subscribing.");
