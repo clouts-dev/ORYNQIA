@@ -45,10 +45,12 @@ main{width:min(960px,calc(100% - 32px));margin:34px auto 60px}.intro{margin-bott
 <script src="./assets/nigeria-location-data.js" defer></script><script type="module">
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+async function acceptCentralSession(client){const p=new URLSearchParams(location.hash.slice(1));const access=p.get('access_token'),refresh=p.get('refresh_token');if(!access||!refresh)return null;history.replaceState(null,document.title,location.pathname+location.search);const {data,error}=await client.auth.setSession({access_token:access,refresh_token:refresh});if(error)throw error;return data.session;}
+
 const $=id=>document.getElementById(id);let user=null;
 function message(text,type=''){const el=$('message');el.textContent=text;el.className='message '+type;el.style.display='block'}
 function value(id){return $(id).value.trim()}
-async function loadProfile(){const{data:{user:current},error:authError}=await db.auth.getUser();if(authError||!current){location.replace('./auth.html?return_to='+encodeURIComponent(location.origin+'/account.html'));return}user=current;
+async function loadProfile(){await acceptCentralSession(db);const{data:{user:current},error:authError}=await db.auth.getUser();if(authError||!current){location.replace('./auth.html?return_to='+encodeURIComponent(location.origin+'/account.html'));return}user=current;
 $('accountEmail').textContent=user.email||'Signed in';$('accountCreated').textContent='Account created '+new Date(user.created_at).toLocaleDateString();$('emailState').textContent=user.email_confirmed_at?'Email verified':'Email not yet verified';$('resendVerify').style.display=user.email_confirmed_at?'none':'inline-block';
 const{data,error}=await db.from('profiles').select('full_name,username,phone,institution,study_level,target_exam,bio').eq('id',user.id).maybeSingle();if(error)throw error;
 const p=data||{};$('fullName').value=p.full_name||user.user_metadata?.full_name||'';$('username').value=p.username||'';$('phone').value=p.phone||'';$('institution').value=p.institution||'';$('studyLevel').value=p.study_level||'';$('targetExam').value=p.target_exam||'';$('bio').value=p.bio||''}
