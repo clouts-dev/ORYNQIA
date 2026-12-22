@@ -85,6 +85,8 @@ async function init(){
  if(wallet.data?.activation_status!=="active"||!wallet.data?.activated_at){const gate=new URL("https://one.orynqia.name.ng/wallet.html");gate.searchParams.set("return","https://host.orynqia.name.ng/");location.href=gate.href;return;}
  const codeRow=await db.from("referral_profiles").select("referral_code").eq("user_id",user.id).maybeSingle();
  if(codeRow.error)throw codeRow.error;
+ const incomingCode=new URLSearchParams(location.search).get("ref");
+ if(incomingCode){const linked=await db.functions.invoke("attach-referral",{body:{referral_code:incomingCode}});if(linked.error)throw new Error("Referral link could not be attached: "+linked.error.message);}
  let code=codeRow.data?.referral_code;
  if(!code){code="ORY"+crypto.randomUUID().replace(/-/g,"").slice(0,10).toUpperCase();const made=await db.from("referral_profiles").insert({user_id:user.id,referral_code:code});if(made.error)throw made.error}
  const shareUrl=new URL("https://one.orynqia.name.ng/auth.html");shareUrl.searchParams.set("ref",code);shareUrl.searchParams.set("return","https://host.orynqia.name.ng/?ref="+code);
