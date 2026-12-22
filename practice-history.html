@@ -41,11 +41,14 @@ body.has-student-shell{padding-top:68px!important;background:#050817!important;c
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF');
+async function acceptCentralSession(client){const p=new URLSearchParams(location.hash.slice(1));const access=p.get('access_token'),refresh=p.get('refresh_token');if(!access||!refresh)return null;history.replaceState(null,document.title,location.pathname+location.search);const {data,error}=await client.auth.setSession({access_token:access,refresh_token:refresh});if(error)throw error;return data.session;}
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=s=>s?new Date(s).toLocaleString():'Date unavailable';
 let attempts=[];
 async function init(){
+  await acceptCentralSession(db);
  try{
   const {data:{user},error:authError}=await db.auth.getUser();
   if(authError)throw authError;
