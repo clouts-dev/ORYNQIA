@@ -187,9 +187,10 @@ function offlineQuestionCacheKey(exam,subjects,mode){
 async function loadQuestions(){
  const mode=$('practiceMode').value;
  const prescribed=mode==='wounds';
- const picked=prescribed?['Literature-in-English']:selectedSubjects();
+ const picked=prescribed?['Literature-in-English']:(mode==='single'?[$('subject1').value||streams[$('stream').value][0]]:selectedSubjects());
  const required=mode==='single'?1:4;
- if(!prescribed&&(picked.length!==required||(mode==='general'&&new Set(picked).size!==4))){setStatus(mode==='single'?'Please choose one subject.':'Please choose four different subjects from your academic stream.',true);return;}
+ if(mode==='single'&&!prescribed&&!$('subject1').value){$('subject1').value=picked[0];}
+ if(!prescribed&&(picked.length!==required||(mode==='general'&&new Set(picked).size!==4))){setStatus(mode==='single'?'Select one subject from Subject 1, then start again.':'Choose four different subjects from your academic stream before starting.',true);return;}
  activeSubjects=picked;
  if(prescribed)$('exam').value='JAMB UTME';
  if(prescribed)$('questionYear').value='2026';
