@@ -3,6 +3,7 @@
 (async()=>{try{
  const path=location.pathname.toLowerCase();
  if(['/auth.html','/wallet.html','/wallet-return.html','/pricing.html'].includes(path))return;
+ if(location.hostname==='clovenai.orynqia.name.ng'&&path==='/dashboard.html')return;
  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
  const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
  const {data:{session},error:sessionError}=await db.auth.getSession();
