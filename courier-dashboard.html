@@ -152,4 +152,5 @@ async function init(){
 }
 init().catch(e=>{root.innerHTML='<div class="panel"><div class="notice error">'+esc(e.message||'Unable to load delivery workspace.')+'</div><a class="btn secondary" href="'+loginUrl+'">Sign in again</a></div>';});
 </script>
+<script type="module" src="/session-timeout.js"></script>
 </body></html>
