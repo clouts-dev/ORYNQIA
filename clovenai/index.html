@@ -839,7 +839,7 @@ logoutButton.addEventListener('click',async()=>{
   try{
     const {error}=await sb.auth.signOut({scope:'local'});
     if(error)throw error;
-    const returnUrl=encodeURIComponent('https://clovenai.orynqia.name.ng/clovenai/');
+    const returnUrl=encodeURIComponent('https://clovenai.orynqia.name.ng/dashboard.html');
     location.replace('https://orynqia.name.ng/auth.html?return='+returnUrl+'&mode=login');
   }catch(error){
     chatFine.textContent='Could not sign out: '+(error.message||'Please try again.');
