@@ -75,4 +75,4 @@ footer{background:#07172b;color:white;padding:48px 0 22px}.footgrid{display:grid
 <script>
 const menu=document.getElementById('menuBtn'),links=document.getElementById('navLinks');menu.addEventListener('click',()=>{const open=links.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'×':'☰'});links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.textContent='☰'}));document.getElementById('year').textContent=new Date().getFullYear();document.getElementById('atlasSearch').addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('atlasQuery').value.trim();if(q)location.href='https://atlas.orynqia.name.ng/?q='+encodeURIComponent(q)});
 </script>
-</body></html>
+<script src="./assets/orynqia-experience.js" defer></script></body></html>
