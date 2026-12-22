@@ -8,6 +8,7 @@ const SUPABASE_KEY = "sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF";
 const IDLE_LIMIT = 15 * 60 * 1000;
 const WARNING_WINDOW = 60 * 1000;
 const ACTIVITY_KEY = "orynqia_dashboard_last_activity_v1";
+const ACTIVITY_COOKIE = "orynqia_dashboard_last_activity";
 const LOGIN_URL = "https://one.orynqia.name.ng/auth.html?mode=login";
 const client = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
@@ -15,13 +16,14 @@ const client = createClient(SUPABASE_URL, SUPABASE_KEY, {
 let active = false, warning = null, tick = null, lastWrite = 0, signingOut = false;
 const now = () => Date.now();
 const readActivity = () => {
-  try { return Number(localStorage.getItem(ACTIVITY_KEY)) || now(); } catch { return now(); }
+  try { const m = document.cookie.match(new RegExp("(?:^|; )" + ACTIVITY_COOKIE + "=([^;]*)")); const shared = m ? Number(decodeURIComponent(m[1])) : 0; return shared || Number(localStorage.getItem(ACTIVITY_KEY)) || now(); } catch { return now(); }
 };
 const writeActivity = (force = false) => {
   const t = now();
   if (!force && t - lastWrite < 4000) return;
   lastWrite = t;
   try { localStorage.setItem(ACTIVITY_KEY, String(t)); } catch {}
+  try { document.cookie = ACTIVITY_COOKIE + "=" + t + "; Domain=.orynqia.name.ng; Path=/; Max-Age=86400; SameSite=Lax; Secure"; } catch {}
 };
 function buildWarning() {
   if (warning) return warning;
