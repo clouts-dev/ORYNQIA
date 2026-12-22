@@ -52,26 +52,27 @@ function showWarning(remaining) {
   if (count) count.textContent = String(Math.max(0, Math.ceil(remaining / 1000)));
 }
 function hideWarning() { if (warning) warning.hidden = true; }
+function checkIdle() {
+  if (!active || signingOut) return;
+  const idle = now() - readActivity();
+  if (idle >= IDLE_LIMIT) signOut();
+  else if (idle >= IDLE_LIMIT - WARNING_WINDOW) showWarning(IDLE_LIMIT - idle);
+  else hideWarning();
+}
 function start() {
   if (active) return;
   active = true;
   writeActivity(true);
   const activity = () => { if (!active) return; writeActivity(); hideWarning(); };
   ["pointerdown","keydown","touchstart","scroll","click"].forEach(ev => window.addEventListener(ev, activity, { passive: true }));
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) activity(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkIdle(); });
   window.addEventListener("storage", e => { if (e.key === ACTIVITY_KEY) hideWarning(); });
   try {
     const channel = new BroadcastChannel("orynqia-dashboard-activity");
     ["pointerdown","keydown","touchstart","scroll","click"].forEach(ev => window.addEventListener(ev, () => channel.postMessage({ type: "activity", at: now() }), { passive: true }));
     channel.onmessage = e => { if (e.data?.type === "activity") { writeActivity(true); hideWarning(); } };
   } catch {}
-  tick = setInterval(() => {
-    if (!active || document.hidden) return;
-    const idle = now() - readActivity();
-    if (idle >= IDLE_LIMIT) signOut();
-    else if (idle >= IDLE_LIMIT - WARNING_WINDOW) showWarning(IDLE_LIMIT - idle);
-    else hideWarning();
-  }, 1000);
+  tick = setInterval(checkIdle, 1000);
 }
 client.auth.onAuthStateChange((event, session) => {
   if (session?.user) start();
