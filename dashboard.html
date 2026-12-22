@@ -301,7 +301,7 @@ main.wrap,body>main{margin:0 0 0 224px!important;width:calc(100% - 224px)!import
 <main><a class="student-brand-banner" href="./ecosystem.html"><img src="./assets/orynqia-social-preview.svg" alt="ORYNQIA — Learn, Build, Grow. Explore exam preparation, AI learning and digital services." width="1200" height="630"><span><b>ORYNQIA</b><small>Learn · Build · Grow</small></span><strong>Explore the ORYNQIA ecosystem ↗</strong></a><style>.student-brand-banner{display:flex;align-items:center;gap:18px;position:relative;margin:0 0 18px;padding:10px 15px;border-radius:16px;background:#07183e;color:white;overflow:hidden;min-height:108px}.student-brand-banner img{width:180px;height:95px;object-fit:cover;object-position:left center;border-radius:10px}.student-brand-banner span{display:grid;gap:5px}.student-brand-banner span b{font-size:1.15rem}.student-brand-banner span small{color:#c9ddff}.student-brand-banner strong{margin-left:auto;background:#f4c542;color:#06143b;padding:11px 15px;border-radius:999px;font-size:.8rem}@media(max-width:650px){.student-brand-banner{flex-wrap:wrap}.student-brand-banner img{width:100%;height:auto;max-height:130px}.student-brand-banner strong{margin:0}}</style><div class="content" id="app"><div class="notice"><span class="notice-icon">i</span>Loading your ORYNQIA learning space…</div></div></main>
 <script>
 /* Dashboard watchdog: surface script/network failures instead of leaving an endless loader. */
-(()=>{const app=document.getElementById('app');if(!app)return;let finished=false;const fail=(message)=>{if(finished||!app.textContent.includes('Loading your ORYNQIA learning space'))return;finished=true;app.innerHTML='<div class="notice error"><span class="notice-icon">!</span><div><b>Your learning space could not finish loading.</b><p>'+String(message||'The dashboard service did not respond.').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><p>Check your internet connection, then retry. Your account and saved practice history are not affected.</p><button class="btn" type="button" onclick="location.reload()">Retry dashboard</button> <a class="btn secondary" href="./auth.html">Sign in again</a></div></div>';};window.addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')fail('A dashboard script could not be loaded. Please retry.');},{capture:true});window.addEventListener('unhandledrejection',e=>{console.error('ORYNQIA dashboard startup:',e.reason);});setTimeout(()=>fail('Dashboard startup took too long. Please retry.'),12000);})();
+(()=>{const app=document.getElementById('app');if(!app)return;let finished=false;const fail=(message)=>{if(finished||!app.textContent.includes('Loading your ORYNQIA learning space'))return;finished=true;app.innerHTML='<div class="notice error"><span class="notice-icon">!</span><div><b>Your learning space could not finish loading.</b><p>'+String(message||'The dashboard service did not respond.').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><p>Check your internet connection, then retry. Your account and saved practice history are not affected.</p><button class="btn" type="button" onclick="location.reload()">Retry dashboard</button> <a class="btn secondary" href="./auth.html">Sign in again</a></div></div>';};window.addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')fail('A dashboard script could not be loaded. Please retry.');},{capture:true});window.addEventListener('unhandledrejection',e=>{console.error('ORYNQIA dashboard startup:',e.reason);});setTimeout(()=>fail('Dashboard startup is taking longer than expected. Your saved account and practice data remain safe. Please retry; if this continues, contact support.'),60000);})();
 </script>
 <script type="module">
 const app=document.getElementById('app');
@@ -390,20 +390,22 @@ async function bindAccountSettings(){
 }
 
 async function init(){
- const {createClient}=await timed(import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'),'Loading account service',12000);
+ const {createClient}=await timed(import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'),'Loading account service',20000);
  db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- const auth=await timed(db.auth.getSession(),'Checking your sign-in',12000);
+ const auth=await timed(db.auth.getSession(),'Checking your sign-in',20000);
  user=auth.data?.session?.user;if(!user){location.href='./auth.html';return}
  const referralCode=new URLSearchParams(location.search).get('ref');if(referralCode){try{const linked=await timed(db.functions.invoke('attach-referral',{body:{referral_code:referralCode}}),'Applying referral code',7000);if(linked.error)console.warn('Referral attribution:',linked.error.message);else{const clean=new URL(location.href);clean.searchParams.delete('ref');history.replaceState({},'',clean.href)}}catch(e){console.warn('Referral attribution skipped:',e.message)}}
- const roleCheck=await timed(db.from('user_roles').select('role').eq('user_id',user.id),'Checking account permissions',9000).catch(e=>({data:[],error:e}));if(roleCheck.error)console.warn('Role lookup:',roleCheck.error.message);roles=(roleCheck.data||[]).map(x=>x.role);isAdmin=roles.includes('admin');
- const safeQuery=(promise,label)=>timed(promise,label,10000).catch(error=>({data:null,error}));
- const [p,h,s,m,entitlement]=await Promise.all([
+ const safeQuery=(promise,label)=>timed(promise,label,12000).catch(error=>({data:null,error}));
+ const [p,h,s,m,entitlement,roleCheck]=await Promise.all([
   safeQuery(db.from('profiles').select('*').eq('id',user.id).maybeSingle(),'Loading your profile'),
   safeQuery(db.from('practice_attempts').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),'Loading practice history'),
   safeQuery(db.from('subscriptions').select('status,starts_at,ends_at,plan_name').eq('user_id',user.id).order('ends_at',{ascending:false}).limit(10),'Loading membership history'),
   safeQuery(db.from('study_materials').select('id,title,exam,subject,year,is_premium,file_path').eq('published',true).order('created_at',{ascending:false}).limit(50),'Loading study materials'),
-  safeQuery(db.rpc('has_active_premium'),'Checking shared Premium entitlement')
+  safeQuery(db.rpc('has_active_premium'),'Checking shared Premium entitlement'),
+  safeQuery(db.from('user_roles').select('role').eq('user_id',user.id),'Checking account permissions')
  ]);
+ if(roleCheck.error)console.warn('Role lookup:',roleCheck.error.message);
+ roles=(roleCheck.data||[]).map(x=>x.role);isAdmin=roles.includes('admin');
  if(p.error)console.warn('Profile:',p.error.message);if(h.error)console.warn('History:',h.error.message);if(s.error)console.warn('Subscription history:',s.error.message);if(m.error)console.warn('Materials:',m.error.message);if(entitlement.error)console.warn('Shared entitlement:',entitlement.error.message);
  profile=p.data||null;attempts=h.data||[];materials=m.data||[];
  latestSubscription=(s.data||[]).slice().sort((a,b)=>new Date(b.ends_at||b.starts_at||0)-new Date(a.ends_at||a.starts_at||0))[0]||null;
