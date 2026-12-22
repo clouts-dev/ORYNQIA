@@ -14,6 +14,7 @@ import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2
 const db=createClient("https://mekiuquhbnorwigijsqa.supabase.co","sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id),money=n=>"₦"+(Number(n||0)/100).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
 async function start(){
+ const handoff=new URLSearchParams(location.hash.slice(1)),access=handoff.get("access_token"),refresh=handoff.get("refresh_token");if(access&&refresh){history.replaceState(null,document.title,location.pathname+location.search);const {error}=await db.auth.setSession({access_token:access,refresh_token:refresh});if(error)throw error;}
  const {data:{session},error}=await db.auth.getSession();if(error)throw error;
  if(!session){const back=location.origin+"/wallet.html";location.replace("https://one.orynqia.name.ng/auth.html?return="+encodeURIComponent(back));return;}
  const {data:account,error:accountError}=await db.from("wallet_accounts").select("balance_kobo,activation_status,activated_at").eq("user_id",session.user.id).maybeSingle();
