@@ -44,7 +44,8 @@ async function signOut() {
   if (signingOut) return;
   signingOut = true;
   if (tick) clearInterval(tick);
-  try { await client.auth.signOut({ scope: "local" }); } catch (e) { console.warn("ORYNQIA idle sign-out:", e); }
+  try { await client.auth.signOut({ scope: "global" }); } catch (e) { console.warn("ORYNQIA idle sign-out:", e); }
+  try { document.cookie = ACTIVITY_COOKIE + "=; Domain=.orynqia.name.ng; Path=/; Max-Age=0; SameSite=Lax; Secure"; } catch {}
   location.replace(loginUrl());
 }
 function showWarning(remaining) {
@@ -78,7 +79,7 @@ function start() {
 }
 client.auth.onAuthStateChange((event, session) => {
   if (session?.user) start();
-  if (event === "SIGNED_OUT" && active && !signingOut) location.replace(LOGIN_URL);
+  if (event === "SIGNED_OUT" && active && !signingOut) location.replace(loginUrl());
 });
 client.auth.getSession().then(({ data, error }) => {
   if (!error && data?.session?.user) start();
