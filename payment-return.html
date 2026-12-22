@@ -22,7 +22,7 @@ function fail(text){mark.className="mark fail";mark.textContent="!";title.textCo
   const {data,error}=await supabase.functions.invoke("verify-payment",{body:{reference}});
   if(error)throw error;
   if(!data?.success||!data?.verified)throw new Error(data?.error||data?.message||"Paystack has not confirmed this transaction yet.");
-  mark.className="mark";mark.textContent="✓";title.textContent="Payment successful!";message.textContent="Your Premium membership has been verified and activated. You can now continue to your ORYNQIA dashboard.";actions.hidden=false;
+  mark.className="mark";mark.textContent="✓";title.textContent="Payment successful!";message.textContent="Your membership has been verified and activated. You can now continue to your ORYNQIA dashboard.";actions.hidden=false;
   setTimeout(()=>location.replace("./dashboard.html?payment=success"),3200);
  }catch(error){fail(error?.message||"We could not verify this payment. Please contact support with the reference shown above if you were charged.");}
 })();
