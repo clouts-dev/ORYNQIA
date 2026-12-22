@@ -27,6 +27,8 @@
 <script type="module">
 import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const db=createClient("https://mekiuquhbnorwigijsqa.supabase.co","sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF");
+async function acceptCentralSession(client){const p=new URLSearchParams(location.hash.slice(1));const access=p.get('access_token'),refresh=p.get('refresh_token');if(!access||!refresh)return null;history.replaceState(null,document.title,location.pathname+location.search);const {data,error}=await client.auth.setSession({access_token:access,refresh_token:refresh});if(error)throw error;return data.session;}
+
 const $=id=>document.getElementById(id),fmt=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",minimumFractionDigits:2}).format(Number(k||0)/100),dt=v=>v?new Date(v).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"}):"—";
 function set(id,value){$(id).textContent=value??"—"}
 let record=null,customerName="ORYNQIA customer",jpgDataUrl=null;
@@ -38,7 +40,7 @@ async function makeJpg(){
 }
 function saveJpg(data){const a=document.createElement("a");a.href=data;a.download=(record?.receipt_number||"ORYNQIA-receipt")+".jpg";document.body.appendChild(a);a.click();a.remove()}
 (async()=>{
- const {data:{session},error:authErr}=await db.auth.getSession();if(authErr)throw authErr;
+ await acceptCentralSession(db);const {data:{session},error:authErr}=await db.auth.getSession();if(authErr)throw authErr;
  if(!session){$("status").textContent="Please sign in to view this receipt.";return}
  const id=new URLSearchParams(location.search).get("id");if(!id||!/^[0-9a-f-]{36}$/i.test(id)){$("status").textContent="A valid payment receipt was not specified.";return}
  const {data:p,error}=await db.from("payments").select("id,receipt_number,paystack_reference,amount_kobo,paid_amount_kobo,gateway_fee_kobo,currency,plan,status,created_at,paid_at,verified_at,gateway_channel,paystack_transaction_id").eq("id",id).maybeSingle();
