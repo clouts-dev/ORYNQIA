@@ -431,7 +431,7 @@ async function init(){
  premium=entitlement.data===true;render();
 }
 document.getElementById('accountTopNav').addEventListener('click',()=>{document.getElementById('account')?.scrollIntoView({behavior:'smooth',block:'start'});});
-document.getElementById('logout').addEventListener('click',async()=>{if(db)await db.auth.signOut({scope:'local'});location.href='https://one.orynqia.name.ng/auth.html'});
+document.getElementById('logout').addEventListener('click',async()=>{if(db)await db.auth.signOut({scope:'global'});location.href='https://one.orynqia.name.ng/auth.html?mode=login&return='+encodeURIComponent('https://dashboard.orynqia.name.ng/');});
 document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('searchInput').value.trim();location.href='./question-bank.html'+(q?'?q='+encodeURIComponent(q):'')});
 init().catch(e=>showError(e?.message||'An unexpected error occurred. Please try again.'));
 function showCookieBanner(){const el=document.getElementById('cookieBanner');if(el)el.style.display='block'}
