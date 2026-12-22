@@ -788,7 +788,7 @@ async function loadMembershipStatus(){
     if(error)throw error;
     const {data:pending,error:pendingError}=await sb.from('product_entitlements')
       .select('plan_code,plan_name,ends_at')
-      .eq('product_code','cloven_ai').eq('status','pending_approval').eq('approval_status','pending')
+      .eq('product_code','cloven_ai').eq('status','pending').eq('approval_status','pending')
       .gt('ends_at',now).order('created_at',{ascending:false}).limit(1).maybeSingle();
     if(pendingError)throw pendingError;
     const paid=Boolean(data),approvalPending=Boolean(pending);
