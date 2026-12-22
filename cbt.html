@@ -199,28 +199,51 @@ async function loadQuestions(){
  let valid=[],offlineMode=false;
  try{
   if(!navigator.onLine)throw new Error('Device is offline.');
-  await acceptCentralSession();const {data:{user},error:authError}=await db.auth.getUser();
-  if(authError)throw authError;
-  isPremium=false;
-  if(user){
-   const {data:subs,error:subError}=await db.from('subscriptions').select('status,starts_at,ends_at').eq('user_id',user.id).eq('status','active').limit(10);
-   if(subError)throw subError;
-   isPremium=(subs||[]).some(s=>(!s.starts_at||new Date(s.starts_at)<=new Date())&&(!s.ends_at||new Date(s.ends_at)>new Date()));
+  await acceptCentralSession();
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session){
+   const returnTo=location.href.split('#')[0];
+   location.href='https://one.orynqia.name.ng/auth.html?mode=login&return_to='+encodeURIComponent(returnTo);
+   return;
   }
+  const user=session.user;
+  isPremium=false;
+  const {data:subs,error:subError}=await db.from('subscriptions').select('status,starts_at,ends_at').eq('user_id',user.id).eq('status','active').limit(10);
+  if(!subError)isPremium=(subs||[]).some(s=>(!s.starts_at||new Date(s.starts_at)<=new Date())&&(!s.ends_at||new Date(s.ends_at)>new Date()));
+  else console.warn('Membership lookup:',subError.message);
+  let alocMessage='';
   let query=db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,access_level,rights_status').eq('is_published',true).in('rights_status',['licensed','permission_granted','original','public_domain']).eq('exam',exam).in('subject',picked).order('year',{ascending:false}).limit(100);
   const requestedYear=$('questionYear').value;
   if(requestedYear&&!prescribed)query=query.eq('year',Number(requestedYear));
   if(prescribed)query=query.eq('year',2027).eq('subject','Literature-in-English');
   const {data,error}=await query;
-  if(error)throw error;
+  if(error)console.warn('Local question bank lookup:',error.message);
   valid=(data||[]).map(q=>{
    const optionPairs=[q.option_a,q.option_b,q.option_c,q.option_d,q.option_e]
     .map((value,index)=>({value,index}))
     .filter(x=>x.value!==null&&x.value!==undefined&&String(x.value).trim()!=='');
    const originalAnswer=correctIndex(q.correct_option);
    const answer=optionPairs.findIndex(x=>x.index===originalAnswer);
-   return {...q,options:optionPairs.map(x=>x.value),answer};
+   return {...q,options:optionPairs.map(x=>x.value),answer,source:'ORYNQIA'};
   }).filter(q=>q.question_text&&q.answer>=0&&q.options.length>=2);
+  // ALOC historical questions are fetched server-side; its API key never reaches the browser.
+  // Do not persist ALOC content in the permanent offline question pack.
+  if(!prescribed){
+   const alocResults=await Promise.all(picked.map(async subject=>{
+    const {data,error}=await db.functions.invoke('aloc-questions',{body:{exam,subject,year:requestedYear||undefined,limit:15}});
+    if(error){alocMessage=error.message||'ALOC request failed';console.warn('ALOC question feed:',subject,alocMessage);return [];}
+    if(data?.error){alocMessage=data.message||data.error;console.warn('ALOC question feed:',subject,alocMessage);return [];}
+    return (data?.questions||[]).map(q=>{
+     const optionPairs=[q.option_a,q.option_b,q.option_c,q.option_d,q.option_e]
+      .map((value,index)=>({value,index})).filter(x=>x.value!==null&&x.value!==undefined&&String(x.value).trim()!=='');
+     const answer=optionPairs.findIndex(x=>x.index===correctIndex(q.correct_option));
+     return {...q,id:'aloc:'+String(q.id||crypto.randomUUID()),options:optionPairs.map(x=>x.value),answer,source:'ALOC',access_level:'free',rights_status:'licensed'};
+    }).filter(q=>q.question_text&&q.answer>=0&&q.options.length>=2);
+   }));
+   const seen=new Set(valid.map(q=>(String(q.question_text).trim().toLowerCase())));
+   for(const batch of alocResults)for(const q of batch){const key=String(q.question_text).trim().toLowerCase();if(!seen.has(key)){valid.push(q);seen.add(key);}}
+  }
   // Keep the free tier and offline packs strictly limited to free questions.
   // Wounds to Wings gives free accounts a 10-question preview; Premium accounts
   // can use the full set allowed by the database subscription policy.
@@ -228,7 +251,7 @@ async function loadQuestions(){
    valid=valid.filter(q=>q.access_level==='free');
    if(prescribed)valid=valid.slice(0,10);
   }
-  const offlineEligible=valid.filter(q=>q.access_level==='free'&&['original','public_domain'].includes(q.rights_status));
+  const offlineEligible=valid.filter(q=>q.source!=='ALOC'&&q.access_level==='free'&&['original','public_domain'].includes(q.rights_status));
   if(offlineEligible.length){
    try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:new Date().toISOString(),questions:offlineEligible}));}catch(e){console.warn('Could not save offline question pack:',e.message);}
   }
@@ -240,12 +263,12 @@ async function loadQuestions(){
    }else throw err;
   }catch(cacheError){setStatus('We could not load questions online, and no saved offline question pack is available for this selection. Connect to the internet and load these questions once first. '+(err.message||''),true);$('start').disabled=false;return;}
  }
- if(!valid.length){setStatus(prescribed?'No eligible Wounds to Wings questions are available for this account yet.':'No published, rights-cleared questions are available for this exam and subject combination yet.',true);$('start').disabled=false;return;}
+ if(!valid.length){setStatus(prescribed?'No eligible Wounds to Wings questions are available for this account yet.':(alocMessage?'ALOC could not provide questions: '+alocMessage:'No published, rights-cleared questions are available for this exam and subject combination yet.'),true);$('start').disabled=false;return;}
  questions=shuffle(valid);current=0;answers={};finished=false;remaining=Number($('duration').value)*60;examStartedAt=new Date();
  $('setup').style.display='none';$('result').style.display='none';$('examArea').style.display='grid';
  $('examTitle').textContent=exam+' · '+(prescribed?'Wounds to Wings — Literature-in-English':picked.join(', '));
  if(offlineMode)setStatus('Offline practice is active. These free original/public-domain questions were saved on this device. Your score is saved locally; cloud syncing requires you to reconnect.');
- else setStatus(prescribed?(isPremium?'Premium access: all available Wounds to Wings questions loaded.':'Free access: your available Wounds to Wings preview questions are loaded.'):'');
+ else setStatus(prescribed?(isPremium?'Premium access: all available Wounds to Wings questions loaded.':'Free access: your available Wounds to Wings preview questions are loaded.'):(valid.some(q=>q.source==='ALOC')?'Questions loaded from ORYNQIA and the licensed ALOC historical archive.':'Questions loaded from ORYNQIA question bank.'));
  render();updateTimer();clock=setInterval(tick,1000);window.scrollTo(0,0);$('start').disabled=false;
 }
 function render(){const q=questions[current];$('progress').textContent='Question '+(current+1)+' of '+questions.length+' · '+q.subject+' · '+q.year;$('question').innerHTML='<div class="qtext">'+(current+1)+'. '+escapeHtml(q.question_text)+'</div>'+q.options.map((v,i)=>'<label class="option"><input type="radio" name="answer" value="'+i+'" '+(answers[current]===i?'checked':'')+'><span><b>'+String.fromCharCode(65+i)+'.</b> '+escapeHtml(v)+'</span></label>').join('');document.querySelectorAll('input[name="answer"]').forEach(el=>el.addEventListener('change',e=>{answers[current]=Number(e.target.value);nav()}));$('prev').disabled=current===0;$('next').textContent=current===questions.length-1?'Review answers':'Next →';nav();}
