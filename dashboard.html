@@ -433,7 +433,7 @@ async function init(){
  profile=p.data||null;attempts=h.data||[];materials=m.data||[];
  latestSubscription=(s.data||[]).slice().sort((a,b)=>new Date(b.ends_at||b.starts_at||0)-new Date(a.ends_at||a.starts_at||0))[0]||null;
  subscription=(s.data||[]).find(x=>x.status==='active'&&(!x.starts_at||new Date(x.starts_at)<=new Date())&&(!x.ends_at||new Date(x.ends_at)>new Date()))||null;
- premium=entitlement.data===true && ['premium','pro','annual'].includes(String(allowance.data?.plan||'free').toLowerCase());
+ premium=['premium','pro','annual'].includes(String(allowance.data?.plan||'free').toLowerCase());
  questionAllowance=allowance.data||{plan:'free',question_limit:10,questions_used:0,questions_remaining:10,unlimited:false};
  if(allowance.error)console.warn('Question allowance:',allowance.error.message);
  render();
