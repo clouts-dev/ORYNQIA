@@ -77,6 +77,8 @@
 <script type="module">
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+async function acceptCentralSession(){const params=new URLSearchParams(location.hash.slice(1));const access=params.get('access_token'),refresh=params.get('refresh_token');if(!access||!refresh)return null;history.replaceState(null,document.title,location.pathname+location.search);const {data,error}=await db.auth.setSession({access_token:access,refresh_token:refresh});if(error)throw error;return data.session;}
+
 const $=id=>document.getElementById(id),fmt=n=>'₦'+Number(n||0).toLocaleString('en-NG',{maximumFractionDigits:2}),say=(id,msg)=>{if($(id))$(id).textContent=msg},esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let user=null,goals=[],circles=[],refProfile=null,conversions=[],payouts=[];
 function go(tab){document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===tab));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));}
@@ -118,6 +120,7 @@ function renderActivity(){
  $('activityList').innerHTML=items.length?items.map(x=>'<div class="item"><div class="row"><strong>'+esc(x.title)+'</strong><span class="tiny">'+date(x.date)+'</span></div><div class="tiny">'+esc(x.detail)+'</div></div>').join(''):'<div class="empty">No activity yet.</div>';
 }
 async function boot(){
+ await acceptCentralSession();
  const {data:{session}}=await db.auth.getSession();
  if(!session){$('loginPanel').classList.remove('hide');document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.querySelector('.top').classList.add('hide');document.querySelector('.sidebar').classList.add('hide');const back=new URL(location.href);back.hash='';$('loginBtn').href='https://one.orynqia.name.ng/auth.html?return_to='+encodeURIComponent(back.href);return;}
  user=session.user;const name=user.user_metadata?.full_name||user.email?.split('@')[0]||'Member';
