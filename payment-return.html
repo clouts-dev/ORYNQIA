@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b56"><title>Payment return | ORYNQIA</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#f3f7f8;color:#203746;font-family:Inter,system-ui,Arial,sans-serif}.card{width:min(500px,100%);background:#fff;border:1px solid #e2eaee;border-radius:18px;padding:32px;box-shadow:0 16px 55px #17384b12;text-align:center}.mark{width:58px;height:58px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:#e5f7f1;color:#09866d;font-size:30px;font-weight:900}.mark.wait{background:#edf4fb;color:#176b9a}.mark.fail{background:#fff0ee;color:#b43c32}h1{margin:0 0 10px;color:#123b56;font-size:1.55rem}p{color:#687985;line-height:1.65;font-size:.94rem}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}a{display:inline-block;padding:11px 16px;border-radius:9px;background:#13a69d;color:white;text-decoration:none;font-weight:800;font-size:.88rem}.secondary{background:#edf2f5;color:#123b56}.small{font-size:.8rem;margin-top:18px}
-</style></head><body><main class="card"><div class="mark wait" id="mark">…</div><h1 id="title">Confirming your payment</h1><p id="message">Please keep this page open while we securely verify your Paystack transaction and activate your selected service.</p><div class="actions" id="actions" hidden><a href="https://dashboard.orynqia.name.ng/">Go to my dashboard</a><a class="secondary" href="./pricing.html">View plans</a></div><p class="small" id="reference"></p></main>
+</style></head><body><main class="card"><div class="mark wait" id="mark">…</div><h1 id="title">Confirming your payment</h1><p id="message">Please keep this page open while we securely verify your Paystack transaction and activate your selected service.</p><div class="actions" id="actions" hidden><a href="https://students.orynqia.name.ng/">Go to my dashboard</a><a class="secondary" href="./pricing.html">View plans</a></div><p class="small" id="reference"></p></main>
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase=createClient("https://mekiuquhbnorwigijsqa.supabase.co","sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
@@ -13,7 +13,7 @@ const reference=params.get("reference")||params.get("trxref");
 const mark=document.getElementById("mark"),title=document.getElementById("title"),message=document.getElementById("message"),actions=document.getElementById("actions"),referenceBox=document.getElementById("reference");
 function fail(text){mark.className="mark fail";mark.textContent="!";title.textContent="We couldn't confirm the payment";message.textContent=text;actions.hidden=false;actions.querySelector("a").href="https://one.orynqia.name.ng/auth.html?mode=login&return="+encodeURIComponent(location.origin+"/payment-return.html"+location.search);referenceBox.textContent=reference?"Payment reference: "+reference:"";}
 (async()=>{
- if(!reference){mark.className="mark wait";mark.textContent="i";title.textContent="No payment to verify";message.textContent="This page is used after you return from Paystack checkout. You opened it without a transaction reference, so there is no payment to check. If you have not made a payment, nothing is wrong.";actions.hidden=false;actions.querySelector("a").href="https://dashboard.orynqia.name.ng/";referenceBox.textContent="";return;}
+ if(!reference){mark.className="mark wait";mark.textContent="i";title.textContent="No payment to verify";message.textContent="This page is used after you return from Paystack checkout. You opened it without a transaction reference, so there is no payment to check. If you have not made a payment, nothing is wrong.";actions.hidden=false;actions.querySelector("a").href="https://students.orynqia.name.ng/";referenceBox.textContent="";return;}
  referenceBox.textContent="Payment reference: "+reference;
  try{
   await acceptCentralSession(supabase);const {data:{session},error:sessionError}=await supabase.auth.getSession();
@@ -22,7 +22,7 @@ function fail(text){mark.className="mark fail";mark.textContent="!";title.textCo
   const {data,error}=await supabase.functions.invoke("verify-payment",{body:{reference}});
   if(error)throw error;
   if(!data?.success||!data?.verified)throw new Error(data?.error||data?.message||"Paystack has not confirmed this transaction yet.");
-  const destination=data.product_code==="combo"?"https://combo.orynqia.name.ng/":data.product_code==="cloven_ai"?"https://clovenai.orynqia.name.ng/":"https://dashboard.orynqia.name.ng/";
+  const destination=data.product_code==="combo"?"https://combo.orynqia.name.ng/":data.product_code==="cloven_ai"?"https://clovenai.orynqia.name.ng/":"https://students.orynqia.name.ng/";
   actions.hidden=false;actions.querySelector("a").href=destination;
   if(data.approval_status==="pending"){
     mark.className="mark wait";mark.textContent="✓";title.textContent="Payment verified — approval pending";
