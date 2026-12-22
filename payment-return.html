@@ -22,9 +22,15 @@ function fail(text){mark.className="mark fail";mark.textContent="!";title.textCo
   const {data,error}=await supabase.functions.invoke("verify-payment",{body:{reference}});
   if(error)throw error;
   if(!data?.success||!data?.verified)throw new Error(data?.error||data?.message||"Paystack has not confirmed this transaction yet.");
-  mark.className="mark";mark.textContent="✓";title.textContent="Payment successful!";message.textContent="Your payment has been verified. The service included in your plan is now active.";actions.hidden=false;
   const destination=data.product_code==="combo"?"https://combo.orynqia.name.ng/":data.product_code==="cloven_ai"?"https://clovenai.orynqia.name.ng/":"https://dashboard.orynqia.name.ng/";
-  actions.querySelector("a").href=destination;
+  actions.hidden=false;actions.querySelector("a").href=destination;
+  if(data.approval_status==="pending"){
+    mark.className="mark wait";mark.textContent="✓";title.textContent="Payment verified — approval pending";
+    message.textContent="Paystack has confirmed your payment. Your package is waiting for administrator approval. Access will unlock automatically as soon as it is approved. You can open your dashboard to continue using your free features while you wait.";
+    return;
+  }
+  mark.className="mark";mark.textContent="✓";title.textContent="Payment successful!";
+  message.textContent=data.message||"Your payment has been verified and your purchased service is active.";
   setTimeout(async()=>{
     const {data:{session:activeSession}}=await supabase.auth.getSession();
     const target=new URL(destination);
