@@ -412,6 +412,20 @@ body.theme-light .dictionary-example{background:#eff6ff;color:#29415d}
 .cloven-prompt-chip{min-height:54px;text-align:left;padding:12px 14px;border:1px solid #2b5875;border-radius:12px;background:rgba(20,67,88,.72);color:#e8f7ff;font:600 .78rem/1.5 inherit;cursor:pointer;transition:.18s}
 .cloven-prompt-chip:hover{border-color:#35c5b2;background:#14545d;transform:translateY(-1px)}
 @media(max-width:600px){.cloven-welcome{padding:18px 15px!important}.cloven-mode-landing{padding:18px 15px}.cloven-mode-prompts{grid-template-columns:1fr}}
+
+/* Friendly referral explainer — anime-inspired, responsive */
+.referral-guide{margin:18px 0 24px;padding:18px;border:1px solid #d9e8f0;border-radius:18px;background:linear-gradient(120deg,#f5fbff,#f4fbf8);color:#18344c;box-shadow:0 12px 28px rgba(12,48,78,.07)}
+.referral-guide-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.referral-guide-head .guide-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:#e4f6f2;font-size:24px}
+.referral-guide h2{margin:0;color:#102b43;font-size:1.1rem}.referral-guide .guide-intro{margin:5px 0 0;color:#587184;font-size:.78rem;line-height:1.6}
+.referral-guide-art{display:block;width:100%;max-width:520px;height:auto;margin:10px auto 6px}
+.referral-guide-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:10px}
+.referral-guide-step{padding:12px;border:1px solid #e0ebf0;border-radius:13px;background:#fff;min-width:0}
+.referral-guide-step .step-emoji{font-size:1.35rem;display:block;margin-bottom:5px}.referral-guide-step b{display:block;font-size:.76rem;color:#153b52}.referral-guide-step p{font-size:.69rem;line-height:1.5;color:#647b89;margin:5px 0 0}
+.referral-guide-rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.referral-guide-rate{padding:11px;border-radius:12px;background:#102b43;color:#fff}.referral-guide-rate b{display:block;font-size:.95rem;color:#7cf0dc}.referral-guide-rate span{font-size:.68rem;color:#d3e3ee}
+.referral-guide-note{margin-top:12px;padding:12px;border-radius:12px;background:#fff8e9;border:1px solid #f2dfb7;color:#725323;font-size:.72rem;line-height:1.6}
+.referral-guide-cta{display:inline-flex;margin-top:12px;padding:10px 14px;border-radius:10px;background:#0b8d83;color:#fff!important;font-weight:850;font-size:.75rem;text-decoration:none}
+@media(max-width:760px){.referral-guide-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.referral-guide-rates{grid-template-columns:1fr}}
 </style>
 </head><body>
 <header class="top"><a class="brand" href="https://orynqia.name.ng"><span class="logo" aria-label="CLOVEN AI logo"><svg viewBox="0 0 40 40" width="27" height="27" role="img" aria-label="BLOT technology mark"><path d="M10 7h13c8 0 12 4 12 10 0 4-2 6-5 7 4 1 6 4 6 8 0 7-5 11-13 11H10V7Zm8 7v7h5c3 0 4-1 4-4 0-2-1-3-4-3h-5Zm0 14v8h6c3 0 5-1 5-4s-2-4-5-4h-6Z" fill="white" transform="translate(0 -4) scale(.9)"/></svg></span><span>CLOVEN <span style="color:#13a69d">AI</span></span></a><nav class="top-actions"><a href="./home.html" class="outline">Home</a><a href="https://orynqia.name.ng/team.html" class="outline">Team</a><a href="./faq.html" class="outline">FAQ</a><a href="./blog.html" class="outline">Blog</a><a href="./news.html" class="outline">News</a><a href="./guides.html" class="outline">Guides</a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Change theme" title="Change theme">☀</button><a class="outline" href="https://orynqia.name.ng/pricing.html">Plans & pricing</a><a class="primary" id="accountLink" href="https://orynqia.name.ng/auth.html?return=https%3A%2F%2Fclovenai.orynqia.name.ng%2F&mode=login">Log in / Sign up</a><a class="outline" id="clovenAccount" href="https://orynqia.name.ng/account.html" style="display:none">My account</a><button class="outline" id="clovenLogout" type="button" style="display:none;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:850;padding:9px 12px;border-radius:9px;font-size:.78rem;color:var(--navy)">Log out</button><a class="outline" href="https://orynqia.name.ng">ORYNQIA</a></nav></header>
@@ -448,6 +462,33 @@ body.theme-light .dictionary-example{background:#eff6ff;color:#29415d}
     <article class="cloven-welcome-feature"><span class="cloven-feature-icon">🗓️</span><div><b>Plan your study</b><p>Organise your goals and create a realistic study routine.</p></div></article>
   </div>
   <div class="cloven-welcome-start"><span class="cloven-start-icon">↗</span><p><b>How to start:</b> Choose a learning tool from the left menu, or type your question in the message box below. For example: “Explain photosynthesis like I am a beginner.”</p></div>
+</section>
+
+<section class="referral-guide" aria-labelledby="clovenReferralTitle">
+ <div class="referral-guide-head"><span class="guide-mark">🎁</span><div><h2 id="clovenReferralTitle">Invite a friend. Earn a learning reward.</h2><p class="guide-intro">Know someone preparing for an exam? Share CLOVEN AI. When your friend pays for an eligible plan, you receive a reward.</p></div></div>
+ <svg class="referral-guide-art" viewBox="0 0 520 170" role="img" aria-label="Anime-inspired illustration of two students sharing a phone and referral link">
+  <defs><linearGradient id="refSky" x1="0" x2="1"><stop stop-color="#dff6ff"/><stop offset="1" stop-color="#e7fff5"/></linearGradient></defs>
+  <rect x="1" y="1" width="518" height="168" rx="20" fill="url(#refSky)" stroke="#c8e6e8"/>
+  <circle cx="100" cy="55" r="27" fill="#9b6249"/><path d="M73 52Q74 18 104 24Q130 27 128 55Q111 39 96 42Q82 43 73 52" fill="#17263d"/><circle cx="91" cy="57" r="2.5" fill="#fff"/><circle cx="109" cy="57" r="2.5" fill="#fff"/><path d="M93 69q8 7 16 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M57 151q4-59 43-59t45 59" fill="#8c6de8"/><path d="M81 96l20 22 19-22" fill="#fff"/>
+  <circle cx="420" cy="55" r="27" fill="#6d422f"/><path d="M393 52Q394 18 424 24Q450 27 448 55Q431 39 416 42Q402 43 393 52" fill="#26334a"/><circle cx="411" cy="57" r="2.5" fill="#fff"/><circle cx="429" cy="57" r="2.5" fill="#fff"/><path d="M413 69q8 7 16 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M377 151q4-59 43-59t45 59" fill="#22a99e"/><path d="M401 96l20 22 19-22" fill="#fff"/>
+  <path d="M143 95Q190 72 223 88M377 95Q330 72 297 88" fill="none" stroke="#efb94d" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 7"/>
+  <rect x="222" y="25" width="76" height="116" rx="13" fill="#102b43"/><rect x="229" y="34" width="62" height="96" rx="7" fill="#fff"/><circle cx="260" cy="48" r="8" fill="#18b8a8"/><path d="M241 67h38M241 77h30" stroke="#b6c9d4" stroke-width="4" stroke-linecap="round"/><rect x="240" y="90" width="40" height="22" rx="7" fill="#0b8d83"/><path d="m249 101 7 6 14-15" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M178 31l5-12 5 12 12 5-12 5-5 12-5-12-12-5zM340 31l4-10 4 10 10 4-10 4-4 10-4-10-10-4z" fill="#efb94d"/>
+  <text x="260" y="159" text-anchor="middle" font-size="10" font-weight="800" fill="#31566b">SHARE • LEARN • EARN</text>
+ </svg>
+ <div class="referral-guide-steps">
+  <article class="referral-guide-step"><span class="step-emoji">🔗</span><b>1. Share your link</b><p>Copy your personal referral link from the rewards page and send it to a friend.</p></article>
+  <article class="referral-guide-step"><span class="step-emoji">👋</span><b>2. Friend joins</b><p>Your friend signs up using your link. A free signup does not create a commission.</p></article>
+  <article class="referral-guide-step"><span class="step-emoji">💳</span><b>3. Friend pays</b><p>After an eligible payment is verified, your commission is recorded as pending for 7 days.</p></article>
+  <article class="referral-guide-step"><span class="step-emoji">💸</span><b>4. Withdraw</b><p>Once approved rewards reach ₦5,000, activate your wallet with at least ₦1,000 before your first withdrawal.</p></article>
+ </div>
+ <div class="referral-guide-rates">
+  <div class="referral-guide-rate"><b>10% reward</b><span>On the first eligible paid plan</span></div>
+  <div class="referral-guide-rate"><b>5% reward</b><span>On eligible renewals within 12 months</span></div>
+  <div class="referral-guide-rate"><b>Direct referrals only</b><span>No downline or multi-level recruitment chain</span></div>
+ </div>
+ <div class="referral-guide-note"><b>Simple example:</b> If a friend buys the current ₦2,500 Premium Monthly plan, your first-payment reward is ₦250. If they renew an eligible plan, the 5% renewal reward is ₦125 on ₦2,500. You need ₦5,000 approved rewards to request a withdrawal. The ₦1,000 wallet activation is a one-time funding requirement; it is not an ORYNQIA withdrawal commission. Only the actual payment/transfer provider processing charge is deducted when applicable—ORYNQIA adds no extra withdrawal commission. Rewards are paid only on real, verified customer purchases, never simply for recruiting someone.</div>
+ <a class="referral-guide-cta" href="https://orynqia.name.ng/rewards.html">🎁 Open my referral rewards dashboard</a>
 </section>
 <a class="cloven-brand-banner" href="./home.html" aria-label="Explore CLOVEN AI features"><img src="./assets/cloven-ai-banner.svg" alt="CLOVEN AI — Study smarter. Prepare with confidence." width="1200" height="630" loading="lazy"><span>Explore CLOVEN AI ↗</span></a><style>.cloven-brand-banner{display:flex;align-items:center;gap:12px;width:min(100%,720px);margin:14px 0 20px;padding:0;text-decoration:none}.cloven-brand-banner img{display:block;width:210px;height:110px;object-fit:cover;object-position:left center;border-radius:12px;box-shadow:0 5px 18px #081a4220}.cloven-brand-banner span{display:inline-flex;align-items:center;padding:10px 14px;border-radius:999px;background:#172b7e;color:#fff;font-size:12px;font-weight:850;white-space:nowrap}@media(max-width:560px){.cloven-brand-banner{gap:9px}.cloven-brand-banner img{width:145px;height:78px}.cloven-brand-banner span{font-size:11px;padding:9px 10px;white-space:normal}}</style>
 <section id="modeLanding" class="cloven-mode-landing" hidden aria-live="polite">
