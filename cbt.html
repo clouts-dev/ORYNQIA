@@ -212,8 +212,8 @@ async function loadQuestions(){
   const {data:allowanceData,error:allowanceError}=await db.rpc('get_my_question_allowance');
   if(allowanceError)throw allowanceError;
   questionAllowance=allowanceData||{plan:'free',question_limit:10,questions_remaining:10,unlimited:false};
-  const remainingAllowance=questionAllowance.unlimited?Infinity:Number(questionAllowance.questions_remaining??0);
-  if(remainingAllowance<=0){setStatus('You have used your '+String(questionAllowance.plan||'Free')+' membership question allowance. Upgrade your plan or wait for your allowance to renew.',true);$('start').disabled=false;return;}
+  const initialRemainingAllowance=questionAllowance.unlimited?Infinity:Number(questionAllowance.questions_remaining??0);
+  if(initialRemainingAllowance<=0){setStatus('You have used your '+String(questionAllowance.plan||'Free')+' membership question allowance. Upgrade your plan or wait for your allowance to renew.',true);$('start').disabled=false;return;}
   isPremium=false;
   const {data:subs,error:subError}=await db.from('subscriptions').select('status,starts_at,ends_at').eq('user_id',user.id).eq('status','active').limit(10);
   if(!subError)isPremium=(subs||[]).some(s=>(!s.starts_at||new Date(s.starts_at)<=new Date())&&(!s.ends_at||new Date(s.ends_at)>new Date()));
@@ -256,8 +256,8 @@ async function loadQuestions(){
    valid=valid.filter(q=>q.access_level==='free');
    if(prescribed)valid=valid.slice(0,10);
   }
-  const remainingAllowance=questionAllowance?.unlimited?Infinity:Number(questionAllowance?.questions_remaining??10);
-  if(Number.isFinite(remainingAllowance))valid=valid.slice(0,Math.max(0,remainingAllowance));
+  const finalRemainingAllowance=questionAllowance?.unlimited?Infinity:Number(questionAllowance?.questions_remaining??10);
+  if(Number.isFinite(finalRemainingAllowance))valid=valid.slice(0,Math.max(0,finalRemainingAllowance));
   const offlineEligible=valid.filter(q=>q.source!=='ALOC'&&q.access_level==='free'&&['original','public_domain'].includes(q.rights_status));
   if(offlineEligible.length){
    try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:new Date().toISOString(),questions:offlineEligible}));}catch(e){console.warn('Could not save offline question pack:',e.message);}
