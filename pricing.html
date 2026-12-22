@@ -79,7 +79,7 @@ body *{color-scheme:light}
 <article class="plan"><span class="pill">PRO</span><h2>Pro</h2><div class="price">₦4,500 <small>/ 30 days</small></div><p class="desc">A higher monthly allowance for intensive exam preparation.</p><ul class="features"><li>5,000 practice questions per month</li><li>Full CBT practice on available questions</li><li>Answers and explanations where provided</li><li>Pro CLOVEN AI access</li><li>Eligible premium PDF downloads</li><li>Performance insights and practice history</li></ul><button class="cta pay-btn" type="button" data-plan="pro">Choose Pro</button></article>
 <article class="plan"><span class="pill">BEST YEARLY VALUE</span><h2>Premium Annual</h2><div class="price">₦15,000 <small>/ 365 days</small></div><p class="desc">One annual membership for learners who want uninterrupted ORYNQIA study access.</p><ul class="features"><li>Unlimited practice from the available question bank</li><li>Full CBT practice on available questions</li><li>Answers and explanations where provided</li><li>ORYNQIA Premium annual access</li><li>Eligible premium PDF downloads</li><li>One account and payment history</li></ul><button class="cta pay-btn" type="button" data-plan="annual">Choose Annual</button></article>
 </section>
-<section class="section" id="plan-comparison"><h2>Compare membership features</h2><p style="text-align:center;color:#555;font-size:.84rem;line-height:1.6">Question allowances reset at the start of each 30-day paid membership period. Annual membership has no monthly question cap. All question access depends on the material currently published and cleared for use in ORYNQIA.</p><div class="compare-wrap"><table class="compare" style="min-width:850px"><thead><tr><th>Feature</th><th>Free</th><th>Student</th><th>Premium</th><th>Pro</th><th>Annual</th></tr></thead><tbody>
+<section class="section" id="plan-comparison"><h2>Compare membership features</h2><p style="text-align:center;color:#555;font-size:.84rem;line-height:1.6">Free membership includes 10 practice questions total. Paid monthly allowances reset at the start of each 30-day membership period. Annual membership has no question-count cap during its 365-day term. All question access depends on the material currently published and cleared for use in ORYNQIA.</p><div class="compare-wrap"><table class="compare" style="min-width:850px"><thead><tr><th>Feature</th><th>Free</th><th>Student</th><th>Premium</th><th>Pro</th><th>Annual</th></tr></thead><tbody>
 <tr><td>Price</td><td>₦0</td><td>₦999</td><td>₦2,500</td><td>₦4,500</td><td>₦15,000</td></tr>
 <tr><td>Membership duration</td><td>Forever</td><td>30 days</td><td>30 days</td><td>30 days</td><td>365 days</td></tr>
 <tr><td>Practice question allowance</td><td>10 questions</td><td>500/month</td><td>2,000/month</td><td>5,000/month</td><td>Unlimited*</td></tr>
@@ -152,8 +152,8 @@ buttons.forEach(button => button.addEventListener("click", async () => {
     await getAccessToken();
     const { data, error } = await supabase.functions.invoke("verify-payment", { body: { reference } });
     if (error) throw error;
-    if (data?.success === false) throw new Error(data?.message || "Payment could not be verified.");
-    showStatus("Payment verified. Your Premium membership is being activated.");
+    if (!data?.success || !data?.verified) throw new Error(data?.message || data?.error || "Payment could not be verified and activated.");
+    showStatus("Payment verified and your membership has been activated.");
     window.history.replaceState({}, document.title, window.location.pathname);
   } catch (error) {
     showStatus(error.message || "We could not verify this payment. If you were charged, contact support with your payment reference: " + reference, true);
