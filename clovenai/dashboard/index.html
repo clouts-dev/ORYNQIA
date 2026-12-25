@@ -428,7 +428,19 @@ body.theme-light .dictionary-example{background:#eff6ff;color:#29415d}
 @media(max-width:760px){.referral-guide-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.referral-guide-rates{grid-template-columns:1fr}}
 </style>
 <style id="cloven-home-pricing-style">.cloven-home-pricing{margin:20px 0 24px;padding:22px;border:1px solid #dbe5eb;border-radius:18px;background:#fff;box-shadow:0 12px 30px #102c4210}.cloven-home-pricing .pricing-kicker{font-size:11px;letter-spacing:.14em;font-weight:900;color:#138b82}.cloven-home-pricing h2{margin:7px 0;color:#102c42;font-size:clamp(23px,3vw,32px)}.cloven-home-pricing>p{color:#617480;line-height:1.6;font-size:13px}.cloven-home-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin-top:15px}.cloven-home-plan{padding:15px;border:1px solid #dce6ec;border-radius:13px;background:#f9fcfd}.cloven-home-plan.featured{border:2px solid #13a69d;background:#f2fffc}.cloven-home-plan h3{margin:5px 0;color:#102c42}.cloven-home-plan .plan-price{font-size:23px;font-weight:950;color:#102c42}.cloven-home-plan small{font-size:11px;color:#6b7e89}.cloven-home-plan p{min-height:52px;font-size:12px;line-height:1.5;color:#617480}.cloven-home-plan button,.cloven-home-plan a{display:block;width:100%;border:0;border-radius:9px;padding:10px 11px;background:#0b8d83;color:#fff;text-align:center;font-weight:900;font-size:12px;cursor:pointer}.cloven-home-plan a{background:#102c42}.cloven-home-pricing .pricing-note{font-size:11px;color:#71808b;margin:12px 0 0}.cloven-home-pricing #clovenPlanStatus{font-size:12px;color:#a04a14;margin-top:10px}@media(max-width:850px){.cloven-home-plans{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.cloven-home-plans{grid-template-columns:1fr}}</style><style id="cloven-welcome-actions">.cloven-welcome-feature{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer;appearance:none;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}.cloven-welcome-feature:hover,.cloven-welcome-feature:focus-visible{transform:translateY(-2px);border-color:#55bdb5;box-shadow:0 8px 22px #102c4217;outline:none}.cloven-welcome-feature:focus-visible{outline:3px solid #13a69d;outline-offset:3px}</style><link rel="stylesheet" href="/assets/clovenai-brand-system.css?v=1"></head><body>
-<header class="top"><a class="brand" href="https://orynqia.name.ng"><span class="logo" aria-label="CLOVEN AI logo"><svg viewBox="0 0 40 40" width="27" height="27" role="img" aria-label="BLOT technology mark"><path d="M10 7h13c8 0 12 4 12 10 0 4-2 6-5 7 4 1 6 4 6 8 0 7-5 11-13 11H10V7Zm8 7v7h5c3 0 4-1 4-4 0-2-1-3-4-3h-5Zm0 14v8h6c3 0 5-1 5-4s-2-4-5-4h-6Z" fill="white" transform="translate(0 -4) scale(.9)"/></svg></span><span>CLOVEN <span style="color:#13a69d">AI</span></span></a><nav class="top-actions"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Change theme" title="Change theme">☀</button><a class="primary" id="accountLink" href="https://one.orynqia.name.ng/auth.html?mode=login&amp;return=https%3A%2F%2Fclovenai-dashboard.orynqia.name.ng%2F">Log in / Sign up</a><a class="outline" id="clovenAccount" href="https://orynqia.name.ng/account.html" style="display:none">My account</a><button class="outline" id="clovenLogout" type="button" style="display:none;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:850;padding:9px 12px;border-radius:9px;font-size:.78rem;color:var(--navy)">Log out</button></nav></header>
+<header class="top"><a class="brand" href="https://orynqia.name.ng"><span class="logo" aria-label="CLOVEN AI logo"><svg viewBox="0 0 40 40" width="27" height="27" role="img" aria-label="BLOT technology mark"><path d="M10 7h13c8 0 12 4 12 10 0 4-2 6-5 7 4 1 6 4 6 8 0 7-5 11-13 11H10V7Zm8 7v7h5c3 0 4-1 4-4 0-2-1-3-4-3h-5Zm0 14v8h6c3 0 5-1 5-4s-2-4-5-4h-6Z" fill="white" transform="translate(0 -4) scale(.9)"/></svg></span><span>CLOVEN <span style="color:#13a69d">AI</span></span></a><nav class="top-actions"><button id="clovenNotifyButton" class="outline" type="button" aria-label="Notifications" aria-expanded="false" style="position:relative;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:850;padding:9px 12px;border-radius:9px;color:var(--navy)">🔔<span id="clovenNotifyBadge" hidden style="position:absolute;right:-5px;top:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:20px;background:#e23b58;color:white;font-size:10px;display:grid;place-items:center">0</span></button><button class="theme-toggle" id="themeToggle" type="button" aria-label="Change theme" title="Change theme">☀</button><a class="primary" id="accountLink" href="https://one.orynqia.name.ng/auth.html?mode=login&amp;return=https%3A%2F%2Fclovenai-dashboard.orynqia.name.ng%2F">Log in / Sign up</a><a class="outline" id="clovenAccount" href="https://orynqia.name.ng/account.html" style="display:none">My account</a><button class="outline" id="clovenLogout" type="button" style="display:none;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:850;padding:9px 12px;border-radius:9px;font-size:.78rem;color:var(--navy)">Log out</button></nav></header><aside id="clovenNotificationPanel" hidden aria-label="Notifications" style="position:fixed;z-index:10020;right:18px;top:82px;width:min(390px,calc(100vw - 24px));max-height:min(72vh,620px);overflow:auto;border:1px solid #dce6ef;border-radius:18px;background:#fff;color:#17324a;box-shadow:0 24px 70px #02081733">
+<div style="position:sticky;top:0;background:#fff;border-bottom:1px solid #e8eef3;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div><strong style="font-size:15px">Notifications</strong><div id="clovenNotifySummary" style="font-size:12px;color:#718493;margin-top:3px">Your CLOVEN AI updates</div></div><button id="clovenNotifyMarkAll" type="button" style="border:0;background:#eaf7f5;color:#087d79;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:800;cursor:pointer">Mark all read</button></div>
+<div id="clovenNotifyList" style="padding:12px;display:grid;gap:9px"><p style="font-size:13px;color:#718493;text-align:center;padding:18px">Loading notifications…</p></div>
+</aside>
+<style>
+#clovenNotificationPanel[hidden]{display:none!important}
+#clovenNotificationPanel .cloven-notice-item{display:block;width:100%;text-align:left;border:1px solid #e5edf2;border-radius:12px;background:#fff;padding:12px;color:#17324a;cursor:pointer}
+#clovenNotificationPanel .cloven-notice-item.unread{background:#f1fbfa;border-color:#b8e5df}
+#clovenNotificationPanel .cloven-notice-item strong{display:block;font-size:13px;margin-bottom:5px}
+#clovenNotificationPanel .cloven-notice-item span{display:block;color:#637989;font-size:12px;line-height:1.55}
+#clovenNotificationPanel .cloven-notice-item small{display:block;color:#91a0a9;font-size:10px;margin-top:8px}
+@media(max-width:600px){#clovenNotificationPanel{right:12px;top:70px}}
+</style>
 <section id="sharedConversationView" hidden style="max-width:900px;margin:28px auto;padding:24px 18px;color:#eef4ff">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px"><div><div style="font-size:.72rem;letter-spacing:.12em;color:#a9c7ff;font-weight:800">CLOVEN AI · SHARED CONVERSATION</div><h2 id="sharedConversationTitle" style="font-size:clamp(1.4rem,3vw,2rem);margin:8px 0;color:#fff">Shared conversation</h2><p id="sharedConversationDate" style="margin:0;color:#b7c9e8;font-size:.82rem"></p></div><a href="/clovenai/" style="padding:10px 14px;border-radius:10px;background:#244b91;color:#fff;text-decoration:none;font-weight:800">Open CLOVEN AI</a></div>
 <div id="sharedConversationMessages" style="display:grid;gap:12px"></div>
@@ -542,6 +554,55 @@ if (!session) {
   ]);
   session = result?.data?.session || null;
 }
+// Private CLOVEN AI notification centre. RLS limits each query and update to the signed-in owner.
+const clovenNotifyButton=document.getElementById('clovenNotifyButton');
+const clovenNotifyPanel=document.getElementById('clovenNotificationPanel');
+const clovenNotifyList=document.getElementById('clovenNotifyList');
+const clovenNotifyBadge=document.getElementById('clovenNotifyBadge');
+const clovenNotifySummary=document.getElementById('clovenNotifySummary');
+const clovenNotifyMarkAll=document.getElementById('clovenNotifyMarkAll');
+let clovenNotificationRows=[];
+function clovenSafeNotificationUrl(value){
+ if(!value)return '';
+ try{const u=new URL(value,location.origin);if(u.protocol!=='https:')return '';const host=u.hostname.toLowerCase();if(host===location.hostname||host==='orynqia.name.ng'||host.endsWith('.orynqia.name.ng'))return u.href;return '';}catch{return '';}
+}
+async function loadClovenNotifications(){
+ if(!clovenNotifyList)return;
+ if(!session){clovenNotifyList.textContent='Sign in to view your notifications.';clovenNotifySummary.textContent='Sign in required';clovenNotifyMarkAll.disabled=true;clovenNotifyBadge.hidden=true;return;}
+ const {data,error}=await sb.from('cloven_notifications').select('id,title,body,category,action_url,read_at,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(30);
+ if(error){clovenNotifyList.textContent='Notifications are temporarily unavailable. Please try again.';return;}
+ clovenNotificationRows=data||[];
+ const unread=clovenNotificationRows.filter(n=>!n.read_at).length;
+ clovenNotifyBadge.textContent=unread>99?'99+':String(unread);
+ clovenNotifyBadge.hidden=unread===0;
+ clovenNotifySummary.textContent=unread?unread+' unread · '+clovenNotificationRows.length+' recent':'All caught up · '+clovenNotificationRows.length+' recent';
+ clovenNotifyMarkAll.disabled=unread===0;
+ clovenNotifyList.replaceChildren();
+ if(!clovenNotificationRows.length){const empty=document.createElement('p');empty.textContent='You’re all caught up. New account, membership and CLOVEN AI updates will appear here.';empty.style.cssText='font-size:13px;color:#718493;text-align:center;padding:18px;line-height:1.6';clovenNotifyList.append(empty);return;}
+ for(const n of clovenNotificationRows){
+  const item=document.createElement('button');item.type='button';item.className='cloven-notice-item'+(n.read_at?'':' unread');
+  const title=document.createElement('strong');title.textContent=n.title;
+  const body=document.createElement('span');body.textContent=n.body;
+  const date=document.createElement('small');date.textContent=new Date(n.created_at).toLocaleString();
+  item.append(title,body,date);
+  item.addEventListener('click',async()=>{
+   if(!n.read_at){const {error:updateError}=await sb.from('cloven_notifications').update({read_at:new Date().toISOString()}).eq('id',n.id).eq('user_id',session.user.id);if(!updateError)n.read_at=new Date().toISOString();}
+   const target=clovenSafeNotificationUrl(n.action_url);if(target)location.assign(target);else await loadClovenNotifications();
+  });
+  clovenNotifyList.append(item);
+ }
+}
+clovenNotifyButton?.addEventListener('click',async()=>{
+ const open=clovenNotifyPanel.hidden;clovenNotifyPanel.hidden=!open;clovenNotifyButton.setAttribute('aria-expanded',String(open));if(open)await loadClovenNotifications();
+});
+clovenNotifyMarkAll?.addEventListener('click',async()=>{
+ if(!session)return;
+ const {error}=await sb.from('cloven_notifications').update({read_at:new Date().toISOString()}).eq('user_id',session.user.id).is('read_at',null);
+ if(error){clovenNotifySummary.textContent='Could not mark notifications as read. Try again.';return;}
+ await loadClovenNotifications();
+});
+document.addEventListener('click',event=>{if(clovenNotifyPanel&&!clovenNotifyPanel.hidden&&!clovenNotifyPanel.contains(event.target)&&!clovenNotifyButton?.contains(event.target)){clovenNotifyPanel.hidden=true;clovenNotifyButton?.setAttribute('aria-expanded','false');}});
+if(session)loadClovenNotifications();
 let activeMode='general';
 
 let activeConversation=null;
