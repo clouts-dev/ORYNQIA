@@ -22,7 +22,7 @@ function fail(text){mark.className="mark fail";mark.textContent="!";title.textCo
   const {data,error}=await supabase.functions.invoke("verify-payment",{body:{reference}});
   if(error)throw error;
   if(!data?.success||!data?.verified)throw new Error(data?.error||data?.message||"Paystack has not confirmed this transaction yet.");
-  const destination=data.product_code==="combo"?"https://combo.orynqia.name.ng/":data.product_code==="cloven_ai"?"https://clovenai.orynqia.name.ng/":"https://students.orynqia.name.ng/";
+  const destination=data.product_code==="combo"?"https://combo.orynqia.name.ng/":data.product_code==="cloven_ai"?"https://clovenai-dashboard.orynqia.name.ng/":"https://students.orynqia.name.ng/";
   actions.hidden=false;actions.querySelector("a").href=destination;
   if(data.approval_status==="pending"){
     mark.className="mark wait";mark.textContent="✓";title.textContent="Payment verified — approval pending";
