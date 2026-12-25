@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://clovenai.orynqia.name.ng/</loc></url>
-<url><loc>https://clovenai.orynqia.name.ng/home.html</loc></url>
-<url><loc>https://clovenai.orynqia.name.ng/faq.html</loc></url>
-<url><loc>https://blogwithclovenai.orynqia.name.ng/</loc></url>
-<url><loc>https://blogwithclovenai.orynqia.name.ng/jamb-study-plan.html</loc></url>
-<url><loc>https://blogwithclovenai.orynqia.name.ng/active-recall.html</loc></url>
-<url><loc>https://blogwithclovenai.orynqia.name.ng/chemistry-mole-concept.html</loc></url>
-<url><loc>https://blogwithclovenai.orynqia.name.ng/cloven-ai-study-prompts.html</loc></url>
-<url><loc>https://clovenai.orynqia.name.ng/news.html</loc></url>
-<url><loc>https://clovenai.orynqia.name.ng/guides.html</loc></url>
+  <url><loc>https://clovenai.orynqia.name.ng/</loc></url>
+  <url><loc>https://clovenai.orynqia.name.ng/membership.html</loc></url>
+  <url><loc>https://clovenai.orynqia.name.ng/faq.html</loc></url>
+  <url><loc>https://clovenai.orynqia.name.ng/guides.html</loc></url>
+  <url><loc>https://clovenai.orynqia.name.ng/news.html</loc></url>
+  <url><loc>https://clovenai.orynqia.name.ng/pricing.html</loc></url>
 </urlset>
