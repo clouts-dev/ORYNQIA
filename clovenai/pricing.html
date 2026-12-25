@@ -15,4 +15,4 @@ document.querySelectorAll("[data-plan]").forEach(btn=>btn.addEventListener("clic
  try{await session();const {data,error}=await supabase.functions.invoke("initialize-payment",{body:{product:"cloven_ai",plan}});if(error)throw error;if(!data?.authorization_url)throw new Error(data?.error||"Could not start checkout.");location.assign(data.authorization_url)}
  catch(e){status(e.message||"Could not start payment. Please try again.",true);document.querySelectorAll("[data-plan]").forEach(b=>{b.disabled=false;b.textContent=b.dataset.label||"Choose plan"})}
 }));
-</script></body></html>
+</script><p style="text-align:center;padding:18px;font:12px Arial;color:#778"><a href="https://clovenai.orynqia.name.ng/sitemap.xml">Full CLOVEN AI Sitemap</a></p></body></html>
