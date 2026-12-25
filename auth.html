@@ -182,8 +182,8 @@ if(params.get('mode')==='reset'){/* Keep the recovery session on this page so th
 else if(session&&(hadAuthHash||!params.has('mode')||params.get('portal')==='1')){
  try{
   await ensureProfile(session.user);
-  if(hasExplicitReturn)await handoff(session);else await routeAfterLogin(session);
-  else msg('Email confirmation succeeded. Your ORYNQIA account is ready. You can now log in.','success');
+  if(hasExplicitReturn){await handoff(session);}
+  else {await routeAfterLogin(session);}
  }catch(e){msg('Your account is signed in, but profile setup needs attention: '+(e.message||'Please try again.'),'error')}
 }
 if(params.get('confirmed')==='1'&&!hadAuthHash)msg('Email confirmation succeeded. Your ORYNQIA account is ready. You can now log in.','success');
