@@ -1,1 +1,13 @@
-:root{color-scheme:dark;--cloven-bg:#06143b;--cloven-panel:#0b2052;--cloven-border:#294477;--cloven-teal:#13b8a8;--cloven-text:#f4f7ff;--cloven-muted:#c5d2ec}*{box-sizing:border-box}html{scroll-behavior:smooth}body{background:#06143b!important;color:#f4f7ff!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}a{color:#79d9d0}a:hover{color:#fff}.cloven-global-nav{background:#07142e!important;border-bottom:1px solid #294477!important}.cloven-global-nav .nav-inner{max-width:1180px!important}.cloven-global-nav summary{background:#10264c!important;border-color:#42618d!important;color:#fff!important}.cloven-global-nav .menu-panel{background:#0b1e43!important;border-color:#38547f!important}.cloven-global-nav .menu-panel a,.cloven-global-nav .menu-panel button{color:#e9f2ff!important}.cloven-global-nav .menu-panel a:hover,.cloven-global-nav .menu-panel button:hover{background:#17365f!important;color:#8fe1d7!important}input,select,textarea{background:#071b49;color:#f4f7ff;border-color:#38547f}::selection{background:#13b8a8;color:#06143b}footer,.foot{border-color:#294477;color:#9fb3cc}
+/* Unified CLOVEN AI visual system — matches the public homepage */
+:root{color-scheme:light;--cloven-bg:#f7f8ff;--cloven-panel:#fff;--cloven-border:#e8e9f5;--cloven-purple:#6958e8;--cloven-cyan:#65d8d0;--cloven-ink:#191b3a;--cloven-muted:#69718b;--cloven-gradient:linear-gradient(110deg,#6756df,#956be9 55%,#22bcb1)}
+html{scroll-behavior:smooth}body{background:var(--cloven-bg)!important;color:var(--cloven-ink)!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
+a{color:var(--cloven-purple)}a:hover{color:#25a99f}
+header,nav,.topbar,.site-header,.navbar,.cloven-global-nav{background:#ffffffed!important;border-color:var(--cloven-border)!important;color:var(--cloven-ink)!important;backdrop-filter:blur(16px)}
+footer,.footer,.foot{background:#11152f!important;color:#d9ddf5!important;border-color:#34385b!important}
+button,.btn,.button,.primary{background:var(--cloven-gradient)!important;color:#fff!important;border:0!important;border-radius:13px!important;box-shadow:0 10px 24px #6958e82b}
+input,select,textarea{background:#fff!important;color:var(--cloven-ink)!important;border:1px solid var(--cloven-border)!important;border-radius:11px!important}
+.card,.panel,.feature,.pricing-card,.plan-card,.content-card{background:#fff!important;border:1px solid var(--cloven-border)!important;border-radius:20px!important;box-shadow:0 10px 32px #25234a0b}
+h1,h2,h3,h4{color:var(--cloven-ink)}
+.muted,.description,.subtitle{color:var(--cloven-muted)}
+::selection{background:var(--cloven-cyan);color:#11152f}
+@media(prefers-reduced-motion:no-preference){.card,.panel,.feature,.pricing-card,.plan-card{transition:transform .22s ease,box-shadow .22s ease}.card:hover,.panel:hover,.feature:hover,.pricing-card:hover,.plan-card:hover{transform:translateY(-3px);box-shadow:0 18px 42px #25234a16}}
