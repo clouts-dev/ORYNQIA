@@ -1,4 +1,7 @@
 (()=>{'use strict';
+// Shared visual system for every main ORYNQIA-domain page that loads this experience bundle.
+if(location.hostname==='orynqia.name.ng'&&!document.getElementById('orynqia-brand-system')){const l=document.createElement('link');l.id='orynqia-brand-system';l.rel='stylesheet';l.href='/assets/orynqia-brand-system.css?v=1';document.head.appendChild(l)}
+
 // Central one-time wallet activation gate for signed-in members.
 (async()=>{try{
  const path=location.pathname.toLowerCase();
