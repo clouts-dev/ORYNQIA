@@ -806,7 +806,7 @@ chatForm.addEventListener('submit',async(event)=>{
 
   const usageBadge=document.getElementById('membershipStatus');
   if(usageBadge&&Number.isFinite(Number(data.messagesRemaining))){
-   const usagePlan=data.membership==='free'?'Free':data.membership==='basic'?'CLOVEN Basic':data.membership==='plus'?'CLOVEN Plus':data.membership==='max'?'CLOVEN Max':'CLOVEN member';
+   const usagePlan=data.membership==='free'?'Free':data.membership.includes('basic')?'CLOVEN Basic':data.membership.includes('plus')?'CLOVEN Plus':data.membership.includes('max')?'CLOVEN Max':'CLOVEN member';
    usageBadge.textContent=usagePlan+' · '+Number(data.messagesRemaining).toLocaleString()+' left this month';
   }
   chatFine.textContent='Powered by CLOVEN AI · '+(data.provider||'AI');
