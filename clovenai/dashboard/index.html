@@ -878,7 +878,7 @@ chatForm.addEventListener('submit',async(event)=>{
 
   const usageBadge=document.getElementById('membershipStatus');
   if(usageBadge&&Number.isFinite(Number(data.messagesRemaining))){
-   const usagePlan=data.membership==='free'?'Free':data.membership.includes('basic')?'CLOVEN Basic':data.membership.includes('plus')?'CLOVEN Plus':data.membership.includes('max')?'CLOVEN Max':'CLOVEN member';
+   const usagePlan=data.membership==='free'?'Free':data.membership==='premium'?'Premium active':data.membership.includes('basic')?'CLOVEN Basic':data.membership.includes('plus')?'CLOVEN Plus':data.membership.includes('max')?'CLOVEN Max':'CLOVEN member';
    usageBadge.textContent=usagePlan+' · '+Number(data.messagesRemaining).toLocaleString()+' left this month';
   }
   chatFine.textContent='Powered by CLOVEN AI · '+(data.provider||'AI');
@@ -926,8 +926,8 @@ async function loadMembershipStatus(){
   setState('Checking CLOVEN plan…',null);
   try{
     const now=new Date().toISOString();
-    const {data,error}=await sb.from('product_entitlements')
-      .select('plan_code,plan_name,monthly_message_limit,starts_at,ends_at')
+    const {data:entitlement,error}=await sb.from('product_entitlements')
+      .select('plan_code,plan_name,monthly_message_limit,starts_at,ends_at,features')
       .eq('product_code','cloven_ai').eq('status','active').eq('approval_status','approved')
       .lte('starts_at',now).gt('ends_at',now)
       .order('starts_at',{ascending:false}).limit(1).maybeSingle();
@@ -937,15 +937,39 @@ async function loadMembershipStatus(){
       .eq('product_code','cloven_ai').eq('status','pending').eq('approval_status','pending')
       .gt('ends_at',now).order('created_at',{ascending:false}).limit(1).maybeSingle();
     if(pendingError)throw pendingError;
-    const paid=Boolean(data),approvalPending=Boolean(pending);
-    const label=paid?(data.plan_name||'CLOVEN AI'):'Free';
-    const limit=paid?Number(data.monthly_message_limit||(String(data.plan_code||'').includes('max')?3000:String(data.plan_code||'').includes('plus')?1000:300)):30;
+    const {data:subscriptions,error:subscriptionError}=await sb.from('subscriptions')
+      .select('plan_code,plan_name,status,starts_at,ends_at,approval_required,approval_status')
+      .eq('status','active').order('ends_at',{ascending:false}).limit(10);
+    if(subscriptionError)throw subscriptionError;
+    const shared=(subscriptions||[]).find(x=>['premium','pro','annual'].includes(x.plan_code)
+      &&(!x.starts_at||new Date(x.starts_at).getTime()<=Date.now())
+      &&(!x.ends_at||new Date(x.ends_at).getTime()>Date.now())
+      &&(!x.approval_required||x.approval_status==='approved'));
+    const paid=Boolean(entitlement)||Boolean(shared),approvalPending=Boolean(pending);
+    const label=entitlement?.plan_name||(shared?'Premium active':'Free');
+    const fallback={basic:300,plus:1000,max:3000,legacy_plus:1000,annual_basic:300,annual_plus:1000,annual_max:3000};
+    const limit=entitlement?Number(entitlement.monthly_message_limit||fallback[entitlement.plan_code]||30):shared?(shared.plan_code==='pro'?3000:1000):30;
     const monthStart=new Date();monthStart.setUTCDate(1);monthStart.setUTCHours(0,0,0,0);
     const {count:messagesUsed,error:usageError}=await sb.from('cloven_usage').select('id',{count:'exact',head:true}).eq('user_id',session.user.id).gte('created_at',monthStart.toISOString());
     if(usageError)throw usageError;
     const remaining=Math.max(0,limit-Number(messagesUsed||0));
+    const membership=entitlement?.plan_code||(shared?'premium':'free');
     setState(paid?'✦ '+label+' · '+remaining.toLocaleString()+' left':approvalPending?'Payment verified · approval pending':'Free · '+remaining+' of 30 left',paid?'premium':'free');
-    if(notice)notice.innerHTML='<b style="display:block;color:#ffe29a;margin-bottom:3px">CLOVEN AI '+(paid?label+' active':approvalPending?'Payment verified — approval pending':'Free plan')+'</b><span>'+(paid?'Your CLOVEN AI plan includes '+limit.toLocaleString()+' messages per month and is active until '+new Date(data.ends_at).toLocaleDateString()+'.'+(approvalPending?' Your next package ('+pending.plan_name+') is awaiting administrator approval.':''):approvalPending?'Your payment for '+pending.plan_name+' was verified. Paid access is locked until an administrator approves it; it will unlock automatically after approval. Your free 30-message allowance remains available.':'Your free plan includes 30 AI messages each month. Upgrade for more messages and advanced study tools. Your ORYNQIA Student/CBT membership is separate unless you choose Combo. '+remaining+' messages remain this month.')+'</span>'; if(notice){const offers=document.createElement('div');offers.id='clovenPlanOffers';offers.style.cssText='display:grid;gap:9px;margin-top:12px';const intro=document.createElement('b');intro.textContent=paid?'Change or upgrade your CLOVEN AI plan':'Upgrade your free plan';intro.style.cssText='font-size:12px;color:#e9e8ff';offers.appendChild(intro);const grid=document.createElement('div');grid.style.cssText='display:flex;gap:8px;flex-wrap:wrap';[['cloven_basic','Basic · ₦1,499'],['cloven_plus','Plus · ₦2,999'],['cloven_max','Max · ₦5,999']].forEach(([plan,label])=>{const button=document.createElement('button');button.type='button';button.dataset.clovenPlan=plan;button.textContent=label;button.style.cssText='border:0;border-radius:9px;padding:9px 12px;background:#6c5ce7;color:#fff;font-weight:800;font-size:11px;cursor:pointer';grid.appendChild(button);});offers.appendChild(grid);notice.appendChild(offers);}
+    if(notice){
+      const planText=entitlement
+        ? 'Your '+label+' plan includes '+limit.toLocaleString()+' AI messages per month and is active until '+new Date(entitlement.ends_at).toLocaleDateString()+'.'
+        : shared
+          ? 'Your shared ORYNQIA '+(shared.plan_name||'Premium')+' membership is active. CLOVEN AI includes '+limit.toLocaleString()+' messages this month.'
+          : approvalPending
+            ? 'Your payment for '+pending.plan_name+' was verified. Paid access is locked until an administrator approves it; your free 30-message allowance remains available.'
+            : 'Your free plan includes 30 AI messages each month. Upgrade for more messages and advanced study tools.';
+      notice.innerHTML='<b style="display:block;color:#ffe29a;margin-bottom:3px">CLOVEN AI '+(paid?label:approvalPending?'Payment verified — approval pending':'Free plan')+'</b><span>'+planText+' '+remaining.toLocaleString()+' messages remain this month.</span>';
+      const offers=document.createElement('div');offers.id='clovenPlanOffers';offers.style.cssText='display:grid;gap:9px;margin-top:12px';
+      const intro=document.createElement('b');intro.textContent=paid?'Change or upgrade your CLOVEN AI plan':'Upgrade your free plan';intro.style.cssText='font-size:12px;color:#e9e8ff';offers.appendChild(intro);
+      const grid=document.createElement('div');grid.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+      [['cloven_basic','Basic · ₦1,499'],['cloven_plus','Plus · ₦2,999'],['cloven_max','Max · ₦5,999']].forEach(([plan,planLabel])=>{const button=document.createElement('button');button.type='button';button.dataset.clovenPlan=plan;button.textContent=planLabel;button.style.cssText='border:0;border-radius:9px;padding:9px 12px;background:#6c5ce7;color:#fff;font-weight:800;font-size:11px;cursor:pointer';grid.appendChild(button);});
+      offers.appendChild(grid);notice.appendChild(offers);
+    }
   }catch(error){
     console.error('CLOVEN entitlement lookup failed:',error);
     setState('Membership unavailable','error');
