@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://clovenai.orynqia.name.ng",
+  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
@@ -129,7 +129,7 @@ Deno.serve(async (req) => {
   let isPremium = false;
   const { data: subscriptionRows, error: subscriptionError } = await supabase
     .from("subscriptions")
-    .select("status,starts_at,ends_at,plan_name")
+    .select("status,starts_at,ends_at,plan_code,approval_required,approval_status")
     .eq("user_id", user.id)
     .eq("status", "active")
     .order("ends_at", { ascending: false })
@@ -137,10 +137,19 @@ Deno.serve(async (req) => {
   if (subscriptionError) {
     console.error("[CLOVEN AI] Subscription check failed:", subscriptionError.message);
   } else {
-    isPremium = (subscriptionRows || []).some((item: { status: string; starts_at: string | null; ends_at: string | null }) =>
+    isPremium = (subscriptionRows || []).some((item: {
+      status: string;
+      starts_at: string | null;
+      ends_at: string | null;
+      plan_code: string;
+      approval_required: boolean;
+      approval_status: string;
+    }) =>
       item.status === "active" &&
+      ["premium", "pro", "annual"].includes(item.plan_code) &&
       (!item.starts_at || new Date(item.starts_at).getTime() <= Date.now()) &&
-      (!item.ends_at || new Date(item.ends_at).getTime() > Date.now())
+      (!item.ends_at || new Date(item.ends_at).getTime() > Date.now()) &&
+      (!item.approval_required || item.approval_status === "approved")
     );
   }
 
