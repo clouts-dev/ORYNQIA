@@ -300,22 +300,26 @@ async function syncQueuedAttempts(){
  for(const entry of queue){
   try{
    if(entry.user_id&&entry.user_id!==session.user.id){remaining.push(entry);continue;}
+   if(!entry.attempt_payload||!Array.isArray(entry.answer_rows)||!entry.client_attempt_id)throw new Error('This saved attempt is incomplete and cannot be synced safely.');
    entry.user_id=entry.user_id||session.user.id;
    entry.attempt_payload.user_id=entry.user_id;
-   const inserted=await db.from('practice_attempts').insert({...entry.attempt_payload,client_attempt_id:entry.client_attempt_id}).select('id').maybeSingle();
-   let attemptId=inserted.data?.id;
-   if(inserted.error)throw inserted.error;
+   const attemptInsert=await db.from('practice_attempts').insert({...entry.attempt_payload,client_attempt_id:entry.client_attempt_id}).select('id').maybeSingle();
+   let attemptId=attemptInsert.data?.id;
+   if(attemptInsert.error){
+    if(attemptInsert.error.code!=='23505')throw attemptInsert.error;
+    const existing=await db.from('practice_attempts').select('id').eq('user_id',entry.user_id).eq('client_attempt_id',entry.client_attempt_id).maybeSingle();
+    if(existing.error||!existing.data?.id)throw existing.error||new Error('The existing attempt could not be confirmed after a duplicate response.');
+    attemptId=existing.data.id;
+   }
    if(!attemptId){
     const existing=await db.from('practice_attempts').select('id').eq('user_id',entry.user_id).eq('client_attempt_id',entry.client_attempt_id).maybeSingle();
     if(existing.error||!existing.data?.id)throw existing.error||new Error('Could not confirm the saved attempt on the server.');
     attemptId=existing.data.id;
    }
    const answerRows=entry.answer_rows.map(row=>({...row,attempt_id:attemptId,user_id:entry.user_id}));
-   const answerResult=await db.from('practice_attempt_answers').insert(answerRows);
-   if(answerResult.error){
-    if(answerResult.error.code!=='23505')throw answerResult.error;
-    const existingAnswers=await db.from('practice_attempt_answers').select('id').eq('attempt_id',attemptId).limit(answerRows.length);
-    if(existingAnswers.error||((existingAnswers.data||[]).length<answerRows.length))throw answerResult.error;
+   if(answerRows.length){
+    const answerResult=await db.from('practice_attempt_answers').upsert(answerRows,{onConflict:'attempt_id,question_order'});
+    if(answerResult.error)throw answerResult.error;
    }
    synced++;
   }catch(e){
