@@ -409,7 +409,7 @@ async function loadQuestionReview(){
   if(notes.length<12)return alert('Add a short review note describing the answer key or subject reference you checked (at least 12 characters).');
   if(!confirm('Confirm you personally checked the question wording, every option, correct answer and explanation against a reliable answer key or subject reference.'))return;
   b.disabled=true;
-  const result=await db.from('exam_questions').update({verification_status:'answer_checked',verification_notes:notes,verified_by:currentUser.id,verified_at:new Date().toISOString()}).eq('id',q.id).eq('verification_status','unverified').select('id').maybeSingle();
+  const result=await db.from('exam_questions').update({verification_status:'answer_checked',verification_notes:notes,verified_by:currentUser.id,verified_at:new Date().toISOString()}).eq('id',q.id).eq('verification_status',q.verification_status||'unverified').select('id').maybeSingle();
   if(result.error){b.disabled=false;alert(result.error.message);return;}if(!result.data){alert('Question changed or is not unverified. Refresh the review list.');return;}
   await Promise.all([loadQuestionReview(),loadCoverage()]);
  });
