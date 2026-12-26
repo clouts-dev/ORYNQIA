@@ -312,12 +312,12 @@ async function submitTest(){
    const {data:attempt,error:attemptError}=await db.from('practice_attempts').insert(attemptPayload).select('id').single();
    if(attemptError)throw attemptError;
    const answerRows=questions.map((q,i)=>({
-    attempt_id:attempt.id,user_id:user.id,question_id:q.id,question_order:i+1,question_text:q.question_text,
+    attempt_id:attempt.id,user_id:user.id,question_id:/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(q.id||''))?q.id:null,question_order:i+1,question_text:q.question_text,
     subject:q.subject,question_year:q.year,options:q.options,selected_option:answers[i]===undefined?null:answers[i],
     correct_option:q.answer,is_correct:answers[i]===q.answer,explanation:q.explanation||null
    }));
    const {error:answersError}=await db.from('practice_attempt_answers').insert(answerRows);
-   if(answersError)syncMessage='Your score synced to your account, but the detailed answer review could not sync. Please contact support before relying on cross-device review.';
+   if(answersError){const quotaBlocked=String(answersError.message||'').includes('QUESTION_ALLOWANCE_EXHAUSTED');syncMessage=quotaBlocked?'Your result is saved on this device, but your account question allowance was reached before all answers could sync. Refresh your dashboard to see the updated allowance.':'Your score synced to your account, but the detailed answer review could not sync. Please contact support before relying on cross-device review.';}
    else syncMessage='Your result and full answer review have been securely synced to your ORYNQIA account.';
   }
  }catch(err){console.warn('Could not sync CBT attempt:',err);syncMessage='Your result is saved on this device, but account sync failed: '+escapeHtml(err.message||'Please try again later.');}
