@@ -11,6 +11,7 @@ as $function$
     from public.subscriptions as s
     where s.user_id = (select auth.uid())
       and s.status = 'active'
+      and s.plan_code in ('premium','pro','annual')
       and (s.starts_at is null or s.starts_at <= now())
       and (s.ends_at is null or s.ends_at > now())
       and (s.approval_required is not true or s.approval_status = 'approved')
