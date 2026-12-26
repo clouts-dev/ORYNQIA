@@ -24,7 +24,7 @@ export default {
 
     // CLOVEN AI learning blog.
     if (host === "blogwithclovenai.orynqia.name.ng") {
-      if (url.pathname === "/" || url.pathname === "/index.html") return asset("/blog/index.html");
+      if (url.pathname === "/" || url.pathname === "/index.html") return asset("/blog/");
       if (url.pathname === "/robots.txt" || url.pathname === "/sitemap.xml") return asset("/blog" + url.pathname);
       if (url.pathname.startsWith("/assets/")) return asset("/blog" + url.pathname);
       return asset("/blog" + url.pathname);
