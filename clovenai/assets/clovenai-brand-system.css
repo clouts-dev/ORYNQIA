@@ -31,3 +31,26 @@ table{max-width:100%;border-collapse:collapse}
 .cloven-membership-notice>span{display:block;color:#e0def8}
 .cloven-membership-notice #clovenPlanOffers button{min-height:36px}
 .cloven-membership-notice #clovenPlanStatus{color:#ffe0b8}
+
+/* Global navigation dropdown: protect its dark contrast from generic nav styles. */
+.cloven-global-nav nav.menu-panel{
+ position:absolute!important;right:0!important;top:calc(100% + 9px)!important;
+ display:grid!important;gap:4px!important;width:min(340px,calc(100vw - 30px))!important;
+ max-height:min(75vh,620px)!important;overflow:auto!important;padding:8px!important;
+ background:#0b1e43!important;color:#f4f7ff!important;
+ border:1px solid #38547f!important;border-radius:13px!important;
+ box-shadow:0 18px 45px #0008!important;opacity:1!important;
+ isolation:isolate!important;z-index:1001!important;backdrop-filter:none!important;
+}
+.cloven-global-nav nav.menu-panel a,
+.cloven-global-nav nav.menu-panel button{
+ display:block!important;width:100%!important;min-height:40px!important;
+ text-align:left!important;padding:11px 12px!important;border:0!important;
+ border-radius:8px!important;background:transparent!important;
+ color:#e9f2ff!important;text-decoration:none!important;
+ font:750 13px Inter,system-ui,Arial,sans-serif!important;opacity:1!important;
+}
+.cloven-global-nav nav.menu-panel a:hover,
+.cloven-global-nav nav.menu-panel button:hover{background:#17365f!important;color:#8fe1d7!important}
+.cloven-global-nav nav.menu-panel .menu-sep{height:1px!important;background:#294477!important;margin:5px 4px!important}
+.cloven-global-nav details[open] nav.menu-panel{display:grid!important}
