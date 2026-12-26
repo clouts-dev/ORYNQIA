@@ -939,7 +939,7 @@ async function loadMembershipStatus(){
     if(pendingError)throw pendingError;
     const {data:subscriptions,error:subscriptionError}=await sb.from('subscriptions')
       .select('plan_code,plan_name,status,starts_at,ends_at,approval_required,approval_status')
-      .eq('status','active').order('ends_at',{ascending:false}).limit(10);
+      .eq('user_id',session.user.id).eq('status','active').order('ends_at',{ascending:false}).limit(10);
     if(subscriptionError)throw subscriptionError;
     const shared=(subscriptions||[]).find(x=>['premium','pro','annual'].includes(x.plan_code)
       &&(!x.starts_at||new Date(x.starts_at).getTime()<=Date.now())
