@@ -29,6 +29,31 @@ footer{padding:25px 0;color:#71808b;text-align:center;font-size:12px}@media(max-
 .cloven-global-nav .menu-panel a:hover,.cloven-global-nav .menu-panel button:hover{background:#17365f;color:#8fe1d7}
 .cloven-global-nav .menu-sep{height:1px;background:#294477;margin:5px 4px}
 @media(max-width:520px){.cloven-global-nav .nav-inner{padding:9px 12px}.cloven-global-nav .nav-brand{font-size:16px}.cloven-global-nav summary{padding:10px 12px}}
+
+/* Fix dropdown contrast: the shared brand stylesheet has generic nav rules.
+   Keep this navigation panel opaque and above page content. */
+.cloven-global-nav nav.menu-panel{
+ position:absolute!important;right:0!important;top:calc(100% + 9px)!important;
+ display:grid!important;gap:4px!important;width:min(340px,calc(100vw - 30px))!important;
+ max-height:min(75vh,620px)!important;overflow:auto!important;padding:8px!important;
+ background:#0b1e43!important;color:#f4f7ff!important;
+ border:1px solid #38547f!important;border-radius:13px!important;
+ box-shadow:0 18px 45px #0008!important;opacity:1!important;
+ isolation:isolate!important;z-index:1001!important;backdrop-filter:none!important;
+}
+.cloven-global-nav nav.menu-panel a,
+.cloven-global-nav nav.menu-panel button{
+ display:block!important;width:100%!important;min-height:40px!important;
+ text-align:left!important;padding:11px 12px!important;border:0!important;
+ border-radius:8px!important;background:transparent!important;
+ color:#e9f2ff!important;text-decoration:none!important;
+ font:750 13px Inter,system-ui,Arial,sans-serif!important;opacity:1!important;
+}
+.cloven-global-nav nav.menu-panel a:hover,
+.cloven-global-nav nav.menu-panel button:hover{background:#17365f!important;color:#8fe1d7!important}
+.cloven-global-nav nav.menu-panel .menu-sep{height:1px!important;background:#294477!important;margin:5px 4px!important}
+.cloven-global-nav details[open] nav.menu-panel{display:grid!important}
+
 </style>
 <header class="cloven-global-nav"><div class="nav-inner"><a class="nav-brand" href="https://clovenai.orynqia.name.ng/"><img src="https://clovenai.orynqia.name.ng/assets/cloven-ai-logo.svg" alt="CLOVEN AI" style="width:34px;height:34px;object-fit:contain;vertical-align:middle;margin-right:8px">CLOVEN AI <span style="color:#13b8a8">· ORYNQIA</span></a><details><summary>Explore CLOVEN AI</summary><nav class="menu-panel" aria-label="CLOVEN AI navigation">
 <a href="https://clovenai.orynqia.name.ng/home.html">Home</a>
