@@ -622,7 +622,7 @@ async function loadCoverage(){
  const notApproved=rows.filter(x=>x.verification_status!=='approved').length;
  const missingExplanation=rows.filter(x=>!String(x.explanation||'').trim()).length;
  const missingSource=rows.filter(x=>!String(x.source_name||'').trim()).length;
- const missingRightsEvidence=rows.filter(x=>!cleared.includes(x.rights_status)||(x.rights_status!=='original'&&!/^https?:\\/\\//i.test(String(x.source_url||'')))).length;
+ const missingRightsEvidence=rows.filter(x=>!cleared.includes(x.rights_status)||(x.rights_status!=='original'&&!/^https?:\/\//i.test(String(x.source_url||'')))).length;
  const invalidAnswerKey=rows.filter(x=>{const key=String(x.correct_option||'').toUpperCase();return !['A','B','C','D','E'].includes(key)||!String(x['option_'+key.toLowerCase()]||'').trim();}).length;
  const reviewBacklog=rows.filter(x=>!x.is_published&&x.verification_status!=='approved').length;
  const qualityCards=[['Awaiting approval',notApproved],['Missing explanation',missingExplanation],['Missing source name',missingSource],['Rights evidence gaps',missingRightsEvidence],['Invalid answer key',invalidAnswerKey],['Unpublished review backlog',reviewBacklog]];
