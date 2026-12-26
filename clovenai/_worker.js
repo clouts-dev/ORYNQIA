@@ -14,8 +14,11 @@ export default {
     // Dashboard hostname serves the actual workspace from its root asset.
     // No redirects between /, /dashboard, or /dashboard/.
     if (host === "clovenai-dashboard.orynqia.name.ng") {
-      if (url.pathname === "/" || url.pathname === "/index.html") return asset("/index.html");
-      if (url.pathname === "/dashboard" || url.pathname === "/dashboard/" || url.pathname === "/dashboard/index.html") return asset("/index.html");
+      if (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/dashboard" || url.pathname === "/dashboard/" || url.pathname === "/dashboard/index.html") {
+        // Fetch the directory URL. Fetching an .html asset directly triggers Pages clean-URL
+        // redirects back to the directory, which can re-enter this Worker and loop.
+        return asset("/dashboard/");
+      }
       return env.ASSETS.fetch(request);
     }
 
