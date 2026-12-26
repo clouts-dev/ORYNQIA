@@ -470,6 +470,7 @@ body.theme-light .dictionary-example{background:#eff6ff;color:#29415d}
 <div class="side-title">YOUR LIBRARY</div><button class="side-link" type="button" id="openRecents">◷ Recent conversations</button><button class="side-link" type="button" data-panel="saved">☆ Saved explanations</button></aside>
 <section class="workspace"><div class="head"><div class="identity"><div class="orb">✦</div><div><b>CLOVEN AI Academic Assistant</b><small>Learn clearly. Prepare confidently. Plan your future.</small></div></div><div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap"><span class="status" id="membershipStatus">Checking plan…</span><span class="status" id="engineStatus">AI engine setup pending deployment</span></div></div>
 <div class="body">
+<div id="welcomeMembership" class="cloven-membership-notice" aria-live="polite"></div>
 <section id="clovenWelcome" class="cloven-welcome" aria-labelledby="greeting">
   <div class="cloven-welcome-top">
     <div class="cloven-welcome-copy">
@@ -963,7 +964,7 @@ async function loadMembershipStatus(){
           : approvalPending
             ? 'Your payment for '+pending.plan_name+' was verified. Paid access is locked until an administrator approves it; your free 30-message allowance remains available.'
             : 'Your free plan includes 30 AI messages each month. Upgrade for more messages and advanced study tools.';
-      notice.innerHTML='<b style="display:block;color:#ffe29a;margin-bottom:3px">CLOVEN AI '+(paid?label:approvalPending?'Payment verified — approval pending':'Free plan')+'</b><span>'+planText+' '+remaining.toLocaleString()+' messages remain this month.</span>';
+      notice.innerHTML='<b style="display:block;color:#ffe29a;margin-bottom:3px">CLOVEN AI '+(paid?label:approvalPending?'Payment verified — approval pending':'Free plan')+'</b><span>'+planText+' '+remaining.toLocaleString()+' messages remain this month.</span><div id="clovenPlanStatus" class="pricing-note" role="status" aria-live="polite"></div>';
       const offers=document.createElement('div');offers.id='clovenPlanOffers';offers.style.cssText='display:grid;gap:9px;margin-top:12px';
       const intro=document.createElement('b');intro.textContent=paid?'Change or upgrade your CLOVEN AI plan':'Upgrade your free plan';intro.style.cssText='font-size:12px;color:#e9e8ff';offers.appendChild(intro);
       const grid=document.createElement('div');grid.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
