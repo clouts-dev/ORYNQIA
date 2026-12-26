@@ -950,7 +950,7 @@ async function loadMembershipStatus(){
     const fallback={basic:300,plus:1000,max:3000,legacy_plus:1000,annual_basic:300,annual_plus:1000,annual_max:3000};
     const limit=entitlement?Number(entitlement.monthly_message_limit||fallback[entitlement.plan_code]||30):shared?(shared.plan_code==='pro'?3000:1000):30;
     const monthStart=new Date();monthStart.setUTCDate(1);monthStart.setUTCHours(0,0,0,0);
-    const {count:messagesUsed,error:usageError}=await sb.from('cloven_usage').select('id',{count:'exact',head:true}).eq('user_id',session.user.id).gte('created_at',monthStart.toISOString());
+    const {count:messagesUsed,error:usageError}=await sb.from('cloven_usage').select('id',{count:'exact',head:true}).eq('user_id',session.user.id).neq('model','pending').gte('created_at',monthStart.toISOString());
     if(usageError)throw usageError;
     const remaining=Math.max(0,limit-Number(messagesUsed||0));
     const membership=entitlement?.plan_code||(shared?'premium':'free');
