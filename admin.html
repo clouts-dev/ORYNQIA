@@ -376,7 +376,8 @@ async function loadQuestionReview(){
  document.querySelectorAll('[data-mark-answer]').forEach(b=>b.onclick=async()=>{
   const q=r.data.find(x=>x.id===b.dataset.markAnswer);if(!q)return;
   if(!confirm('Confirm you personally checked the question, all options, the correct answer and explanation against a reliable answer key or subject reference.'))return;
-  const notes=document.querySelector('[data-verification-notes="'+q.id+'"]')?.value?.trim()||null;
+  const notes=document.querySelector('[data-verification-notes="'+q.id+'"]')?.value?.trim()||'';
+  if(notes.length<12){alert('Add reviewer notes (at least 12 characters) identifying the answer key or reference checked and any correction made.');return;}
   const result=await db.from('exam_questions').update({verification_status:'answer_checked',verification_notes:notes,verified_by:currentUser.id,verified_at:new Date().toISOString()}).eq('id',q.id).select('id').maybeSingle();
   if(result.error){alert(result.error.message);return;}if(!result.data){alert('Question changed. Refresh the review list.');return;}
   await Promise.all([loadQuestionReview(),loadCoverage()]);
@@ -418,7 +419,9 @@ $('importCsv').onclick=async()=>{
  let rows;try{rows=parseCsv(await file.text());}catch(e){$('importStatus').textContent='CSV could not be read: '+e.message;return;}
  const required=['exam','year','subject','question_text','option_a','option_b','option_c','option_d','correct_option','explanation','rights_status'];
  const allowedRights=['licensed','permission_granted','original','public_domain'];
- const allowedExams=['JAMB UTME','WAEC','NECO','NABTEB','GCE','Post-UTME','SAT','TOEFL'];
+ const catalogue=await db.from('exam_catalogue').select('exam_name').eq('is_active',true);
+ if(catalogue.error){$('importStatus').textContent='Could not validate examination names against the active catalogue: '+catalogue.error.message+'. Nothing was imported.';return;}
+ const allowedExams=new Set((catalogue.data||[]).map(x=>x.exam_name));
  const errors=[];
  if(!rows.length)errors.push('The CSV has no question rows.');
  if(rows.length>500)errors.push('A single upload is limited to 500 questions. Split the file into smaller batches.');
@@ -427,7 +430,7 @@ $('importCsv').onclick=async()=>{
   if(missing.length)errors.push('Row '+line+': missing '+missing.join(', '));
   const year=Number(r.year),exam=String(r.exam||'').trim(),answer=String(r.correct_option||'').trim().toUpperCase(),rights=String(r.rights_status||'').trim();
   if(!Number.isInteger(year)||year<2010||year>2100)errors.push('Row '+line+': year must be between 2010 and 2100.');
-  if(!allowedExams.includes(exam))errors.push('Row '+line+': exam must match one of the ORYNQIA examination names.');
+  if(!allowedExams.has(exam))errors.push('Row '+line+': exam must exactly match an active ORYNQIA catalogue name.');
   if(!['A','B','C','D','E'].includes(answer))errors.push('Row '+line+': correct_option must be A, B, C, D or E.');
   if(answer==='E'&&!String(r.option_e||'').trim())errors.push('Row '+line+': option E is selected but option_e is empty.');
   if(!allowedRights.includes(rights))errors.push('Row '+line+': rights_status must be licensed, permission_granted, original or public_domain.');
@@ -436,6 +439,10 @@ $('importCsv').onclick=async()=>{
   if(rights!=='original'&&!String(r.source_url||'').trim())errors.push('Row '+line+': source_url is required for non-original material.');
   if(String(r.source_url||'').trim()&&!/^https?:\/\//i.test(String(r.source_url).trim()))errors.push('Row '+line+': source_url must begin with https:// or http://.');
   if(!String(r.question_text||'').trim()||!String(r.explanation||'').trim())errors.push('Row '+line+': question text and explanation cannot be blank.');
+   if(String(r.question_text||'').trim().length<8)errors.push('Row '+line+': question text must be at least 8 characters.');
+   if(String(r.explanation||'').trim().length<8)errors.push('Row '+line+': explanation must be at least 8 characters.');
+   const options=['option_a','option_b','option_c','option_d','option_e'].map(k=>String(r[k]||'').trim()).filter(Boolean);
+   if(new Set(options.map(x=>x.toLowerCase())).size!==options.length)errors.push('Row '+line+': answer options must not contain duplicates.');
  });
  if(errors.length){$('importStatus').textContent='CSV rejected. '+errors.slice(0,8).join(' ') +(errors.length>8?' Plus '+(errors.length-8)+' more issue(s).':'')+' Nothing was imported.';return;}
  const payload=rows.map(r=>({exam:r.exam.trim(),year:Number(r.year),subject:r.subject.trim(),topic:r.topic||null,question_text:r.question_text.trim(),option_a:r.option_a.trim(),option_b:r.option_b.trim(),option_c:r.option_c.trim(),option_d:r.option_d.trim(),option_e:r.option_e?.trim()||null,correct_option:r.correct_option.trim().toUpperCase(),explanation:r.explanation.trim(),source_name:(r.source_name||r.source).trim(),source_url:r.source_url?.trim()||null,rights_status:r.rights_status.trim(),is_published:false,access_level:r.access_level==='free'?'free':'premium'}));
