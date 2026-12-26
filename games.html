@@ -18,7 +18,7 @@ main{max-width:1120px;margin:auto;padding:26px 18px 60px}.hero{background:linear
 <header><a class="brand" href="./dashboard.html">ORYNQIA<span>✦</span> PLAY</a><a class="back" href="./dashboard.html">← Student dashboard</a></header>
 <main>
 <section class="hero"><div><div style="font-weight:900;color:#f8d56e;letter-spacing:.12em;font-size:.75rem">PLAY · PRACTISE · LEVEL UP</div><h1>Welcome to the Play Zone!</h1><p>Take a study break with quick games that keep your brain active. Build vocabulary, sharpen your maths and test what you know.</p></div><div class="hero-mark">🎮</div></section>
-<div class="stats"><span class="pill">⭐ Best score: <b id="bestScore">0</b></span><span class="pill">🏆 Games played: <b id="played">0</b></span><span class="pill">🎯 Winning streak: <b id="streak">0</b></span><span class="pill">🏅 Badges: <b id="badgeCount">0</b></span></div>
+<div class="stats"><span class="pill">⭐ Best score: <b id="bestScore">0</b></span><span class="pill">🏆 Games played: <b id="played">0</b></span><span class="pill">🎯 Winning streak: <b id="streak">0</b></span><span class="pill">🏅 Badges: <b id="badgeCount">0</b></span><span class="pill" id="connectionPill" role="status" aria-live="polite">Checking connection…</span></div>
 <section class="game" style="margin:0 0 16px"><h2>🏅 Your achievements</h2><div id="achievementList" class="small">Play games to unlock your first badge.</div></section>
 <section class="game" style="margin:0 0 18px"><div class="panel-head"><div><h2>🌍 Student leaderboard</h2><p class="small">Friendly scores from signed-in ORYNQIA learners. Your username is shown, never your email; game scores are self-reported, not exam results.</p></div><select id="leaderboardGame" aria-label="Leaderboard game" style="padding:9px;border:1px solid #ccdbe4;border-radius:10px"><option value="all">Overall</option><option value="exam">Exam Challenge</option><option value="quiz">Knowledge Quiz</option><option value="math">Maths Sprint</option><option value="word">Word Scramble</option><option value="memory">Memory Match</option></select></div><div id="leaderboardStatus" class="small" aria-live="polite">Connecting to your account…</div><div id="leaderboardRows" style="overflow-x:auto"></div></section>
 <section class="games" id="gameCards">
@@ -46,22 +46,28 @@ const quiz=[
 ['How many degrees are in a right angle?',['45°','90°','180°','360°'],1,'A right angle measures exactly 90 degrees.']];
 let gameDb=null,gameUser=null,scoreSyncBusy=false;
 const PENDING_KEY='orynqiaPendingGameScores:v1';
-function pendingScores(){try{return JSON.parse(localStorage.getItem(PENDING_KEY)||'[]')}catch(e){return []}}
-function writePending(items){localStorage.setItem(PENDING_KEY,JSON.stringify(items));}
+const volatileStore=new Map();
+function safeGet(key,fallback=''){try{const value=localStorage.getItem(key);return value===null?fallback:value}catch(e){return volatileStore.has(key)?volatileStore.get(key):fallback}}
+function safeSet(key,value){const textValue=String(value);volatileStore.set(key,textValue);try{localStorage.setItem(key,textValue);return true}catch(e){return false}}
+function pendingScores(){try{const parsed=JSON.parse(safeGet(PENDING_KEY,'[]'));return Array.isArray(parsed)?parsed.filter(x=>x&&typeof x.client_game_id==='string'&&typeof x.game_key==='string'&&Number.isInteger(x.score)):[]}catch(e){return []}}
+function writePending(items){return safeSet(PENDING_KEY,JSON.stringify(items.slice(-100)))}
+function updateConnectionStatus(){const pill=$('connectionPill');if(!pill)return;const online=navigator.onLine; pill.textContent=online?'🟢 Online · sync available':'🟠 Offline · saving on this device';pill.style.borderColor=online?'#b7e4d2':'#f2d49b';}
 async function flushPendingScores(){if(!gameDb||!gameUser||!navigator.onLine||scoreSyncBusy)return;scoreSyncBusy=true;
  try{let queue=pendingScores();while(queue.length){const item=queue[0];const {error}=await gameDb.rpc('submit_student_game_score',{p_game_key:item.game_key,p_score:item.score,p_client_game_id:item.client_game_id});if(error){$('leaderboardStatus').textContent='Score saved on this device. Online sync will retry: '+error.message;break;}queue.shift();writePending(queue);}
  if(!queue.length){$('leaderboardStatus').textContent='All your game scores are synced.';await refreshLeaderboard();}
  }catch(e){$('leaderboardStatus').textContent='Score sync will retry when the connection is available.'}
  finally{scoreSyncBusy=false;}
 }
-function readStats(){try{return JSON.parse(localStorage.getItem('orynqiaPlayStats')||'{"best":0,"played":0,"streak":0,"badges":[]}')}catch(e){return {best:0,played:0,streak:0,badges:[]}}}
+function readStats(){try{const d=JSON.parse(safeGet('orynqiaPlayStats','{"best":0,"played":0,"streak":0,"badges":[]}'));return {best:Number.isFinite(d.best)?Math.max(0,d.best):0,played:Number.isFinite(d.played)?Math.max(0,d.played):0,streak:Number.isFinite(d.streak)?Math.max(0,d.streak):0,badges:Array.isArray(d.badges)?d.badges:[]}}catch(e){return {best:0,played:0,streak:0,badges:[]}}}
 function stats(){const d=readStats();$('bestScore').textContent=d.best;$('played').textContent=d.played;$('streak').textContent=d.streak;
  const earned=[];if(d.played>=1)earned.push('🌱 First Game');if(d.played>=5)earned.push('🔥 Getting Started');if(d.played>=10)earned.push('🚀 Game Explorer');if(d.played>=25)earned.push('🏆 Play Champion');if(d.best>=50)earned.push('⭐ High Scorer');if(d.streak>=5)earned.push('🎯 Winning Streak');
  $('badgeCount').textContent=earned.length;$('achievementList').textContent=earned.length?earned.join('  ·  '):'Play a game to unlock your first badge.'}
-async function saveScore(score){const d=readStats();d.best=Math.max(d.best,score);d.played++;d.streak=score>0?d.streak+1:0;localStorage.setItem('orynqiaPlayStats',JSON.stringify(d));stats();
- const queue=pendingScores();queue.push({client_game_id:crypto.randomUUID(),game_key:state.mode,score});writePending(queue);
- if(!navigator.onLine)$('leaderboardStatus').textContent='You are offline. Your score is saved and queued for sync.';
- else if(!gameUser)$('leaderboardStatus').textContent='Sign in to sync your saved game scores.';
+async function saveScore(score){const d=readStats();d.best=Math.max(d.best,score);d.played++;d.streak=score>0?d.streak+1:0;safeSet('orynqiaPlayStats',JSON.stringify(d));stats();
+ const id=globalThis.crypto?.randomUUID?crypto.randomUUID():'game-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+ const queue=pendingScores();queue.push({client_game_id:id,game_key:state.mode,score:Math.max(0,Math.min(160,Math.floor(score)))});const stored=writePending(queue);
+ if(!stored)$('leaderboardStatus').textContent='Your game finished, but this browser could not persist the offline sync queue. Keep this tab open and reconnect to sync.';
+ else if(!navigator.onLine)$('leaderboardStatus').textContent='You are offline. Your score is queued on this device and will sync when you reconnect.';
+ else if(!gameUser)$('leaderboardStatus').textContent='Sign in to sync your queued game scores.';
  else await flushPendingScores();
 }
 function openGame(title,mode){clearInterval(state.timer);clearTimeout(state.memoryTimeout);state={...state,mode,round:0,score:0,total:0,deadline:0,timer:null,items:[],answer:null,locked:false,flips:[],matches:0,moves:0,finished:false,memoryTimeout:null,gameRunId:(state.gameRunId||0)+1};$('playPanel').classList.add('active');$('gameTitle').textContent=title;$('feedback').textContent='';$('nextBtn').style.display='none';setProgress(0);$('playPanel').scrollIntoView({behavior:'smooth',block:'start'})}
@@ -151,6 +157,6 @@ async function initPlayZone(){try{if(!window.supabase?.createClient)throw new Er
  const {data,error}=await gameDb.auth.getSession();if(error)throw error;gameUser=data.session?.user||null;if(!gameUser){$('leaderboardStatus').textContent='Sign in to sync scores and view the student leaderboard.';return}
  $('leaderboardStatus').textContent='Signed in · syncing your game scores';await flushPendingScores();await refreshLeaderboard();
  }catch(e){$('leaderboardStatus').textContent='Offline mode: local scores and badges still work. '+e.message}}
-$('leaderboardGame').addEventListener('change',refreshLeaderboard);window.addEventListener('online',()=>void flushPendingScores());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void flushPendingScores()});initPlayZone();
+$('leaderboardGame').addEventListener('change',refreshLeaderboard);window.addEventListener('online',()=>{updateConnectionStatus();void flushPendingScores()});window.addEventListener('offline',updateConnectionStatus);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){updateConnectionStatus();void flushPendingScores()}});updateConnectionStatus();initPlayZone();
 </script>
 </body></html>
