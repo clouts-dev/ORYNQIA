@@ -329,3 +329,13 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Row-level security is enabled. Authenticated reads are restricted to `private.is_admin()`; anonymous access and direct client writes are revoked.
 - A database trigger records lifecycle events independently of the admin interface, so updates made through other trusted workflows are also auditable.
 - Admin console includes a latest-50 event view with manual refresh. No answer text or full source material is duplicated into the audit table.
+
+## Safer question imports and live quality reporting — 26 December 2026
+
+- Replaced immediate CSV insertion with a two-step validate/preview/confirm workflow. The administrator sees exam/year/subject/rights counts and a small question sample before explicitly confirming.
+- Added stricter row validation for the selected correct option, normalised duplicate options, source URL format, question/explanation length, active exam catalogue membership and accepted rights labels.
+- Duplicate checking now paginates through all matching existing rows instead of relying on a single 1,000-row response. The database unique index remains the final concurrency-safe duplicate guard.
+- CSV preview locks the selected file until the preview is cancelled or committed, preventing accidental confirmation of a different file.
+- Added recent import-batch history so administrators can inspect imported/expected counts, source, rights label, status and review notes after successful or partial imports.
+- Expanded the question coverage dashboard with counts for approval backlog, missing explanations, missing source names, rights-evidence gaps, invalid answer keys and unpublished review backlog.
+- Imports remain unpublished by default. A successful CSV validation or a rights label is not a substitute for human answer verification or proof of reuse permission.
