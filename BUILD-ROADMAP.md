@@ -306,3 +306,8 @@ Do not mark any next-phase item complete until its database, access policies, UI
 ### Deployment
 - Render static site `orynqia` is configured for automatic deployment from GitHub `main`.
 - Render reported the latest deployment for commit `8ef4f0f5f95f74c7df3c83ea3e24335b38ddef58` as `live` at implementation time. Custom-domain page rendering still requires a browser check.
+
+### Student-ready catalogue count correction — 26 December 2026
+- Corrected the examination catalogue's availability metric so it counts only questions that are published, have an allowed rights status and have passed answer approval.
+- The catalogue no longer counts merely published-but-unverified records as ready for student practice.
+- Current database audit: 290 total records, 110 marked published, 15 currently meet all three student-delivery checks. Counts can change as the review queue is processed.
