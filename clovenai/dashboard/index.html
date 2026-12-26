@@ -1331,6 +1331,48 @@ window.__clovenCoreReady=true;
 <div class="cloven-promo-plan"><span>Max</span><b>₦5,999 / 30 days</b></div>
 <p class="cloven-promo-foot">Your monthly AI message allowance depends on your plan. Choose a CLOVEN AI plan for more messages and advanced study tools. You can also get both CLOVEN AI and ORYNQIA Student/CBT in one Combo package.</p></aside></div><div class="cloven-promo-actions"><a class="cloven-promo-primary" href="./home.html">Explore all features ↗</a><a class="cloven-promo-secondary" href="https://clovenai.orynqia.name.ng/pricing.html">View plans & pricing ↗</a><a class="cloven-promo-primary" href="https://combo.orynqia.name.ng/pricing.html">Get Student + CLOVEN Combo ↗</a><a class="cloven-promo-primary" href="https://one.orynqia.name.ng/auth.html?mode=signup&amp;return=https%3A%2F%2Fclovenai.orynqia.name.ng%2F">Create free account ↗</a></div></div></section></div><button id="clovenPromoReopen" type="button">✦ CLOVEN AI features & pricing</button>
 <script>
-(()=>{const overlay=document.getElementById('clovenPromoOverlay');const close=document.getElementById('clovenPromoClose');const reopen=document.getElementById('clovenPromoReopen');if(!overlay||!close||!reopen)return;const show=()=>{overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');reopen.style.display='none';close.focus();};const hide=()=>{overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');reopen.style.display='block';try{sessionStorage.setItem('clovenPromoSeen','1')}catch(e){}};close.addEventListener('click',hide);reopen.addEventListener('click',show);overlay.addEventListener('click',e=>{if(e.target===overlay)hide()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))hide()});let seen=false;try{seen=sessionStorage.getItem('clovenPromoSeen')==='1'}catch(e){}if(!seen){window.setTimeout(show,1100)}else{reopen.style.display='block'}})();
+(()=> {
+ const overlay=document.getElementById('clovenPromoOverlay');
+ const dialog=overlay?.querySelector('[role="dialog"]');
+ const close=document.getElementById('clovenPromoClose');
+ const reopen=document.getElementById('clovenPromoReopen');
+ if(!overlay||!dialog||!close||!reopen)return;
+ let previousFocus=null;
+ const focusable=()=>Array.from(dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(el=>el.getClientRects().length);
+ const show=()=>{
+  previousFocus=document.activeElement;
+  overlay.classList.add('open');
+  overlay.setAttribute('aria-hidden','false');
+  reopen.style.display='none';
+  document.body.style.overflow='hidden';
+  close.focus();
+ };
+ const hide=()=>{
+  overlay.classList.remove('open');
+  overlay.setAttribute('aria-hidden','true');
+  document.body.style.overflow='';
+  reopen.style.display='block';
+  try{sessionStorage.setItem('clovenPromoSeen','1')}catch(e){}
+  if(previousFocus&&typeof previousFocus.focus==='function')previousFocus.focus();
+  else reopen.focus();
+ };
+ close.addEventListener('click',hide);
+ reopen.addEventListener('click',show);
+ overlay.addEventListener('click',e=>{if(e.target===overlay)hide()});
+ document.addEventListener('keydown',e=>{
+  if(!overlay.classList.contains('open'))return;
+  if(e.key==='Escape'){e.preventDefault();hide();return}
+  if(e.key==='Tab'){
+   const items=focusable();
+   if(!items.length){e.preventDefault();close.focus();return}
+   const first=items[0],last=items[items.length-1];
+   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  }
+ });
+ let seen=false;
+ try{seen=sessionStorage.getItem('clovenPromoSeen')==='1'}catch(e){}
+ if(!seen){window.setTimeout(show,1100)}else{reopen.style.display='block'}
+})();
 </script><script type="module" src="/session-timeout.js"></script>
 </body></html>
