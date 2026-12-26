@@ -1,5 +1,5 @@
--- Atomically reserve one CLOVEN AI message against the user's monthly allowance.
--- Only the server-side service role may execute this function.
+-- Ignore abandoned in-flight reservations after ten minutes so a crashed
+-- provider request cannot permanently consume a monthly CLOVEN message.
 create or replace function public.reserve_cloven_message(
   p_user_id uuid,
   p_conversation_id uuid,
@@ -20,38 +20,20 @@ begin
      or p_monthly_limit is null or p_monthly_limit < 1 or p_monthly_limit > 100000 then
     raise exception 'Invalid CLOVEN usage reservation request';
   end if;
-
   perform pg_advisory_xact_lock(hashtextextended(p_user_id::text, 0));
   v_month_start := date_trunc('month', now() at time zone 'UTC') at time zone 'UTC';
-
   select count(*)::integer into v_used
   from public.cloven_usage
   where user_id = p_user_id
-    and created_at >= v_month_start;
-
+    and created_at >= v_month_start
+    and (model is distinct from 'pending' or created_at >= now() - interval '10 minutes');
   if v_used >= p_monthly_limit then
-    return jsonb_build_object(
-      'allowed', false,
-      'used', v_used,
-      'limit', p_monthly_limit,
-      'remaining', 0
-    );
+    return jsonb_build_object('allowed',false,'used',v_used,'limit',p_monthly_limit,'remaining',0);
   end if;
-
-  insert into public.cloven_usage(
-    user_id, conversation_id, request_id, model, input_tokens, output_tokens
-  ) values (
-    p_user_id, p_conversation_id, p_request_id, 'pending', 0, 0
-  );
-
-  return jsonb_build_object(
-    'allowed', true,
-    'used', v_used + 1,
-    'limit', p_monthly_limit,
-    'remaining', greatest(0, p_monthly_limit - v_used - 1)
-  );
+  insert into public.cloven_usage(user_id,conversation_id,request_id,model,input_tokens,output_tokens)
+  values(p_user_id,p_conversation_id,p_request_id,'pending',0,0);
+  return jsonb_build_object('allowed',true,'used',v_used+1,'limit',p_monthly_limit,'remaining',greatest(0,p_monthly_limit-v_used-1));
 end;
 $$;
-
 revoke all on function public.reserve_cloven_message(uuid,uuid,text,integer) from public, anon, authenticated;
 grant execute on function public.reserve_cloven_message(uuid,uuid,text,integer) to service_role;
