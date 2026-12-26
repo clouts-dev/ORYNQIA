@@ -11,3 +11,17 @@ h1,h2,h3,h4{color:var(--cloven-ink)}
 .muted,.description,.subtitle{color:var(--cloven-muted)}
 ::selection{background:var(--cloven-cyan);color:#11152f}
 @media(prefers-reduced-motion:no-preference){.card,.panel,.feature,.pricing-card,.plan-card{transition:transform .22s ease,box-shadow .22s ease}.card:hover,.panel:hover,.feature:hover,.pricing-card:hover,.plan-card:hover{transform:translateY(-3px);box-shadow:0 18px 42px #25234a16}}
+
+/* CLOVEN AI design-system quality layer */
+:root{--cloven-radius:18px;--cloven-shadow:0 16px 42px rgba(34,30,85,.11);--cloven-focus:0 0 0 3px rgba(105,88,232,.18)}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid rgba(105,88,232,.58);outline-offset:3px}
+button,.btn,.button{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover,.btn:hover,.button:hover{filter:saturate(1.08)}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--cloven-purple)!important;box-shadow:var(--cloven-focus)!important}
+.cloven-global-nav,.topbar,.site-header{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px)}
+.cloven-feature-icon,.feature-icon{flex-shrink:0}
+.workspace,.layout{min-width:0}
+.side,.sidebar{overscroll-behavior:contain}
+table{max-width:100%;border-collapse:collapse}
+@media(max-width:760px){.workspace,.layout{min-width:0}.side,.sidebar{max-height:none}.grid,.grid2,.cards{grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
