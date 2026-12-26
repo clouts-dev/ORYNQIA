@@ -1,0 +1,57 @@
+/* ORYNQIA shared public-page skin — aligned with the main homepage reference.
+   Keeps each page's content and interactions intact while standardising the visual language. */
+:root{
+ --oq-home-bg:#020719;--oq-home-panel:#0b2052;--oq-home-panel2:#102b60;
+ --oq-home-navy:#071b49;--oq-home-blue:#2468d9;--oq-home-cyan:#55b8ff;
+ --oq-home-ink:#f3f7ff;--oq-home-muted:#c1d0ed;--oq-home-line:#294477;
+ --oq-home-shadow:0 14px 38px #0003;
+}
+html{scroll-behavior:smooth}
+body{
+ background:radial-gradient(ellipse at 50% -18%,#123b91 0,transparent 42%),linear-gradient(180deg,#020719,#06143b 72%,#020719)!important;
+ color:var(--oq-home-ink)!important;
+}
+body :where(h1,h2,h3,h4,h5,strong,b){color:var(--oq-home-ink)}
+body :where(p,li,small,label,.muted,.subtitle,.description){color:var(--oq-home-muted)}
+body a{color:#8bcfff}
+body a:hover{color:#55b8ff}
+body :where(header,.top,.topbar,.site-header,.navbar,.nav,.navigation){
+ background:rgba(3,9,29,.96)!important;color:#f3f7ff!important;
+ border-color:var(--oq-home-line)!important;backdrop-filter:blur(16px);
+}
+body :where(header a,.top a,.topbar a,.site-header a,.navbar a,.nav a){color:#eaf4ff}
+body :where(.brand,.logo,.brand-name){color:#fff!important}
+body :where(.hero,.welcome,.announcement,.banner,.page-hero,.intro-hero){
+ background:linear-gradient(115deg,#0b2052 0%,#123b87 58%,#075d89 100%)!important;
+ color:#fff!important;border:1px solid #3d66a8!important;border-radius:17px!important;
+ box-shadow:0 16px 42px #0004;
+}
+body :where(.hero h1,.hero h2,.welcome h1,.announcement h1,.announcement h2,.page-hero h1,.page-hero h2){color:#fff!important}
+body :where(.hero p,.welcome p,.announcement p,.page-hero p,.intro-hero p){color:#d6e5ff!important}
+body :where(.card,.panel,.box,.feature,.post,.plan,.plan-card,.pricing-card,.content-card,.tile,.service,.resource-card,.article,.faq details,.stat,.step,.feature-card,.info-card,.guide-card,.exam-card,.opportunity-card,.news-card){
+ background:#0b2052!important;color:#f3f7ff!important;border:1px solid var(--oq-home-line)!important;
+ border-radius:15px!important;box-shadow:var(--oq-home-shadow);
+}
+body :where(.card h1,.card h2,.card h3,.panel h1,.panel h2,.panel h3,.box h1,.box h2,.box h3,.post h1,.post h2,.post h3,.plan h1,.plan h2,.plan h3){color:#fff!important}
+body :where(.card p,.panel p,.box p,.post p,.plan p,.article p,.article li,.faq p){color:#c1d0ed!important}
+body :where(button,.btn,.button,[role=button],input[type=submit]){
+ background:linear-gradient(110deg,#2468d9,#087fba)!important;color:#fff!important;
+ border:1px solid #42619d!important;border-radius:9px!important;
+}
+body :where(input,select,textarea){
+ background:#071943!important;color:#fff!important;border:1px solid #36558b!important;
+ border-radius:9px!important;
+}
+body :where(input,textarea)::placeholder{color:#b8c9e9!important}
+body :where(footer,.footer,.foot){background:#030a1d!important;color:#9fb5dc!important;border-color:var(--oq-home-line)!important}
+body :where(footer a,.footer a,.foot a){color:#8bcfff!important}
+body :where(hr){border-color:var(--oq-home-line)!important}
+body :where(details,summary){color:#f3f7ff}
+body :where(.eyebrow,.tag,.kicker,.section-label){color:#78d8ff!important}
+body :where(.badge,.pill,.status){border-color:#42619d!important}
+body :where(.container,.wrap,.page-wrap,.content-wrap){color:var(--oq-home-ink)}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #55b8ff!important;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ body :where(.card,.panel,.box,.post,.plan,.feature,.tile,.service){transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+ body :where(.card,.post,.plan,.feature,.tile,.service):hover{border-color:#65baff!important;box-shadow:0 14px 30px #0004}
+}
