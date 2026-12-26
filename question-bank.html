@@ -140,7 +140,7 @@ async function load(){
  $('results').innerHTML='';$('pagination').classList.add('hidden');
  const picked=selectedSubjects(),exam=$('exam').value,year=$('year').value;
  const term=$('search').value.trim().toLowerCase();
- let q=db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,source_name',{count:'exact'}).eq('is_published',true).in('rights_status',rights).eq('exam',exam).in('subject',picked).order('year',{ascending:false}).range(0,499);
+ let q=db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,source_name',{count:'exact'}).eq('is_published',true).in('rights_status',rights).eq('verification_status','approved').eq('exam',exam).in('subject',picked).order('year',{ascending:false}).range(0,499);
  if(year)q=q.eq('year',Number(year));
  if(term)q=q.or('question_text.ilike.%'+term.replace(/[,%()]/g,' ')+'%,topic.ilike.%'+term.replace(/[,%()]/g,' ')+'%');
  const {data,error}=await q;
