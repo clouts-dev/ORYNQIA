@@ -1,7 +1,9 @@
--- Harden the existing ORYNQIA question-allowance trigger.
+-- Enforce ORYNQIA question allowances when a practice attempt is recorded.
 -- Limits: Free 10 lifetime; Student 500; Premium 2,000; Pro 5,000 per active period; Annual unlimited.
--- The existing trigger was already counting saved answer rows. This migration strengthens
--- its concurrency and ownership checks and removes the duplicate trigger definition.
+-- Counting at attempt creation means the quota is charged even if answer-review syncing fails.
+
+drop trigger if exists enforce_question_allowance_before_answer
+on public.practice_attempt_answers;
 
 drop trigger if exists enforce_practice_question_allowance
 on public.practice_attempt_answers;
@@ -20,10 +22,16 @@ declare
   v_limit integer := 10;
   v_period_start timestamptz := '1970-01-01 00:00:00+00';
   v_used integer;
+  v_charge integer := greatest(coalesce(new.total, 0), 0);
 begin
   if v_user is null or v_user is distinct from new.user_id then
     raise exception using errcode='42501',
-      message='PRACTICE_ANSWER_OWNER_MISMATCH';
+      message='PRACTICE_ATTEMPT_OWNER_MISMATCH';
+  end if;
+
+  if v_charge < 1 or v_charge > 200 then
+    raise exception using errcode='22023',
+      message='INVALID_PRACTICE_QUESTION_COUNT';
   end if;
 
   select s.plan_code, coalesce(s.starts_at, s.created_at)
@@ -63,11 +71,11 @@ begin
   );
 
   insert into private.question_usage_counters(user_id, period_start, questions_used, updated_at)
-  values (new.user_id, v_period_start, 1, now())
+  values (new.user_id, v_period_start, v_charge, now())
   on conflict (user_id, period_start) do update
-  set questions_used = private.question_usage_counters.questions_used + 1,
+  set questions_used = private.question_usage_counters.questions_used + excluded.questions_used,
       updated_at = now()
-  where private.question_usage_counters.questions_used < v_limit
+  where private.question_usage_counters.questions_used + excluded.questions_used <= v_limit
   returning questions_used into v_used;
 
   if not found then
@@ -83,4 +91,38 @@ begin
 end;
 $function$;
 
+drop trigger if exists enforce_question_allowance_on_attempt
+on public.practice_attempts;
+
+create trigger enforce_question_allowance_on_attempt
+before insert on public.practice_attempts
+for each row execute function private.enforce_question_allowance();
+
 revoke all on function private.enforce_question_allowance() from public, anon, authenticated;
+
+-- Backfill historic completed practice attempts into their corresponding allowance period.
+insert into private.question_usage_counters(user_id, period_start, questions_used, updated_at)
+select
+  a.user_id,
+  case
+    when s.plan_code is null then '1970-01-01 00:00:00+00'::timestamptz
+    else coalesce(s.starts_at, s.created_at)
+  end as period_start,
+  sum(a.total)::integer as questions_used,
+  now()
+from public.practice_attempts a
+left join lateral (
+  select sub.plan_code, sub.starts_at, sub.created_at
+  from public.subscriptions sub
+  where sub.user_id = a.user_id
+    and sub.status = 'active'
+    and (sub.starts_at is null or sub.starts_at <= coalesce(a.completed_at, a.created_at))
+    and (sub.ends_at is null or sub.ends_at > coalesce(a.completed_at, a.created_at))
+    and (sub.approval_required is not true or sub.approval_status = 'approved')
+  order by sub.starts_at desc nulls last, sub.created_at desc
+  limit 1
+) s on true
+group by a.user_id, 2
+on conflict (user_id, period_start) do update
+set questions_used = greatest(private.question_usage_counters.questions_used, excluded.questions_used),
+    updated_at = now();
