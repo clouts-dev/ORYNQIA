@@ -81,9 +81,9 @@ export default {
    "connect.orynqia.name.ng":"/connect.html","ajoora.orynqia.name.ng":"/ajoora.html"
   };
   if(incoming.hostname==="clovenai.orynqia.name.ng"&&["/blog.html","/faq.html","/guides.html","/home.html","/news.html"].includes(incoming.pathname))upstream.pathname="/clovenai"+incoming.pathname;
-  if(upstream.pathname==="/"&&rootRoutes[incoming.hostname])upstream.pathname=rootRoutes[incoming.hostname];
-  if(incoming.hostname==="dashboard.orynqia.name.ng"&&upstream.pathname==="/")upstream.pathname="/dashboard.html";
-  if(incoming.hostname==="cbt.orynqia.name.ng"&&upstream.pathname==="/")upstream.pathname="/cbt.html";
+  if((upstream.pathname==="/"||upstream.pathname==="/index.html")&&rootRoutes[incoming.hostname])upstream.pathname=rootRoutes[incoming.hostname];
+  if(incoming.hostname==="dashboard.orynqia.name.ng"&&(upstream.pathname==="/"||upstream.pathname==="/index.html"))upstream.pathname="/dashboard.html";
+  if(incoming.hostname==="cbt.orynqia.name.ng"&&(upstream.pathname==="/"||upstream.pathname==="/index.html"))upstream.pathname="/cbt.html";
   const headers=new Headers(request.headers);headers.set("X-Forwarded-Host",incoming.host);headers.set("X-Forwarded-Proto","https");
   const originResponse=await fetch(new Request(upstream.toString(),{method:request.method,headers,body:request.method==="GET"||request.method==="HEAD"?undefined:request.body,redirect:"manual"}));
   let response;
