@@ -54,3 +54,9 @@ table{max-width:100%;border-collapse:collapse}
 .cloven-global-nav nav.menu-panel button:hover{background:#17365f!important;color:#8fe1d7!important}
 .cloven-global-nav nav.menu-panel .menu-sep{height:1px!important;background:#294477!important;margin:5px 4px!important}
 .cloven-global-nav details[open] nav.menu-panel{display:grid!important}
+
+/* Official CLOVEN AI brand lockup — shared across public pages. */
+.brand-mark{width:210px!important;height:49px!important;min-width:0!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
+.brand-mark img,.brand img[src*="cloven-ai-logo"],.logo img[src*="cloven-ai-logo"]{display:block!important;width:210px!important;height:auto!important;max-width:min(52vw,210px)!important;max-height:49px!important;object-fit:contain!important;object-position:left center!important;vertical-align:middle!important;margin:0!important;border-radius:0!important}
+.brand:has(.brand-mark)>span:not(.brand-mark){display:none!important}
+@media(max-width:640px){.brand-mark{width:178px!important;height:42px!important}.brand-mark img,.brand img[src*="cloven-ai-logo"],.logo img[src*="cloven-ai-logo"]{width:178px!important;max-width:178px!important;max-height:42px!important}}
