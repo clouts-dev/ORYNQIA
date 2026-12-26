@@ -317,7 +317,7 @@ async function submitTest(){
     correct_option:q.answer,is_correct:answers[i]===q.answer,explanation:q.explanation||null
    }));
    const {error:answersError}=await db.from('practice_attempt_answers').insert(answerRows);
-   if(answersError){const quotaBlocked=String(answersError.message||'').includes('QUESTION_ALLOWANCE_EXHAUSTED');syncMessage=quotaBlocked?'Your result is saved on this device, but your account question allowance was reached before all answers could sync. Refresh your dashboard to see the updated allowance.':'Your score synced to your account, but the detailed answer review could not sync. Please contact support before relying on cross-device review.';}
+   if(answersError){const quotaBlocked=(String(answersError.message||'').includes('QUESTION_ALLOWANCE_EXHAUSTED')||String(answersError.message||'').includes('QUESTION_ALLOWANCE_EXCEEDED'));syncMessage=quotaBlocked?'Your result is saved on this device, but your account question allowance was reached before all answers could sync. Refresh your dashboard to see the updated allowance.':'Your score synced to your account, but the detailed answer review could not sync. Please contact support before relying on cross-device review.';}
    else syncMessage='Your result and full answer review have been securely synced to your ORYNQIA account.';
   }
  }catch(err){console.warn('Could not sync CBT attempt:',err);syncMessage='Your result is saved on this device, but account sync failed: '+escapeHtml(err.message||'Please try again later.');}
