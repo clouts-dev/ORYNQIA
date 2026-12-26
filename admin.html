@@ -279,7 +279,7 @@ table th{color:#56638d}table td,table th{border-bottom:1px solid #edf0fa;padding
 <div class="actions" style="justify-content:space-between;margin:10px 0"><span id="questionAuditMeta" class="muted" aria-live="polite">Loading audit history…</span><button class="btn" type="button" id="questionAuditRefresh">Refresh history</button></div>
 <div id="questionAuditList" class="muted">Loading audit events…</div>
 </section>
-<section class="panel" id="alocConnector"><h2>🔌 ALOC question API connection test</h2><p class="muted">Administrator-only test. Requests historical questions from ALOC live; nothing is copied into ORYNQIA's database. Use only for technical evaluation until a commercial licence is active.</p><div class="status"><strong>STUDENT PRACTICE: AVAILABLE</strong><br>Students can use ORYNQIA-owned, original and rights-cleared practice questions. This external historical-question connector remains administrator-only. Provider credentials, external requests and usage information are kept private and are never shown in student pages.</div><div class="actions" style="margin:10px 0"><select id="alocExam" style="background:#070d20;color:white;border:1px solid #29416d;padding:10px;border-radius:8px"><option>JAMB UTME</option><option>WAEC</option><option>NECO</option><option>Post-UTME</option></select><input id="alocSubject" value="chemistry" placeholder="Subject e.g. chemistry" style="padding:10px;background:#070d20;color:white;border:1px solid #29416d;border-radius:8px"><input id="alocYear" type="number" min="1990" max="2030" value="2020" placeholder="Year" style="padding:10px;background:#070d20;color:white;border:1px solid #29416d;border-radius:8px"><button class="btn" id="alocTest">Test ALOC connection</button></div><div id="alocTestStatus" class="status">No API request has been made yet.</div><div id="alocTestResults"></div></section><section class="panel"><h2>📥 Past-question CSV importer & year coverage</h2><p class="muted">Import only verified questions you own, have licensed or have permission to use. Generated ORYNQIA practice must be labelled original, never presented as official historical questions.</p><input type="file" id="questionCsv" accept=".csv,text/csv"><button class="btn" id="importCsv">Validate and import CSV</button><div id="importStatus" class="status"></div><div id="coverage" class="muted"></div><a href="./question-import-template.csv" download>Download CSV template</a></section></main>
+<section class="panel" id="alocConnector"><h2>🔌 ALOC question API connection test</h2><p class="muted">Administrator-only test. Requests historical questions from ALOC live; nothing is copied into ORYNQIA's database. Use only for technical evaluation until a commercial licence is active.</p><div class="status"><strong>STUDENT PRACTICE: AVAILABLE</strong><br>Students can use ORYNQIA-owned, original and rights-cleared practice questions. This external historical-question connector remains administrator-only. Provider credentials, external requests and usage information are kept private and are never shown in student pages.</div><div class="actions" style="margin:10px 0"><select id="alocExam" style="background:#070d20;color:white;border:1px solid #29416d;padding:10px;border-radius:8px"><option>JAMB UTME</option><option>WAEC</option><option>NECO</option><option>Post-UTME</option></select><input id="alocSubject" value="chemistry" placeholder="Subject e.g. chemistry" style="padding:10px;background:#070d20;color:white;border:1px solid #29416d;border-radius:8px"><input id="alocYear" type="number" min="1990" max="2030" value="2020" placeholder="Year" style="padding:10px;background:#070d20;color:white;border:1px solid #29416d;border-radius:8px"><button class="btn" id="alocTest">Test ALOC connection</button></div><div id="alocTestStatus" class="status">No API request has been made yet.</div><div id="alocTestResults"></div></section><section class="panel"><h2>📥 Past-question CSV importer & year coverage</h2><p class="muted">Import only verified questions you own, have licensed or have permission to use. Generated ORYNQIA practice must be labelled original, never presented as official historical questions.</p><input type="file" id="questionCsv" accept=".csv,text/csv"><button class="btn" id="importCsv">Validate and preview CSV</button><button class="btn" id="confirmQuestionImport" type="button" style="display:none" disabled>Confirm import of previewed questions</button><button class="btn reject" id="cancelQuestionImport" type="button" style="display:none">Cancel preview</button><div id="importStatus" class="status" aria-live="polite"></div><div id="questionImportPreview" class="muted" aria-live="polite"></div><div id="coverage" class="muted"></div><a href="./question-import-template.csv" download>Download CSV template</a></section></main>
 <script type="module">
 const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
 const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
@@ -456,7 +456,23 @@ function parseCsv(text){
   return Object.fromEntries(headers.map((h,j)=>[h,(r[j]||'').trim()]));
  });
 }
+let pendingQuestionImport=null;
+let importInProgress=false;
+const normaliseQuestionText=value=>String(value||'').normalize('NFKC').replace(/\s+/g,' ').trim().toLowerCase();
+function clearQuestionImportPreview(){
+ pendingQuestionImport=null;
+ $('questionImportPreview').innerHTML='';
+ $('confirmQuestionImport').style.display='none';
+ $('confirmQuestionImport').disabled=true;
+ $('cancelQuestionImport').style.display='none';
+ $('importCsv').disabled=false;
+}
+$('cancelQuestionImport').onclick=()=>{
+ clearQuestionImportPreview();
+ $('importStatus').textContent='Preview cancelled. No questions were imported.';
+};
 $('importCsv').onclick=async()=>{
+ clearQuestionImportPreview();
  const file=$('questionCsv').files[0];
  if(!file)return $('importStatus').textContent='Choose a CSV file first.';
  if(file.size>10*1024*1024)return $('importStatus').textContent='CSV is larger than 10 MB. Split it into smaller files and import them separately.';
@@ -482,48 +498,58 @@ $('importCsv').onclick=async()=>{
   if(!sourceName)errors.push('Row '+line+': source_name is required (use ORYNQIA Original Practice for original questions).');
   if(rights!=='original'&&!String(r.source_url||'').trim())errors.push('Row '+line+': source_url is required for non-original material.');
   if(String(r.source_url||'').trim()&&!/^https?:\/\//i.test(String(r.source_url).trim()))errors.push('Row '+line+': source_url must begin with https:// or http://.');
-  if(!String(r.question_text||'').trim()||!String(r.explanation||'').trim())errors.push('Row '+line+': question text and explanation cannot be blank.');
-   if(String(r.question_text||'').trim().length<8)errors.push('Row '+line+': question text must be at least 8 characters.');
-   if(String(r.explanation||'').trim().length<8)errors.push('Row '+line+': explanation must be at least 8 characters.');
-   const options=['option_a','option_b','option_c','option_d','option_e'].map(k=>String(r[k]||'').trim()).filter(Boolean);
-   if(new Set(options.map(x=>x.toLowerCase())).size!==options.length)errors.push('Row '+line+': answer options must not contain duplicates.');
+  if(String(r.question_text||'').trim().length<8)errors.push('Row '+line+': question text must be at least 8 characters.');
+  if(String(r.explanation||'').trim().length<8)errors.push('Row '+line+': explanation must be at least 8 characters.');
+  const options=['option_a','option_b','option_c','option_d','option_e'].map(k=>String(r[k]||'').trim()).filter(Boolean);
+  if(new Set(options.map(x=>normaliseQuestionText(x))).size!==options.length)errors.push('Row '+line+': answer options must not contain duplicates.');
+  if(!String(r['option_'+answer.toLowerCase()]||'').trim())errors.push('Row '+line+': selected correct option '+answer+' is empty.');
  });
- if(errors.length){$('importStatus').textContent='CSV rejected. '+errors.slice(0,8).join(' ') +(errors.length>8?' Plus '+(errors.length-8)+' more issue(s).':'')+' Nothing was imported.';return;}
+ if(errors.length){$('importStatus').textContent='CSV rejected: '+errors.length+' issue(s). '+errors.slice(0,10).join(' ')+(errors.length>10?' Plus '+(errors.length-10)+' more issue(s).':'')+' Nothing was imported.';return;}
  const payload=rows.map(r=>({exam:r.exam.trim(),year:Number(r.year),subject:r.subject.trim(),topic:r.topic||null,question_text:r.question_text.trim(),option_a:r.option_a.trim(),option_b:r.option_b.trim(),option_c:r.option_c.trim(),option_d:r.option_d.trim(),option_e:r.option_e?.trim()||null,correct_option:r.correct_option.trim().toUpperCase(),explanation:r.explanation.trim(),source_name:(r.source_name||r.source).trim(),source_url:r.source_url?.trim()||null,rights_status:r.rights_status.trim(),is_published:false,access_level:r.access_level==='free'?'free':'premium'}));
  const seen=new Set();
- for(let i=0;i<payload.length;i++){
-  const key=[payload[i].exam,payload[i].year,payload[i].subject,payload[i].question_text].join('|').toLowerCase();
-  if(seen.has(key)){errors.push('Duplicate question in CSV at row '+(i+2)+'.');break;}seen.add(key);
- }
- if(errors.length){$('importStatus').textContent=errors[0]+' Nothing was imported.';return;}
- $('importStatus').textContent='Checking for duplicates already in ORYNQIA…';
+ for(let i=0;i<payload.length;i++){const q=payload[i],key=[q.exam,q.year,q.subject,normaliseQuestionText(q.question_text)].join('|');if(seen.has(key))errors.push('Duplicate question in CSV at row '+(i+2)+'.');seen.add(key);}
+ if(errors.length){$('importStatus').textContent=errors.join(' ')+' Nothing was imported.';return;}
+ $('importStatus').textContent='Checking all matching existing questions in ORYNQIA…';
  const exams=[...new Set(payload.map(x=>x.exam))],years=[...new Set(payload.map(x=>x.year))],subjects=[...new Set(payload.map(x=>x.subject))];
- const existing=await db.from('exam_questions').select('exam,year,subject,question_text').in('exam',exams).in('year',years).in('subject',subjects).limit(1000);
- if(existing.error){$('importStatus').textContent='Could not check existing questions: '+existing.error.message+'. Nothing was imported.';return;}
- const existingKeys=new Set((existing.data||[]).map(x=>[x.exam,x.year,x.subject,x.question_text].join('|').toLowerCase()));
- const duplicates=payload.filter(x=>existingKeys.has([x.exam,x.year,x.subject,x.question_text].join('|').toLowerCase()));
- if(duplicates.length){$('importStatus').textContent='Import stopped: '+duplicates.length+' question(s) already exist in the database. Remove or revise duplicate rows before retrying. Nothing was imported.';return;}
- const groups=new Map();
- payload.forEach(q=>{const k=[q.exam,q.year,q.subject,q.source_name,q.source_url||'',q.rights_status].join('|');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(q);});
- let imported=0,batchCount=0;
- for(const group of groups.values()){
-  const first=group[0];
-  const batch={exam:first.exam,year:first.year,subject:first.subject,source_description:first.source_name,source_url:first.source_url,rights_status:first.rights_status,questions_expected:group.length,questions_imported:0,verification_notes:'Imported from administrator CSV. Questions remain unpublished pending answer, source and rights review.',status:'awaiting_source',created_by:currentUser.id};
-  const created=await db.from('question_import_batches').insert(batch).select('id').single();
-  if(created.error){$('importStatus').textContent='Could not create import audit record: '+created.error.message+'. No questions from this group were imported.';return;}
-  const inserted=await db.from('exam_questions').insert(group);
-  if(inserted.error){
-   await db.from('question_import_batches').update({verification_notes:'Import failed before question insertion: '+inserted.error.message,status:'rejected'}).eq('id',created.data.id);
-   $('importStatus').textContent='Import stopped after '+imported+' question(s): '+inserted.error.message+'. Previous successful groups remain unpublished and are recorded in the import audit.';
-   await Promise.all([loadCoverage(),loadQuestionReview()]);
-   return;
-  }
-  const updated=await db.from('question_import_batches').update({questions_imported:group.length,status:'ready_for_review',verification_notes:'Question rows inserted successfully. Verify every answer, source and reuse right before publication.'}).eq('id',created.data.id);
-  imported+=group.length;batchCount++;
-  if(updated.error){$('importStatus').textContent=imported+' questions inserted, but an import audit record could not be updated: '+updated.error.message+'. Questions remain unpublished.';return;}
+ let existingRows=[],from=0;
+ while(true){
+  const existing=await db.from('exam_questions').select('exam,year,subject,question_text').in('exam',exams).in('year',years).in('subject',subjects).range(from,from+999);
+  if(existing.error){$('importStatus').textContent='Could not complete the duplicate check: '+existing.error.message+'. Nothing was imported.';return;}
+  existingRows=existingRows.concat(existing.data||[]);
+  if(!existing.data||existing.data.length<1000)break;
+  from+=1000;
  }
- $('importStatus').textContent=imported+' questions imported across '+batchCount+' audited batch(es), all unpublished and awaiting administrator review. Official status must not be inferred from the year or source label; verify the original paper and reuse permission before publication.';
- await Promise.all([loadCoverage(),loadQuestionReview()]);
+ const existingKeys=new Set(existingRows.map(x=>[x.exam,x.year,x.subject,normaliseQuestionText(x.question_text)].join('|')));
+ const duplicates=payload.filter(x=>existingKeys.has([x.exam,x.year,x.subject,normaliseQuestionText(x.question_text)].join('|')));
+ if(duplicates.length){$('importStatus').textContent='Preview rejected: '+duplicates.length+' question(s) already exist in ORYNQIA. Nothing was imported.';$('questionImportPreview').innerHTML='<p><b>Duplicate examples:</b></p><ul>'+duplicates.slice(0,10).map(x=>'<li>'+esc(x.exam+' '+x.year+' · '+x.subject+' — '+x.question_text.slice(0,140))+'</li>').join('')+'</ul>';return;}
+ const summary=new Map();payload.forEach(q=>{const k=[q.exam,q.year,q.subject,q.rights_status].join('|');summary.set(k,(summary.get(k)||0)+1);});
+ pendingQuestionImport={payload,fileName:file.name,fileSize:file.size};
+ $('importStatus').textContent='Validation passed. No matching duplicates were found at preview time. Review the summary and explicitly confirm to import.';
+ $('questionImportPreview').innerHTML='<p><b>Import preview</b> · '+esc(file.name)+' · '+payload.length+' question(s) · '+(file.size/1024).toFixed(1)+' KB</p><p>All rows passed field, catalogue, answer-option, source and rights-format checks. Every imported question will remain unpublished and enter administrator review.</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th align="left">Exam</th><th>Year</th><th align="left">Subject</th><th align="left">Rights label</th><th>Rows</th></tr></thead><tbody>'+[...summary.entries()].map(([k,count])=>{const [exam,year,subject,rights]=k.split('|');return '<tr><td>'+esc(exam)+'</td><td>'+esc(year)+'</td><td>'+esc(subject)+'</td><td>'+esc(rights)+'</td><td>'+count+'</td></tr>';}).join('')+'</tbody></table></div><p><b>Sample questions</b></p><ol>'+payload.slice(0,5).map(q=>'<li><b>'+esc(q.exam+' '+q.year+' · '+q.subject)+'</b><br>'+esc(q.question_text.slice(0,220))+'</li>').join('')+'</ol><p class="muted">A preview is not a guarantee of publication eligibility. Database duplicate constraints are checked again during insertion. A rights label alone is not proof of ownership or permission.</p>';
+ $('confirmQuestionImport').style.display='inline-flex';$('confirmQuestionImport').disabled=false;$('cancelQuestionImport').style.display='inline-flex';
+};
+$('confirmQuestionImport').onclick=async()=>{
+ if(!pendingQuestionImport||importInProgress)return;
+ const {payload,fileName}=pendingQuestionImport;
+ if(!confirm('Import '+payload.length+' questions from '+fileName+'? All rows remain unpublished and require human verification.'))return;
+ importInProgress=true;$('confirmQuestionImport').disabled=true;$('cancelQuestionImport').disabled=true;$('importCsv').disabled=true;
+ let imported=0,batchCount=0,failures=[];
+ try{
+  const groups=new Map();payload.forEach(q=>{const k=[q.exam,q.year,q.subject,q.source_name,q.source_url||'',q.rights_status].join('|');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(q);});
+  for(const group of groups.values()){
+   const first=group[0],batch={exam:first.exam,year:first.year,subject:first.subject,source_description:first.source_name,source_url:first.source_url,rights_status:first.rights_status,questions_expected:group.length,questions_imported:0,verification_notes:'Imported from administrator CSV. Questions remain unpublished pending answer, source and rights review.',status:'awaiting_source',created_by:currentUser.id};
+   const created=await db.from('question_import_batches').insert(batch).select('id').single();
+   if(created.error){failures.push('Could not create import audit record for '+first.exam+' '+first.year+' '+first.subject+': '+created.error.message);break;}
+   const inserted=await db.from('exam_questions').insert(group);
+   if(inserted.error){await db.from('question_import_batches').update({verification_notes:'Import failed before question insertion: '+inserted.error.message,status:'rejected'}).eq('id',created.data.id);failures.push('Database rejected '+first.exam+' '+first.year+' '+first.subject+': '+inserted.error.message);break;}
+   const updated=await db.from('question_import_batches').update({questions_imported:group.length,status:'ready_for_review',verification_notes:'Question rows inserted successfully. Verify every answer, source and reuse right before publication.'}).eq('id',created.data.id);
+   imported+=group.length;batchCount++;
+   if(updated.error){failures.push('Questions inserted but import audit update failed for '+first.exam+' '+first.year+' '+first.subject+': '+updated.error.message);break;}
+  }
+  $('importStatus').textContent=failures.length?'Import partially completed: '+imported+' question(s) across '+batchCount+' audited batch(es). '+failures.join(' ')+' Successful rows remain unpublished. Check import batches and review queue before retrying.':'Import complete: '+imported+' question(s) across '+batchCount+' audited batch(es). All remain unpublished and await administrator review.';
+  clearQuestionImportPreview();await Promise.all([loadCoverage(),loadQuestionReview()]);
+ }catch(e){$('importStatus').textContent='Import stopped after '+imported+' question(s): '+(e.message||String(e))+'. Check audit batches and review queue before retrying.';}
+ finally{importInProgress=false;$('confirmQuestionImport').disabled=true;$('cancelQuestionImport').disabled=false;$('importCsv').disabled=false;}
 };
 async function loadQuestionAudit(){
  const host=$('questionAuditList'),meta=$('questionAuditMeta');
