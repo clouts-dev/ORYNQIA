@@ -520,24 +520,49 @@ $('importCsv').onclick=async()=>{
  await Promise.all([loadCoverage(),loadQuestionReview()]);
 };
 async function loadCoverage(){
- const r=await db.from('exam_questions').select('exam,year,source_name,rights_status,is_published,verification_status').limit(1000);
- if(r.error){$('coverage').textContent='Could not load question coverage: '+r.error.message;return}
- const rows=r.data||[], exams=[...new Set(rows.map(x=>x.exam).filter(Boolean))].sort();
+ let rows=[],from=0;
+ while(true){
+  const r=await db.from('exam_questions').select('exam,year,source_name,source_url,rights_status,is_published,verification_status,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,verified_by,verified_at').order('exam').order('year').range(from,from+999);
+  if(r.error){$('coverage').textContent='Could not load complete question coverage: '+r.error.message;return;}
+  rows=rows.concat(r.data||[]);
+  if(!r.data||r.data.length<1000)break;
+  from+=1000;
+ }
+ const exams=[...new Set(rows.map(x=>x.exam).filter(Boolean))].sort();
  const years=Array.from({length:17},(_,i)=>2010+i);
- const escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const cleared=['licensed','permission_granted','original','public_domain'];
+ const ready=q=>{
+  const key=String(q.correct_option||'').toUpperCase();
+  const option=q['option_'+key.toLowerCase()];
+  return q.verification_status==='approved'
+   && cleared.includes(q.rights_status)
+   && !!String(q.source_name||'').trim()
+   && (q.rights_status==='original'||!!String(q.source_url||'').trim())
+   && !!String(q.question_text||'').trim()
+   && !!String(q.explanation||'').trim()
+   && ['A','B','C','D','E'].includes(key)
+   && !!String(option||'').trim()
+   && !!q.verified_by&&!!q.verified_at;
+ };
  const body=exams.map(exam=>{
-  const group=rows.filter(x=>x.exam===exam), historical=group.filter(x=>Number(x.year)>=2010&&Number(x.year)<=2026);
+  const group=rows.filter(x=>x.exam===exam),historical=group.filter(x=>Number(x.year)>=2010&&Number(x.year)<=2026);
   const represented=[...new Set(historical.map(x=>Number(x.year)))].sort((a,b)=>a-b);
   const missing=years.filter(y=>!represented.includes(y));
   const published=historical.filter(x=>x.is_published).length;
+  const safe=group.filter(ready).length;
+  const unsafePublished=group.filter(x=>x.is_published&&!ready(x)).length;
   const statuses={approved:0,answer_checked:0,content_checked:0,unverified:0,other:0};
-  group.forEach(x=>{const s=x.verification_status||'unverified';if(Object.prototype.hasOwnProperty.call(statuses,s))statuses[s]++;else statuses.other++;});
+  group.forEach(x=>{const v=x.verification_status||'unverified';if(Object.prototype.hasOwnProperty.call(statuses,v))statuses[v]++;else statuses.other++;});
   const outside=group.filter(x=>Number(x.year)<2010||Number(x.year)>2026).length;
-  return '<tr><td>'+escHtml(exam)+'</td><td>'+historical.length+'</td><td>'+published+'</td><td>'+represented.join(', ')+'</td><td>'+ (missing.length?missing.join(', '):'None')+'</td><td>'+outside+'</td><td>'+statuses.approved+' approved · '+statuses.answer_checked+' answer-checked · '+statuses.content_checked+' content-checked · '+statuses.unverified+' unverified'+(statuses.other?' · '+statuses.other+' other':'')+'</td></tr>';
+  return '<tr><td>'+esc(exam)+'</td><td>'+historical.length+'</td><td>'+published+'</td><td>'+safe+'</td><td>'+unsafePublished+'</td><td>'+represented.join(', ')+'</td><td>'+(missing.length?missing.join(', '):'None')+'</td><td>'+outside+'</td><td>'+statuses.approved+' approved · '+statuses.answer_checked+' answer-checked · '+statuses.content_checked+' content-checked · '+statuses.unverified+' unverified'+(statuses.other?' · '+statuses.other+' other':'')+'</td></tr>';
  }).join('');
- const historicalTotal=rows.filter(x=>Number(x.year)>=2010&&Number(x.year)<=2026).length;
- const historicalPublished=rows.filter(x=>Number(x.year)>=2010&&Number(x.year)<=2026&&x.is_published).length;
- $('coverage').innerHTML='<p><b>Question-bank coverage across all examinations</b></p><p>'+rows.length+' total records · '+historicalTotal+' dated 2010–2026 · '+historicalPublished+' of those currently published. Years outside 2010–2026 are shown separately and must not be described as historical coverage for that range.</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:850px"><thead><tr><th align="left">Exam</th><th>2010–2026 records</th><th>Published</th><th>Years represented</th><th>Missing years</th><th>Outside range</th><th align="left">Verification status (all years)</th></tr></thead><tbody>'+body+'</tbody></table></div><p class="muted">A record count does not prove that a paper is official, complete or factually verified. Publish only after checking its source, answer key and reuse rights.</p>';
+ const historicalRows=rows.filter(x=>Number(x.year)>=2010&&Number(x.year)<=2026);
+ const historicalTotal=historicalRows.length;
+ const historicalPublished=historicalRows.filter(x=>x.is_published).length;
+ const totalReady=rows.filter(ready).length;
+ const rightsCleared=rows.filter(x=>cleared.includes(x.rights_status)).length;
+ const unsafePublished=rows.filter(x=>x.is_published&&!ready(x)).length;
+ $('coverage').innerHTML='<p><b>Question-bank coverage across all examinations</b></p><p>'+rows.length+' total records · '+historicalTotal+' dated 2010–2026 · '+historicalPublished+' historical records published · '+totalReady+' pass the complete student-ready quality check · '+rightsCleared+' have a recognised reuse-rights status.</p><p><b>Publication safety:</b> '+unsafePublished+' currently published record(s) fail one or more quality checks. The database publication guard should prevent new records in this state.</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:1050px"><thead><tr><th align="left">Exam</th><th>2010–2026 records</th><th>Published</th><th>Student-ready</th><th>Unsafe published</th><th>Years represented</th><th>Missing years</th><th>Outside range</th><th align="left">Verification status (all years)</th></tr></thead><tbody>'+body+'</tbody></table></div><p class="muted">A year with records does not prove that a full paper is present. A source label does not prove permission. Student-ready counts require approved verification, cleared reuse rights, a source, complete question/answer/explanation fields and reviewer evidence.</p>';
 }
 
 
