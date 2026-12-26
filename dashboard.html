@@ -389,7 +389,7 @@ function status(id,msg,type=''){const el=document.getElementById(id);if(el){el.t
 async function bindAccountSettings(){
  const savedTheme=localStorage.getItem('orynqia-dashboard-theme')||'dark';
  document.documentElement.classList.toggle('theme-light',savedTheme==='light'||(savedTheme==='system'&&matchMedia('(prefers-color-scheme: light)').matches));
- document.getElementById('themeChoice').value=savedTheme;
+ // Theme selection is added dynamically by the dashboard controls below.
  const prefs=JSON.parse(localStorage.getItem('orynqia-user-preferences')||'{}');
  document.getElementById('studyReminders').checked=prefs.studyReminders!==false;
  document.getElementById('productUpdates').checked=prefs.productUpdates!==false;
@@ -441,9 +441,9 @@ async function init(){
  if(allowance.error)console.warn('Question allowance:',allowance.error.message);
  render();
 }
-document.getElementById('accountTopNav').addEventListener('click',()=>{document.getElementById('account')?.scrollIntoView({behavior:'smooth',block:'start'});});
+document.getElementById('accountTopNav')?.addEventListener('click',()=>document.getElementById('account')?.scrollIntoView({behavior:'smooth',block:'start'}));
 document.getElementById('logout').addEventListener('click',async()=>{if(db)await db.auth.signOut({scope:'global'});location.href='https://one.orynqia.name.ng/auth.html?mode=login&return='+encodeURIComponent('https://students.orynqia.name.ng/dashboard.html');});
-document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('searchInput').value.trim();location.href='./question-bank.html'+(q?'?q='+encodeURIComponent(q):'')});
+document.getElementById('searchForm')?.addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('searchInput')?.value.trim()||'';location.href='./question-bank.html'+(q?'?q='+encodeURIComponent(q):'')});
 init().catch(e=>showError(e?.message||'An unexpected error occurred. Please try again.'));
 function showCookieBanner(){const el=document.getElementById('cookieBanner');if(el)el.style.display='block'}
 function hideCookieBanner(){const el=document.getElementById('cookieBanner');if(el)el.style.display='none'}
