@@ -311,3 +311,13 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Corrected the examination catalogue's availability metric so it counts only questions that are published, have an allowed rights status and have passed answer approval.
 - The catalogue no longer counts merely published-but-unverified records as ready for student practice.
 - Current database audit: 290 total records, 110 marked published, 15 currently meet all three student-delivery checks. Counts can change as the review queue is processed.
+
+### Reliability and question-quality hardening — 26 December 2026
+- Added a database trigger that rejects incomplete questions, missing explanations, fewer than two usable options, and a correct-answer key pointing to an empty option.
+- Answer verification now requires a reviewer identity, timestamp and meaningful review notes.
+- Publishing requires an approved answer, accepted rights status and recorded source evidence; non-original content must include an HTTP(S) evidence URL.
+- Added a normalized duplicate-question unique index per exam, year and subject to prevent duplicate imports even when concurrent uploads occur.
+- Added partial indexes for student delivery and admin review queue performance.
+- Updated the admin CSV importer to validate examination names against the active examination catalogue rather than a short hard-coded list. It also checks question/explanation length and duplicate options.
+- The question review interface now requires reviewer notes before marking an answer checked. Review pagination/filter improvements are included in the latest admin update.
+- Current student-visible question count remains zero until content is genuinely reviewed and approved; existing records remain unpublished.
