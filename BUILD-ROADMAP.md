@@ -273,3 +273,36 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Next: review the first chapter, complete database-level Premium access control for chapters, then author further syllabus-mapped chapters and generate downloadable PDFs from approved content.
 
 - Follow-up security hardening: replaced the broad published-chapter read policy with an authenticated-user policy that permits free published chapters and requires a currently active, date-valid Premium subscription for premium chapters. Administrator draft preview remains available through the existing admin policy. The policy definition was re-read from PostgreSQL after migration to verify the new rule is active.
+
+
+## Examination catalogue expansion — 26 December 2026
+
+### Implemented
+- Added a searchable, category-filtered examination catalogue backed by `public.exam_catalogue` at `/exams.html`.
+- Seeded 45 examination entries across school, admission, international, professional, health, recruitment and public-service categories.
+- Expanded the exam selectors in both the CBT and question-bank pages to include the catalogue's additional examination options.
+- Added direct exam deep-links from the catalogue to the question bank and CBT via the `?exam=` query parameter.
+- Added subject options for recruitment, public-service and professional examination practice.
+- Added the catalogue route to the main sitemap and linked it from exam preparation, CBT and question-bank navigation.
+- Expanded the `exam_questions.exam` database constraint to accept the additional examination names.
+- Restricted student-facing local question-bank and CBT queries to records with `verification_status='approved'`, published status and cleared redistribution rights.
+- Added the applied Supabase migration source file at `supabase/migrations/20261226164003_expand_exam_catalogue_and_exam_question_constraints.sql`.
+
+### Database audit at implementation time
+- Catalogue: 45 active examination records.
+- Question database: 290 total records across the existing eight exam labels.
+- Only 15 records were both published, rights-cleared and answer-approved; all 15 are ORYNQIA original JAMB UTME practice questions for 2027.
+- The remaining published JAMB records and all existing WAEC, NECO, GCE, NABTEB, Post-UTME, SAT and TOEFL records are not yet answer-approved for student delivery.
+- The 45-entry catalogue is not evidence that 45 complete question banks exist. Exams without approved question sets must show an empty/coming-content state rather than fabricated questions.
+
+### Remaining before claiming full examination coverage
+- Acquire or create lawful, exam-specific question sets for every examination, with source/permission metadata and answer review.
+- Import current-year questions only after verifying the official exam cycle, syllabus, answers and redistribution rights.
+- Add exam-specific CBT rules: subject combinations, duration, section structure, question types and marking rules. Recruitment and international exams must not all inherit JAMB defaults.
+- Add/verify theory, essay, listening, speaking and practical assessment flows where required; MCQ-only CBT is not sufficient for every exam.
+- Test the catalogue and deep links on the deployed custom domains and complete student/admin end-to-end tests.
+- Configure a licensed question API provider (SdashAPI credentials are not currently confirmed) or continue with curated, original question authoring. Do not scrape or republish another platform's question bank without permission.
+
+### Deployment
+- Render static site `orynqia` is configured for automatic deployment from GitHub `main`.
+- Render reported the latest deployment for commit `8ef4f0f5f95f74c7df3c83ea3e24335b38ddef58` as `live` at implementation time. Custom-domain page rendering still requires a browser check.
