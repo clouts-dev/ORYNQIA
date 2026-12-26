@@ -60,3 +60,9 @@ table{max-width:100%;border-collapse:collapse}
 .brand-mark img,.brand img[src*="cloven-ai-logo"],.logo img[src*="cloven-ai-logo"]{display:block!important;width:210px!important;height:auto!important;max-width:min(52vw,210px)!important;max-height:49px!important;object-fit:contain!important;object-position:left center!important;vertical-align:middle!important;margin:0!important;border-radius:0!important}
 .brand:has(.brand-mark)>span:not(.brand-mark){display:none!important}
 @media(max-width:640px){.brand-mark{width:178px!important;height:42px!important}.brand-mark img,.brand img[src*="cloven-ai-logo"],.logo img[src*="cloven-ai-logo"]{width:178px!important;max-width:178px!important;max-height:42px!important}}
+
+/* Shared CLOVEN AI global navigation lockup. */
+.nav-brand{font-size:0!important;display:flex!important;align-items:center!important;gap:0!important;white-space:nowrap!important}
+.nav-brand img{display:block!important;width:210px!important;height:auto!important;max-width:min(52vw,210px)!important;max-height:49px!important;object-fit:contain!important;object-position:left center!important;margin:0!important;vertical-align:middle!important}
+.nav-brand span{display:none!important}
+@media(max-width:640px){.nav-brand img{width:178px!important;max-width:178px!important;max-height:42px!important}}
