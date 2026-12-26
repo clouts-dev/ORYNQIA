@@ -59,6 +59,7 @@ export default {
   upstream.protocol="https:";upstream.hostname="orynqia.onrender.com";
   const rootRoutes={
    "one.orynqia.name.ng":"/auth.html",
+   "students.orynqia.name.ng":"/dashboard.html",
    "learn.orynqia.name.ng":"/learn.html","school.orynqia.name.ng":"/school.html",
    "questions.orynqia.name.ng":"/question-bank.html","shop.orynqia.name.ng":"/services/shop.html",
    "creative.orynqia.name.ng":"/services/creative.html","business.orynqia.name.ng":"/business-centre.html",
