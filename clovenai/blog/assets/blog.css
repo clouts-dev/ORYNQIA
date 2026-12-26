@@ -4,3 +4,31 @@
 .top .brand .cloven-blog-logo{display:block;width:210px;height:auto;max-width:min(52vw,210px);max-height:49px;object-fit:contain;object-position:left center;margin:0;vertical-align:middle}
 .top .brand span{display:none!important}
 @media(max-width:700px){.top .brand .cloven-blog-logo{width:178px;max-width:178px;max-height:42px}}
+
+/* Blog theme isolation: keep the blog's midnight header and hero readable even
+   when a host-level shared stylesheet contains broad header/nav/heading rules. */
+header.top{
+  background:#07142e!important;
+  color:#f4f7ff!important;
+  border-bottom:1px solid #294477!important;
+}
+header.top nav{
+  background:transparent!important;
+  color:#d7e3f4!important;
+}
+header.top nav a{
+  color:#d7e3f4!important;
+}
+header.top nav a:hover{
+  background:#17365f!important;
+  color:#8fe1d7!important;
+}
+.hero h1{
+  color:#f4f7ff!important;
+}
+.hero h1 em{
+  color:#6ce0d2!important;
+}
+.hero>p:not(.eyebrow){
+  color:#d0deef!important;
+}
