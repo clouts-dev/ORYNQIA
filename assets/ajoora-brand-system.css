@@ -1,0 +1,25 @@
+/* AJOORA brand system — student savings, calm green identity */
+:root{
+  --ajoora-bg:#071713;--ajoora-surface:#102820;--ajoora-surface-raised:#15362b;
+  --ajoora-border:#244d3d;--ajoora-primary:#70e0aa;--ajoora-accent:#c4ef8a;
+  --ajoora-gold:#f3d38a;--ajoora-text:#f1fff7;--ajoora-muted:#9ab9a9;
+  --ajoora-radius:18px;--ajoora-shadow:0 16px 42px rgba(0,0,0,.18);
+}
+html{scroll-behavior:smooth}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ajoora-primary);outline-offset:3px}
+button,.btn{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover,.btn:hover{filter:brightness(1.07);box-shadow:0 10px 25px rgba(0,0,0,.2)}
+.panel,.stat,.metric,.hero-card,.login-card,.item{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.panel:hover,.stat:hover,.metric:hover,.hero-card:hover{border-color:#4b8c6d;box-shadow:var(--ajoora-shadow)}
+.field input,.field select,.field textarea,input,select,textarea{min-height:43px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ajoora-primary);box-shadow:0 0 0 3px rgba(112,224,170,.13);outline:none}
+.pill,.notice,.callout{border-radius:999px}
+.notice,.callout{border-radius:13px}
+.progress{overflow:hidden}
+.progress>*{transition:width .35s ease}
+.sidebar{overscroll-behavior:contain}
+.table{overflow-x:auto}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:relative;top:auto;height:auto;min-height:0}.main{min-width:0}}
+@media(max-width:600px){header,.top{padding-left:14px!important;padding-right:14px!important}.wrap{padding-left:14px!important;padding-right:14px!important}.grid,.grid2,.cards{grid-template-columns:1fr!important}.panel,.hero-card,.login-card{border-radius:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
