@@ -82,6 +82,7 @@ export default {
   };
   if(incoming.hostname==="clovenai.orynqia.name.ng"&&["/blog.html","/faq.html","/guides.html","/home.html","/news.html"].includes(incoming.pathname))upstream.pathname="/clovenai"+incoming.pathname;
   if((upstream.pathname==="/"||upstream.pathname==="/index.html")&&rootRoutes[incoming.hostname])upstream.pathname=rootRoutes[incoming.hostname];
+  if(incoming.hostname==="ajoora.orynqia.name.ng"&&upstream.pathname==="/sitemap.xml")upstream.pathname="/ajoora-sitemap.xml";
   if(incoming.hostname==="dashboard.orynqia.name.ng"&&(upstream.pathname==="/"||upstream.pathname==="/index.html"))upstream.pathname="/dashboard.html";
   if(incoming.hostname==="cbt.orynqia.name.ng"&&(upstream.pathname==="/"||upstream.pathname==="/index.html"))upstream.pathname="/cbt.html";
   const headers=new Headers(request.headers);headers.set("X-Forwarded-Host",incoming.host);headers.set("X-Forwarded-Proto","https");
