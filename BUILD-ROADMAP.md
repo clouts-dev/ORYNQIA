@@ -321,3 +321,11 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Updated the admin CSV importer to validate examination names against the active examination catalogue rather than a short hard-coded list. It also checks question/explanation length and duplicate options.
 - The question review interface now requires reviewer notes before marking an answer checked. Review pagination/filter improvements are included in the latest admin update.
 - Current student-visible question count remains zero until content is genuinely reviewed and approved; existing records remain unpublished.
+
+## Question review audit trail — 26 December 2026
+
+- Added `exam_question_review_audit` as an append-only event history for question insertions, content edits, verification changes, rights changes, publication changes and deletions.
+- Audit events capture the authenticated actor when available, question/exam context, old and new review/publication state, changed field names and timestamp.
+- Row-level security is enabled. Authenticated reads are restricted to `private.is_admin()`; anonymous access and direct client writes are revoked.
+- A database trigger records lifecycle events independently of the admin interface, so updates made through other trusted workflows are also auditable.
+- Admin console includes a latest-50 event view with manual refresh. No answer text or full source material is duplicated into the audit table.
