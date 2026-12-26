@@ -288,6 +288,49 @@ function render(){const q=questions[current];$('progress').textContent='Question
 function nav(){$('navigator').innerHTML=questions.map((q,i)=>'<button class="qnum '+(answers[i]!==undefined?'done ':'')+(i===current?'current':'')+'" data-i="'+i+'">'+(i+1)+'</button>').join('');document.querySelectorAll('.qnum').forEach(b=>b.addEventListener('click',()=>{current=Number(b.dataset.i);render()}));}
 function updateTimer(){$('timer').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');}
 function tick(){remaining--;updateTimer();if(remaining<=0)submitTest();}
+const OFFLINE_ATTEMPT_QUEUE_KEY='orynqiaPendingPracticeAttempts:v1';
+function readPendingAttempts(){try{const q=JSON.parse(localStorage.getItem(OFFLINE_ATTEMPT_QUEUE_KEY)||'[]');return Array.isArray(q)?q:[]}catch{return[]}}
+function writePendingAttempts(queue){try{localStorage.setItem(OFFLINE_ATTEMPT_QUEUE_KEY,JSON.stringify(queue.slice(-10)));return true}catch(e){console.warn('Could not persist pending CBT attempts:',e);return false}}
+function makeAnswerRows(attemptId,userId,qs,answerMap){return qs.map((q,i)=>({attempt_id:attemptId,user_id:userId,question_id:/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(q.id||''))?q.id:null,question_order:i+1,question_text:q.question_text,subject:q.subject,question_year:q.year,options:q.options,selected_option:answerMap[i]===undefined?null:answerMap[i],correct_option:q.answer,is_correct:answerMap[i]===q.answer,explanation:q.explanation||null}))}
+async function syncQueuedAttempts(){
+ if(!navigator.onLine)return {synced:0,pending:readPendingAttempts().length};
+ const queue=readPendingAttempts();if(!queue.length)return {synced:0,pending:0};
+ let session;
+ try{const {data,error}=await db.auth.getSession();if(error)throw error;session=data.session;if(!session)return {synced:0,pending:queue.length,reason:'Sign in to sync saved attempts.'};}
+ catch(e){return {synced:0,pending:queue.length,reason:e.message||'Account service unavailable.'}}
+ let synced=0;const remaining=[];
+ for(const entry of queue){
+  try{
+   if(entry.user_id&&entry.user_id!==session.user.id){remaining.push(entry);continue;}
+   entry.user_id=entry.user_id||session.user.id;
+   entry.attempt_payload.user_id=entry.user_id;
+   const inserted=await db.from('practice_attempts').insert({...entry.attempt_payload,client_attempt_id:entry.client_attempt_id}).select('id').maybeSingle();
+   let attemptId=inserted.data?.id;
+   if(inserted.error)throw inserted.error;
+   if(!attemptId){
+    const existing=await db.from('practice_attempts').select('id').eq('user_id',entry.user_id).eq('client_attempt_id',entry.client_attempt_id).maybeSingle();
+    if(existing.error||!existing.data?.id)throw existing.error||new Error('Could not confirm the saved attempt on the server.');
+    attemptId=existing.data.id;
+   }
+   const answerRows=entry.answer_rows.map(row=>({...row,attempt_id:attemptId,user_id:entry.user_id}));
+   const answerResult=await db.from('practice_attempt_answers').insert(answerRows);
+   if(answerResult.error){
+    if(answerResult.error.code!=='23505')throw answerResult.error;
+    const existingAnswers=await db.from('practice_attempt_answers').select('id').eq('attempt_id',attemptId).limit(answerRows.length);
+    if(existingAnswers.error||((existingAnswers.data||[]).length<answerRows.length))throw answerResult.error;
+   }
+   synced++;
+  }catch(e){
+   entry.last_error=String(e?.message||e||'Sync failed');
+   entry.blocked=entry.last_error.includes('QUESTION_ALLOWANCE_EXCEEDED')||entry.last_error.includes('QUESTION_ALLOWANCE_EXHAUSTED');
+   remaining.push(entry);
+  }
+ }
+ writePendingAttempts(remaining);
+ return {synced,pending:remaining.length,reason:remaining[0]?.last_error||''};
+}
+window.addEventListener('online',()=>{syncQueuedAttempts().then(r=>{if(r.synced||r.pending){console.info('ORYNQIA CBT sync:',r);}})});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine)syncQueuedAttempts()});
 async function submitTest(){
  if(finished)return;
  finished=true;clearInterval(clock);
@@ -298,31 +341,33 @@ async function submitTest(){
  const item={date:completedAt.toISOString(),exam:$('exam').value,subject:activeSubjects.join(', '),score,total:questions.length,percent,practiceMode:$('practiceMode').value,durationSeconds};
  let history=[];try{history=JSON.parse(localStorage.getItem('orynqiaPracticeHistory')||'[]')}catch{}
  history.unshift(item);try{localStorage.setItem('orynqiaPracticeHistory',JSON.stringify(history.slice(0,30)))}catch(e){console.warn('Could not save local practice history:',e.message)}
- let syncMessage='This result is saved on this device. Sign in to sync attempts and answer reviews across your devices.';
+ let syncMessage='Your result is saved on this device. Sign in and reconnect to sync it to your account.';
+ let queueEntry=null;
  try{
-  const {data:{user},error:authError}=await db.auth.getUser();
+  const {data:{session},error:authError}=await db.auth.getSession();
   if(authError)throw authError;
-  if(user){
-   const attemptPayload={
-    user_id:user.id,exam:item.exam,subject:item.subject,score:item.score,total:item.total,percentage:percent,
-    practice_mode:item.practiceMode,started_at:(examStartedAt||completedAt).toISOString(),completed_at:item.date,
-    duration_seconds:durationSeconds,
-    settings:{stream:$('stream').value,course:$('course').value||null,institution:$('institution').value.trim()||null,subjects:activeSubjects}
-   };
-   const {data:attempt,error:attemptError}=await db.from('practice_attempts').insert(attemptPayload).select('id').single();
-   if(attemptError)throw attemptError;
-   const answerRows=questions.map((q,i)=>({
-    attempt_id:attempt.id,user_id:user.id,question_id:/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(q.id||''))?q.id:null,question_order:i+1,question_text:q.question_text,
-    subject:q.subject,question_year:q.year,options:q.options,selected_option:answers[i]===undefined?null:answers[i],
-    correct_option:q.answer,is_correct:answers[i]===q.answer,explanation:q.explanation||null
-   }));
-   const {error:answersError}=await db.from('practice_attempt_answers').insert(answerRows);
-   if(answersError){const quotaBlocked=(String(answersError.message||'').includes('QUESTION_ALLOWANCE_EXHAUSTED')||String(answersError.message||'').includes('QUESTION_ALLOWANCE_EXCEEDED'));syncMessage=quotaBlocked?'Your result is saved on this device, but your account question allowance was reached before all answers could sync. Refresh your dashboard to see the updated allowance.':'Your score synced to your account, but the detailed answer review could not sync. Please contact support before relying on cross-device review.';}
-   else syncMessage='Your result and full answer review have been securely synced to your ORYNQIA account.';
-  }
- }catch(err){console.warn('Could not sync CBT attempt:',err);const quotaBlocked=String(err?.message||'').includes('QUESTION_ALLOWANCE_EXCEEDED');syncMessage=quotaBlocked?'Your result is saved on this device, but another session used the remaining question allowance before this attempt could sync. Refresh your dashboard to see the updated allowance.':'Your result is saved on this device, but account sync failed: '+escapeHtml(err.message||'Please try again later.');}
+  const userId=session?.user?.id||null;
+  const clientAttemptId=crypto.randomUUID();
+  const attemptPayload={user_id:userId,exam:item.exam,subject:item.subject,score:item.score,total:item.total,percentage:percent,practice_mode:item.practiceMode,started_at:(examStartedAt||completedAt).toISOString(),completed_at:item.date,duration_seconds:durationSeconds,settings:{stream:$('stream').value,course:$('course').value||null,institution:$('institution').value.trim()||null,subjects:activeSubjects}};
+  const answerRows=makeAnswerRows(null,userId,questions,answers);
+  queueEntry={client_attempt_id:clientAttemptId,user_id:userId,attempt_payload:attemptPayload,answer_rows:answerRows,created_at:item.date};
+  const queue=readPendingAttempts();
+  if(queue.length>=10)queue.shift();
+  queue.push(queueEntry);
+  if(!writePendingAttempts(queue))throw new Error('Device storage is full; the result is visible now but could not be queued for automatic cloud sync.');
+  if(navigator.onLine&&session){
+   const result=await syncQueuedAttempts();
+   if(result.pending===0)syncMessage='Your result and full answer review have been securely synced to your ORYNQIA account.';
+   else if(result.reason)syncMessage='Saved on this device. Cloud sync is pending: '+escapeHtml(result.reason)+'. Reconnect or sign in again to retry.';
+   else syncMessage='Saved on this device. '+result.pending+' attempt(s) are waiting to sync when your connection is restored.';
+  }else if(!session)syncMessage='Saved on this device. Sign in to ORYNQIA when online to sync this attempt; it will remain queued on this device.';
+   else syncMessage='Offline attempt saved on this device. It will automatically sync when your connection returns. Your membership question allowance is checked by the server during sync.';
+ }catch(err){
+  console.warn('Could not queue CBT attempt:',err);
+  syncMessage='Your score is shown below, but automatic cloud sync could not be queued: '+escapeHtml(err.message||'Device storage unavailable.');
+ }
  $('examArea').style.display='none';$('result').style.display='block';
- $('result').innerHTML='<h2 style="color:var(--navy);margin-top:0">Your practice result</h2><div class="score">'+score+'/'+questions.length+'</div><p><strong>'+percent+'%</strong> · '+(percent>=70?'Good work! Keep practising.':'Keep learning. Review the explanations below.')+'</p><p class="muted small">'+escapeHtml(item.exam)+' · '+escapeHtml(item.subject)+' · '+new Date(item.date).toLocaleString()+' · '+Math.floor(durationSeconds/60)+'m '+(durationSeconds%60)+'s</p><p class="status">'+syncMessage+'</p><h3>Answer review</h3>'+questions.map((q,i)=>'<div class="review"><strong>'+ (i+1)+'. '+escapeHtml(q.question_text)+'</strong><p class="'+(answers[i]===q.answer?'correct':'wrong')+'">'+(answers[i]===undefined?'Not answered':answers[i]===q.answer?'Correct':'Your answer: '+escapeHtml(q.options[answers[i]]))+' · Correct answer: '+String.fromCharCode(65+q.answer)+'. '+escapeHtml(q.options[q.answer])+'</p><div class="explanation"><strong>Explanation:</strong> '+escapeHtml(q.explanation||'No explanation has been added for this question yet.')+'</div></div>').join('')+'<button class="primary" id="again">Practise again</button>';
+ $('result').innerHTML='<h2 style="color:var(--navy);margin-top:0">Your practice result</h2><div class="score">'+score+'/'+questions.length+'</div><p><strong>'+percent+'%</strong> · '+(percent>=70?'Good work! Keep practising.':'Keep learning. Review the explanations below.')+'</p><p class="muted small">'+escapeHtml(item.exam)+' · '+escapeHtml(item.subject)+' · '+new Date(item.date).toLocaleString()+' · '+Math.floor(durationSeconds/60)+'m '+(durationSeconds%60)+'s</p><p class="status">'+syncMessage+'</p><h3>Answer review</h3>'+questions.map((q,i)=>'<div class="review"><strong>'+(i+1)+'. '+escapeHtml(q.question_text)+'</strong><p class="'+(answers[i]===q.answer?'correct':'wrong')+'">'+(answers[i]===undefined?'Not answered':answers[i]===q.answer?'Correct':'Your answer: '+escapeHtml(q.options[answers[i]]))+' · Correct answer: '+String.fromCharCode(65+q.answer)+'. '+escapeHtml(q.options[q.answer])+'</p><div class="explanation"><strong>Explanation:</strong> '+escapeHtml(q.explanation||'No explanation has been added for this question yet.')+'</div></div>').join('')+'<button class="primary" id="again">Practise again</button>';
  $('again').addEventListener('click',()=>location.reload());window.scrollTo(0,0);
 }
 $('stream').addEventListener('change',fillSubjects);$('course').addEventListener('change',applyCourseCombination);fillCourses();fillSubjects();
