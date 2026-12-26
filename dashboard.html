@@ -442,7 +442,7 @@ async function init(){
  render();
 }
 document.getElementById('accountTopNav').addEventListener('click',()=>{document.getElementById('account')?.scrollIntoView({behavior:'smooth',block:'start'});});
-document.getElementById('logout').addEventListener('click',async()=>{if(db)await db.auth.signOut({scope:'global'});location.href='https://one.orynqia.name.ng/auth.html?mode=login&return=https%3A%2F%2Fstudents.orynqia.name.ng%2F?mode=login&return='+encodeURIComponent('https://students.orynqia.name.ng/');});
+document.getElementById('logout').addEventListener('click',async()=>{if(db)await db.auth.signOut({scope:'global'});location.href='https://one.orynqia.name.ng/auth.html?mode=login&return='+encodeURIComponent('https://students.orynqia.name.ng/dashboard.html');});
 document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('searchInput').value.trim();location.href='./question-bank.html'+(q?'?q='+encodeURIComponent(q):'')});
 init().catch(e=>showError(e?.message||'An unexpected error occurred. Please try again.'));
 function showCookieBanner(){const el=document.getElementById('cookieBanner');if(el)el.style.display='block'}
@@ -450,7 +450,7 @@ function hideCookieBanner(){const el=document.getElementById('cookieBanner');if(
 const consent=localStorage.getItem('orynqia-cookie-consent');if(!consent)showCookieBanner();
 document.getElementById('cookieAccept').addEventListener('click',()=>{localStorage.setItem('orynqia-cookie-consent',JSON.stringify({essential:true,analytics:true,updatedAt:new Date().toISOString()}));hideCookieBanner()});
 document.getElementById('cookieReject').addEventListener('click',()=>{localStorage.setItem('orynqia-cookie-consent',JSON.stringify({essential:true,analytics:false,updatedAt:new Date().toISOString()}));hideCookieBanner()});
-document.getElementById('cookieManage').addEventListener('click',()=>{hideCookieBanner();document.getElementById('accountNav').click()});
+document.getElementById('cookieManage')?.addEventListener('click',()=>{hideCookieBanner();document.getElementById('account')?.scrollIntoView({behavior:'smooth',block:'start'})});
 </script>
 
 <aside class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie preferences" aria-live="polite"><strong>ORYNQIA uses cookies</strong><p>We use essential storage to keep your account secure and remember your session. With your permission, optional analytics cookies may help us improve the learning experience. You can change this choice anytime in Account settings.</p><div class="cookie-actions"><button class="accept" id="cookieAccept">Accept all</button><button class="reject" id="cookieReject">Reject optional</button><button class="settings" id="cookieManage">Manage choices</button></div></aside><script src="./assets/nigeria-location-data.js" defer></script><script src="./assets/orynqia-experience.js" defer></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(e=>console.warn('ORYNQIA offline support unavailable:',e)));}</script>
