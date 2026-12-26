@@ -25,3 +25,9 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(
 table{max-width:100%;border-collapse:collapse}
 @media(max-width:760px){.workspace,.layout{min-width:0}.side,.sidebar{max-height:none}.grid,.grid2,.cards{grid-template-columns:1fr!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
+.cloven-membership-notice:empty{display:none}
+.cloven-membership-notice:not(:empty){margin:12px 0 18px;padding:16px 18px;border:1px solid #d9d6ff;border-radius:16px;background:linear-gradient(120deg,#1b1a42,#29245b);color:#f5f3ff;box-shadow:0 12px 28px rgba(31,25,83,.16);font-size:12px;line-height:1.65}
+.cloven-membership-notice>span{display:block;color:#e0def8}
+.cloven-membership-notice #clovenPlanOffers button{min-height:36px}
+.cloven-membership-notice #clovenPlanStatus{color:#ffe0b8}
