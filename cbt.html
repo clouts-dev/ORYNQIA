@@ -330,6 +330,7 @@ async function syncQueuedAttempts(){
  return {synced,pending:remaining.length,reason:remaining[0]?.last_error||''};
 }
 window.addEventListener('online',()=>{syncQueuedAttempts().then(r=>{if(r.synced||r.pending){console.info('ORYNQIA CBT sync:',r);}})});
+window.addEventListener('load',()=>{if(navigator.onLine)syncQueuedAttempts().then(r=>{if(r.synced)console.info('ORYNQIA restored '+r.synced+' offline CBT attempt(s).')})},{once:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine)syncQueuedAttempts()});
 async function submitTest(){
  if(finished)return;
