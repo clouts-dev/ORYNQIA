@@ -109,6 +109,8 @@ Deno.serve(async (req) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!serviceKey) return json({ error: "CLOVEN AI usage service is not configured." }, 503);
   const groqKey = Deno.env.get("GROQ_API_KEY");
   const openAIKey = Deno.env.get("OPENAI_API_KEY");
   const cloudflareToken = Deno.env.get("CLOUDFLARE_API_TOKEN");
@@ -124,9 +126,29 @@ Deno.serve(async (req) => {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) return json({ error: "Your session has expired. Please sign in again." }, 401);
 
-  // Check the signed-in user's shared ORYNQIA Premium subscription on the server.
-  // If the lookup fails, keep basic chat available but fail closed for Premium features.
-  let isPremium = false;
+  const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+  const now = new Date().toISOString();
+  const { data: entitlement, error: entitlementError } = await supabase
+    .from("product_entitlements")
+    .select("plan_code,plan_name,monthly_message_limit,starts_at,ends_at,approval_required,approval_status,features")
+    .eq("user_id", user.id)
+    .eq("product_code", "cloven_ai")
+    .eq("status", "active")
+    .eq("approval_status", "approved")
+    .lte("starts_at", now)
+    .gt("ends_at", now)
+    .order("starts_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (entitlementError) {
+    console.error("[CLOVEN AI] Product entitlement check failed:", entitlementError.message);
+    return json({ error: "We could not verify your CLOVEN AI allowance. Please try again." }, 503);
+  }
+
+  // Keep the previously approved shared ORYNQIA Premium entitlement compatible with CLOVEN AI.
+  let sharedPremium = false;
+  let sharedPlanCode = "";
   const { data: subscriptionRows, error: subscriptionError } = await supabase
     .from("subscriptions")
     .select("status,starts_at,ends_at,plan_code,approval_required,approval_status")
@@ -134,10 +156,11 @@ Deno.serve(async (req) => {
     .eq("status", "active")
     .order("ends_at", { ascending: false })
     .limit(10);
+
   if (subscriptionError) {
-    console.error("[CLOVEN AI] Subscription check failed:", subscriptionError.message);
+    console.error("[CLOVEN AI] Shared subscription check failed:", subscriptionError.message);
   } else {
-    isPremium = (subscriptionRows || []).some((item: {
+    const shared = (subscriptionRows || []).find((item: {
       status: string;
       starts_at: string | null;
       ends_at: string | null;
@@ -151,7 +174,24 @@ Deno.serve(async (req) => {
       (!item.ends_at || new Date(item.ends_at).getTime() > Date.now()) &&
       (!item.approval_required || item.approval_status === "approved")
     );
+    sharedPremium = Boolean(shared);
+    sharedPlanCode = shared?.plan_code || "";
   }
+
+  const planCode = entitlement?.plan_code || (sharedPremium ? "premium" : "free");
+  const membership = planCode;
+  const fallbackLimits: Record<string, number> = {
+    basic: 300, plus: 1000, max: 3000, legacy_plus: 1000,
+    annual_basic: 300, annual_plus: 1000, annual_max: 3000,
+  };
+  const monthlyLimit = entitlement
+    ? Math.max(1, Number(entitlement.monthly_message_limit || fallbackLimits[planCode] || 30))
+    : sharedPremium
+      ? (sharedPlanCode === "pro" ? 3000 : 1000)
+      : 30;
+  const isPremium = Boolean((entitlement?.features as Record<string, unknown> | null)?.image_generation)
+    || planCode === "legacy_plus"
+    || sharedPremium;
 
   let body: { message?: string; mode?: string; conversationId?: string | null };
   try { body = await req.json(); } catch { return json({ error: "Invalid request." }, 400); }
@@ -173,10 +213,35 @@ Deno.serve(async (req) => {
     conversationId = data.id;
   }
 
+  if (!conversationId) return json({ error: "Could not create a conversation." }, 500);
+  const requestId = crypto.randomUUID();
+  const { data: reservation, error: reservationError } = await admin.rpc("reserve_cloven_message", {
+    p_user_id: user.id,
+    p_conversation_id: conversationId,
+    p_request_id: requestId,
+    p_monthly_limit: monthlyLimit,
+  });
+  if (reservationError || !reservation) {
+    console.error("[CLOVEN AI] Message reservation failed:", reservationError?.message);
+    return json({ error: "We could not check your monthly message allowance. Please try again." }, 503);
+  }
+  if (!reservation.allowed) {
+    return json({
+      error: "You have reached your monthly CLOVEN AI message limit. Upgrade your plan to continue.",
+      code: "CLOVEN_MONTHLY_LIMIT_REACHED",
+      membership,
+      messagesRemaining: 0,
+      monthlyMessageLimit: monthlyLimit,
+    }, 429);
+  }
+
   const { error: userMessageError } = await supabase.from("cloven_messages").insert({
     conversation_id: conversationId, user_id: user.id, role: "user", content: message,
   });
-  if (userMessageError) return json({ error: "Could not save your message." }, 500);
+  if (userMessageError) {
+    await admin.from("cloven_usage").delete().eq("request_id", requestId).eq("user_id", user.id);
+    return json({ error: "Could not save your message." }, 500);
+  }
 
   const { data: history } = await supabase.from("cloven_messages")
     .select("role,content").eq("conversation_id", conversationId)
@@ -195,6 +260,8 @@ Deno.serve(async (req) => {
   let answer = "";
   let providerUsed = "";
   let lastError = "";
+  let inputTokens = 0;
+  let outputTokens = 0;
   for (const provider of providers) {
     try {
       const response = await fetch(provider.url, {
@@ -207,13 +274,18 @@ Deno.serve(async (req) => {
       answer = result?.choices?.[0]?.message?.content || "";
       if (!answer) throw new Error("The AI provider returned an empty answer.");
       providerUsed = provider.name;
+      inputTokens = Number(result?.usage?.prompt_tokens ?? result?.usage?.input_tokens ?? 0) || 0;
+      outputTokens = Number(result?.usage?.completion_tokens ?? result?.usage?.output_tokens ?? 0) || 0;
       break;
     } catch (error) {
       lastError = error instanceof Error ? error.message : "Provider error";
       console.error(`[CLOVEN AI] ${provider.name} failed:`, lastError);
     }
   }
-  if (!answer) return json({ error: "CLOVEN AI could not get a response right now. Please try again shortly.", detail: lastError }, 502);
+  if (!answer) {
+    await admin.from("cloven_usage").delete().eq("request_id", requestId).eq("user_id", user.id);
+    return json({ error: "CLOVEN AI could not get a response right now. Please try again shortly.", detail: lastError }, 502);
+  }
 
   let quiz: { title?: string; questions: Array<{ question: string; options: string[]; correctIndex: number; explanation: string }> } | null = null;
   const quizMarker = answer.match(/\[\[CLOVEN_QUIZ:(\{[\s\S]*?\})\]\]/);
@@ -250,7 +322,15 @@ Deno.serve(async (req) => {
   const { error: assistantError } = await supabase.from("cloven_messages").insert({
     conversation_id: conversationId, user_id: user.id, role: "assistant", content: answer, model: providerUsed,
   });
-  if (assistantError) return json({ error: "The answer was generated but could not be saved. Please try again." }, 500);
+  if (assistantError) {
+    await admin.from("cloven_usage").delete().eq("request_id", requestId).eq("user_id", user.id);
+    return json({ error: "The answer was generated but could not be saved. Please try again." }, 500);
+  }
+
+  const { error: usageUpdateError } = await admin.from("cloven_usage").update({
+    model: providerUsed, input_tokens: inputTokens, output_tokens: outputTokens,
+  }).eq("request_id", requestId).eq("user_id", user.id);
+  if (usageUpdateError) console.error("[CLOVEN AI] Usage record update failed:", usageUpdateError.message);
 
   await supabase.from("cloven_conversations").update({ updated_at: new Date().toISOString() })
     .eq("id", conversationId).eq("user_id", user.id);
@@ -266,12 +346,12 @@ Deno.serve(async (req) => {
         .then((image) => { generatedImage = image; })
         .catch((error) => console.error("[CLOVEN AI] Image generation skipped:", error)));
     }
-    if (!isPremium) premiumFeatureNotice = "AI-generated educational illustrations are a Premium feature. Your free plan can still view related educational reference images.";
+    if (!isPremium) premiumFeatureNotice = "AI-generated educational illustrations are included with CLOVEN Max and eligible ORYNQIA Premium memberships. Your current plan can still view related educational reference images.";
     tasks.push(searchEducationalImages(imageSearch)
       .then((images) => { onlineImages = images; })
       .catch((error) => console.error("[CLOVEN AI] Image search skipped:", error)));
     await Promise.all(tasks);
   }
 
-  return json({ answer, conversationId, provider: providerUsed, membership: isPremium ? "premium" : "free", quiz, generatedImage, onlineImages, premiumFeatureNotice });
+  return json({ answer, conversationId, provider: providerUsed, membership, messagesRemaining: Number(reservation.remaining ?? 0), monthlyMessageLimit: monthlyLimit, quiz, generatedImage, onlineImages, premiumFeatureNotice });
 });
