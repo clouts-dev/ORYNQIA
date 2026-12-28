@@ -82,3 +82,8 @@ table{max-width:100%;border-collapse:collapse}
  .brand:has(.brand-mark) .brand-mark{width:178px!important;height:42px!important}
  .brand:has(.brand-mark) .brand-mark img,.cloven-global-nav .nav-brand img,.nav-brand img{width:178px!important;max-width:178px!important;max-height:42px!important}
 }
+
+/* Explicit single full-lockup implementation; no separate text wordmark. */
+a.cloven-single-logo{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;width:210px!important;height:49px!important;min-width:0!important;overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;font-size:0!important;line-height:0!important}
+a.cloven-single-logo img{display:block!important;width:210px!important;height:auto!important;max-width:210px!important;max-height:49px!important;object-fit:contain!important;object-position:left center!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important}
+@media(max-width:640px){a.cloven-single-logo{width:178px!important;height:42px!important}a.cloven-single-logo img{width:178px!important;max-width:178px!important;max-height:42px!important}}
