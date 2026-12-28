@@ -66,3 +66,19 @@ table{max-width:100%;border-collapse:collapse}
 .nav-brand img{display:block!important;width:210px!important;height:auto!important;max-width:min(52vw,210px)!important;max-height:49px!important;object-fit:contain!important;object-position:left center!important;margin:0!important;vertical-align:middle!important}
 .nav-brand span{display:none!important}
 @media(max-width:640px){.nav-brand img{width:178px!important;max-width:178px!important;max-height:42px!important}}
+
+/* Single-logo rule: retain the first official full CLOVEN AI lockup only. */
+.brand:has(.brand-mark)>span:not(.brand-mark),
+.brand:has(.brand-mark)>small,
+.cloven-global-nav .nav-brand span,
+.nav-brand span{display:none!important}
+.brand:has(.brand-mark) .brand-mark{width:210px!important;height:49px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important}
+.brand:has(.brand-mark) .brand-mark img{width:210px!important;height:auto!important;max-width:min(52vw,210px)!important;max-height:49px!important;object-fit:contain!important}
+.cloven-global-nav .nav-brand,.nav-brand{font-size:0!important;letter-spacing:0!important;gap:0!important}
+.cloven-global-nav .nav-brand img,.nav-brand img{display:block!important;width:210px!important;height:auto!important;max-width:min(52vw,210px)!important;max-height:49px!important;object-fit:contain!important;margin:0!important}
+.cloven-global-nav .nav-inner>.brand-mark~a,
+.cloven-global-nav .nav-inner>.nav-brand~.duplicate-brand{display:none!important}
+@media(max-width:640px){
+ .brand:has(.brand-mark) .brand-mark{width:178px!important;height:42px!important}
+ .brand:has(.brand-mark) .brand-mark img,.cloven-global-nav .nav-brand img,.nav-brand img{width:178px!important;max-width:178px!important;max-height:42px!important}
+}
