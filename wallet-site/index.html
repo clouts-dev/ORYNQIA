@@ -98,7 +98,18 @@ function showTransactions(rows){
 async function start(){
  try{
   const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  const sb=createClient(PROJECT_URL,PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const sb=createClient(PROJECT_URL,PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  // ORYNQIA ONE hands the verified Supabase session to this service in the URL fragment.
+  // Consume it explicitly: Supabase's automatic URL detection is not reliable for this
+  // custom cross-subdomain handoff format.
+  const handoffParams=new URLSearchParams(location.hash.startsWith('#')?location.hash.slice(1):'');
+  const handoffAccess=handoffParams.get('access_token');
+  const handoffRefresh=handoffParams.get('refresh_token');
+  if(handoffAccess&&handoffRefresh){
+   const {error:handoffError}=await sb.auth.setSession({access_token:handoffAccess,refresh_token:handoffRefresh});
+   if(handoffError)throw handoffError;
+   history.replaceState(null,document.title,location.pathname+location.search);
+  }
   const {data:{session},error:authError}=await sb.auth.getSession();
   if(authError)throw authError;
   if(!session){el('wallet-status').textContent='Sign-in required';el('signin').classList.remove('hidden');el('balance-caption').textContent='Your private wallet account will appear after sign-in.';el('tx-body').innerHTML='<tr><td colspan="5" class="empty">Sign in to view your transaction history.</td></tr>';return}
