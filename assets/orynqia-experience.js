@@ -130,7 +130,7 @@ function initOrynqiaBrandSystem(){
 
 function initAccountNavigation(){
  const projectUrl='https://mekiuquhbnorwigijsqa.supabase.co';
- const anonKey='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1la2l1cXVoYm5vcndpZ2lqc2FhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODM4NDAsImV4cCI6MjExMzI1OTg0MH0.uUconxsaHy7cOiaz65AmBRKjFM5TCHt22XsLHoqjuVc';
+ const anonKey='sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF';
  const logoutUrl='https://one.orynqia.name.ng/auth.html?mode=logout';
  const style=document.createElement('style');style.textContent='.oq-account-actions{display:grid;gap:5px;margin:12px 8px 8px;padding-top:10px;border-top:1px solid #8b9bb522}.oq-account-actions a,.oq-account-actions button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:9px 12px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:12px;line-height:1.3;font-weight:750;text-align:left;text-decoration:none;cursor:pointer}.oq-account-actions.oq-account-actions-inline{display:flex;align-items:center;gap:6px;margin:0;padding:0;border:0;flex-wrap:wrap}.oq-account-actions.oq-account-actions-inline a,.oq-account-actions.oq-account-actions-inline button{width:auto;min-height:34px;padding:7px 10px}.oq-account-actions.oq-account-actions-floating{position:fixed;z-index:100000;right:14px;bottom:14px;background:#fff;color:#18334b;border:1px solid #dce5ed;border-radius:12px;padding:5px;box-shadow:0 8px 30px #102a4326}.oq-account-actions a:hover,.oq-account-actions button:hover{background:#8b9bb522}.oq-account-actions .oq-signout{color:#c45a63}.oq-account-actions .oq-account-icon{width:20px;text-align:center;flex:none}';document.head.appendChild(style);
  const cookieValue=(name)=>{const m=document.cookie.match(new RegExp('(?:^|; )'+name+'=([^;]*)'));return m?Number(decodeURIComponent(m[1])):0};
@@ -146,8 +146,8 @@ function initAccountNavigation(){
  import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(async({createClient})=>{
   const sb=createClient(projectUrl,anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   const {data,error}=await sb.auth.getSession();if(error||!data?.session)return;
-  const session=data.session,marker=cookieValue('orynqia_logout_at'),iat=decodeIat(session.access_token);
-  if(marker&&iat&&iat<=marker){
+  const session=data.session,marker=cookieValue('orynqia_logout_at'),iat=Math.floor(decodeIat(session.access_token)/1000);
+  if(marker&&iat&&iat<marker){
    await sb.auth.signOut({scope:'local'}).catch(()=>{});
    return;
   }
