@@ -167,8 +167,9 @@ main.wrap,body>main{margin:0 0 0 224px!important;width:calc(100% - 224px)!import
 <section class="account-panel"><div><strong>Account & learning activity</strong><p>Manage your profile, learning history and current study progress.</p><p id="membershipStatus" aria-live="polite">Checking your shared membership…</p></div><a href="./account.html">Manage account profile →</a><a href="./pricing.html">View membership →</a><a href="./dashboard.html">Open student dashboard →</a></section>
 </main><footer>© <span id="year"></span> ORYNQIA</footer>
 <script type="module">
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+async function loadSupabaseSDK(){const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm','https://esm.sh/@supabase/supabase-js@2'];let lastError;for(const source of sources){let timer;try{const sdk=await Promise.race([import(source),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Account service library timed out.')),12000)})]);clearTimeout(timer);if(typeof sdk.createClient!=='function')throw new Error('Account service library unavailable.');return sdk}catch(error){clearTimeout(timer);lastError=error;console.warn('ORYNQIA account SDK source unavailable:',source,error?.message||error)}}throw lastError||new Error('Account service library unavailable.')}
+let sdk;try{sdk=await loadSupabaseSDK()}catch(error){console.error('ORYNQIA ecosystem dashboard initialization failed:',error);const el=document.getElementById('membershipStatus');if(el)el.textContent='The secure account service could not load. Check your connection and refresh this page.';}
+if(sdk){const db=sdk.createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const {data:{session}}=await db.auth.getSession();
 if(!session){location.replace('./auth.html?return_to='+encodeURIComponent(location.origin+'/ecosystem-dashboard.html'));}
 else{
@@ -191,6 +192,7 @@ else{
 document.getElementById('year').textContent=new Date().getFullYear();
 document.getElementById('logout').addEventListener('click',async()=>{await db.auth.signOut({scope:'global'});location.replace('https://one.orynqia.name.ng/auth.html?mode=login&return='+encodeURIComponent(location.origin+location.pathname));});
 document.getElementById('studentSearchForm')?.addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('studentSearchInput').value.trim();location.href='./question-bank.html'+(q?'?q='+encodeURIComponent(q):'')});
+}
 </script><script src="./assets/orynqia-experience.js" defer></script><aside class="oq-companion" id="oqCompanion" aria-label="Your ORYNQIA guide"><span class="oq-mascot-face" aria-hidden="true">🌟</span><span><strong>Your ORYNQIA guide ✨</strong><small>One account, many opportunities. Explore your learning and business tools.</small></span><a href="./dashboard.html">Study dashboard ↗</a><button type="button" aria-label="Close companion" onclick="document.getElementById('oqCompanion')?.remove()">×</button></aside>
 <script id="oq-dashboard-controls">
 (()=>{const key='orynqia-dashboard-theme';const themes=[{name:'Anime Dream',bg:'#090b1e',primary:'#9b5cff',secondary:'#ff65b8',accent:'#35d6e8'},{name:'Ocean Glow',bg:'#071b2a',primary:'#087eae',secondary:'#21c7b7',accent:'#a5f3fc'},{name:'Sunset Pop',bg:'#24101f',primary:'#e34f85',secondary:'#ff9b54',accent:'#ffd166'},{name:'Light Candy',bg:'#f4f0ff',primary:'#7047d8',secondary:'#e34e9b',accent:'#168da5'}];
