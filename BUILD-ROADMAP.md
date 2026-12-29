@@ -361,3 +361,11 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Sync merges records by `updated_at`, preserves deletion tombstones, paginates reads and batches writes. Backup restore validates identifiers, field lengths, dates and allowed priority values before adding sessions.
 - Existing timetable, progress counts, print, JSON backup/restore and adaptive subject recommendations remain available. Offline changes remain on the device and retry after connectivity returns.
 - Validation: RLS enabled; owner-only SELECT/INSERT/UPDATE policies and `(user_id, task_id)` primary key confirmed; no rows existed in the cloud plan table at implementation time; inline scripts passed JavaScript syntax parsing. Live browser tests with multiple signed-in accounts/devices remain pending.
+
+### Student revision planning — 29 December 2026
+- Added a personal examination target to the existing Study Plan. A signed-in student can save an examination label and their own chosen date; the page displays a live day countdown and makes clear that the date is student-entered, not an official examination timetable.
+- Added `public.student_exam_targets` with one target per student, foreign-key ownership, RLS enabled, and four owner-only SELECT/INSERT/UPDATE/DELETE policies. No service-role key or privileged browser access is used.
+- Added a rolling seven-day study calendar generated from the student's actual saved study sessions, with daily session summaries and planned-versus-completed study-hour totals.
+- Exam targets are loaded and saved through the signed-in Supabase account, so they are available across devices. Students who are not signed in can still view their local timetable, but exam-target saving is disabled.
+- Verified the new table exists with RLS enabled and exactly four policies. Render deployment was triggered for the Study Plan update; confirm the final deployment status before treating it as live.
+- Remaining validation: test saving, reloading, clearing and cross-device visibility using a real signed-in student account; browser-level visual and mobile testing is still required.
