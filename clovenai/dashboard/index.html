@@ -961,7 +961,8 @@ chatForm.addEventListener('submit',async(event)=>{
  if(thinkEnabled)message='Please think carefully, check the steps and give a clear, well-structured answer. Show the relevant method and verification in your final response.\n\n'+message;
  if(!message)return;
 
- addBubble('user',message);
+ const userBubble=addBubble('user',message);
+ let retryConversationId=null;
  messageInput.value='';
  clearAttachment();
  sendButton.disabled=true;
@@ -983,6 +984,7 @@ chatForm.addEventListener('submit',async(event)=>{
     if(context&&typeof context.clone==='function'){
      const payload=await context.clone().json();
      detail=payload?.error||payload?.message||'';failureCode=payload?.code||'';
+     retryConversationId=payload?.conversationId||null;
     }
    }catch{}
    const failure=new Error(detail||result.error.message||'CLOVEN AI could not complete that request. Please try again.');failure.code=failureCode;throw failure;
@@ -1017,7 +1019,12 @@ chatForm.addEventListener('submit',async(event)=>{
  }catch(err){
   thinking.remove();
   const messageText=err?.message||'Unable to reach CLOVEN AI. Please check your connection and try again.';
-  chatFine.textContent=messageText;
+  if(retryConversationId){
+   activeConversation=retryConversationId;
+   userBubble.remove();
+   messageInput.value=message;
+   chatFine.textContent=messageText+' Your message has been restored to the composer so you can retry.';
+  }else{chatFine.textContent=messageText;}
   if(err?.code==='CLOVEN_MONTHLY_LIMIT_REACHED'){const upgrade=document.createElement('a');upgrade.href='#clovenPlanOffers';upgrade.textContent='Choose a plan and upgrade →';upgrade.style.cssText='display:inline-flex;margin-left:10px;padding:8px 12px;border-radius:9px;background:#6c5ce7;color:white;font-weight:800;text-decoration:none';chatFine.appendChild(upgrade);}
   engineStatus.textContent='Connection issue';
   engineStatus.classList.add('error');
