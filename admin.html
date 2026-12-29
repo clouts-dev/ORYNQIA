@@ -488,7 +488,7 @@ async function loadQuestionReview(){
  const search=$('questionReviewSearch').value.trim();
  const year=Number($('questionReviewYear').value)||null;
  const status=$('questionReviewStatus').value;
- let query=db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,source_name,source_url,rights_status,access_level,is_published,verification_status,verification_notes', {count:'exact'}).or('is_published.eq.false,verification_status.neq.approved').order('created_at',{ascending:false}).range(questionReviewPage*questionReviewPageSize,(questionReviewPage+1)*questionReviewPageSize-1);
+ let query=db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,source_name,source_url,rights_status,access_level,is_published,verification_status,verification_notes,updated_at', {count:'exact'}).or('is_published.eq.false,verification_status.neq.approved').order('created_at',{ascending:false}).range(questionReviewPage*questionReviewPageSize,(questionReviewPage+1)*questionReviewPageSize-1);
  const safeLike=value=>value.replace(/[%,()_*]/g,' ').replace(/\s+/g,' ').trim();
  if(exam)query=query.ilike('exam','%'+safeLike(exam)+'%');
  if(subject)query=query.ilike('subject','%'+safeLike(subject)+'%');
@@ -509,7 +509,7 @@ async function loadQuestionReview(){
  $('questionReviewNext').disabled=questionReviewPage+1>=pageCount;
  const questionIds=(r.data||[]).map(q=>q.id);
  const [assignmentResult,adminResult]=await Promise.all([
-  questionIds.length?db.from('question_review_assignments').select('id,question_id,assigned_to,assigned_by,status,due_at,reviewer_notes').in('question_id',questionIds).order('created_at',{ascending:false}):Promise.resolve({data:[],error:null}),
+  questionIds.length?db.from('question_review_assignments').select('id,question_id,assigned_to,assigned_by,status,due_at,reviewer_notes,updated_at').in('question_id',questionIds).order('created_at',{ascending:false}):Promise.resolve({data:[],error:null}),
   db.from('user_roles').select('user_id').eq('role','admin')
  ]);
  if(assignmentResult.error)$('questionReviewMeta').textContent+=' · Assignment details unavailable: '+assignmentResult.error.message;
@@ -544,7 +544,7 @@ async function loadQuestionReview(){
   if(payload.source_url&&!/^https?:\/\//i.test(payload.source_url))return alert('Source evidence URL must begin with http:// or https://.');
   if(!confirm('Save these corrections? Previous content and answer checks will be cleared. The question will remain unpublished and must be reviewed again.'))return;
   b.disabled=true;
-  const result=await db.from('exam_questions').update(payload).eq('id',id).eq('verification_status',q.verification_status).eq('is_published',false).select('id').maybeSingle();
+  const result=await db.from('exam_questions').update(payload).eq('id',id).eq('verification_status',q.verification_status).eq('is_published',false).eq('updated_at',q.updated_at).select('id').maybeSingle();
   if(result.error){b.disabled=false;alert(result.error.message);return;}
   if(!result.data){alert('Question changed or is now published. Refresh the review queue before editing.');return;}
   await Promise.all([loadQuestionReview(),loadCoverage(),loadQuestionAudit()]);
@@ -558,7 +558,7 @@ async function loadQuestionReview(){
   const existing=activeAssignments.find(x=>x.question_id===id&&['assigned','in_progress'].includes(x.status));
   const payload={question_id:id,assigned_to:reviewer,assigned_by:currentUser.id,status:'assigned',due_at:due?new Date(due+'T23:59:59').toISOString():null,reviewer_notes:note,updated_at:new Date().toISOString(),completed_at:null};
   b.disabled=true;
-  const result=existing?await db.from('question_review_assignments').update(payload).eq('id',existing.id).select('id').maybeSingle():await db.from('question_review_assignments').insert(payload).select('id').maybeSingle();
+  const result=existing?await db.from('question_review_assignments').update(payload).eq('id',existing.id).eq('updated_at',existing.updated_at).select('id').maybeSingle():await db.from('question_review_assignments').insert(payload).select('id').maybeSingle();
   if(result.error){b.disabled=false;alert(result.error.message);return;}
   if(!result.data){alert('Assignment was not saved. Refresh the review queue and try again.');return;}
   await loadQuestionReview();
