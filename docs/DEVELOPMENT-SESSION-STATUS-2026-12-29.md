@@ -24,6 +24,7 @@
 - Audit events are insert/select only for service role; update/delete grants are revoked.
 - Approval review enforces a different administrator from the requester. Decisions are audit records only and do not execute financial actions.
 - Dashboard displays statement lines, match states and exceptions.
+- Updated `business-payments` Edge Function to remove the misleading ₦1,000 wallet-activation prompt; it now clearly returns a paused-services response and explicitly warns users not to send activation funds. The function remains JWT-protected and financial services remain disabled.
 - Render deployment for commit `67ee48ffe5f9a11c6964b01bbb3d3049f12f4e51` is live.
 - Cloudflare Worker deployment `77925125-4165-45f6-976c-5627840d60d6` is active.
 
