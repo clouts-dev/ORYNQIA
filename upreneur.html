@@ -28,4 +28,5 @@ function build(){const idea=document.getElementById('idea').value.trim(),custome
 function render(d){out.innerHTML='<h4>'+escapeHtml(d.idea)+'</h4><p><b>Target customer:</b> '+escapeHtml(d.customer)+'</p><p><b>Problem:</b> '+escapeHtml(d.problem)+'</p><p><b>Proposed offer:</b> '+escapeHtml(d.offer||'To be defined through customer research')+'</p><p class="hint">Next: speak with at least five potential customers and record what you learn.</p>'}
 function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 form.addEventListener('submit',e=>{e.preventDefault();const d=build();if(d){render(d);status.textContent='Idea canvas generated.'}});document.getElementById('saveIdea').onclick=()=>{const d=build();if(!d){status.textContent='Complete the first three fields before saving.';return}localStorage.setItem('upreneur_idea_draft',JSON.stringify(d));status.textContent='Draft saved on this device.'};const saved=localStorage.getItem('upreneur_idea_draft');if(saved){try{const d=JSON.parse(saved);for(const [k,v] of Object.entries(d)){const el=document.getElementById(k);if(el)el.value=v}render(d);status.textContent='Your saved device draft has been restored.'}catch{}}
-</script></body></html>
+</script><script src="https://orynqia.name.ng/assets/orynqia-experience.js" defer></script>
+</body></html>
