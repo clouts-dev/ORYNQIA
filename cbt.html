@@ -203,7 +203,7 @@ async function loadQuestions(){
  const exam=$('exam').value;
  const requestedYear=prescribed?'2026':$('questionYear').value;
  const cacheKey=offlineQuestionCacheKey(exam,picked,mode,requestedYear);
- let valid=[],offlineMode=false,alocMessage='',sessionData=null;
+ let valid=[],offlineMode=false,alocMessage='',sessionData=null,allowanceRefreshUnavailable=false;
  try{
   if(!navigator.onLine)throw new Error('Device is offline.');
   await acceptCentralSession();
@@ -237,7 +237,7 @@ async function loadQuestions(){
   valid=sessionData.questions.map(q=>({...q,options:Array.isArray(q.options)?q.options:[],answer:null,explanation:null,source:'ORYNQIA',access_level:'server'}));
   if(!valid.length)throw new Error('No approved questions are available for this exam and subject selection.');
   const allowanceRefresh=await db.rpc('get_my_question_allowance');
-  const allowanceRefreshUnavailable=Boolean(allowanceRefresh.error||!allowanceRefresh.data);
+  allowanceRefreshUnavailable=Boolean(allowanceRefresh.error||!allowanceRefresh.data);
   if(!allowanceRefreshUnavailable)questionAllowance=allowanceRefresh.data;
   deadlineAt=new Date(sessionData.expires_at).getTime();
   remaining=Math.max(0,Math.ceil((deadlineAt-Date.now())/1000));
