@@ -1207,6 +1207,14 @@ function showPanel(name){const welcome=document.getElementById('clovenWelcome');
 document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',()=>showPanel(b.dataset.panel)));
 function sendPromptToCloven(prompt,mode='general'){activeMode=mode;messageInput.value=prompt;messageInput.focus();chatForm.requestSubmit();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}
 window.activateClovenMode=activateClovenMode;
+window.sendPromptToCloven=sendPromptToCloven;
+const incomingClovenParams=new URLSearchParams(location.search);
+const incomingClovenPrompt=incomingClovenParams.get('prompt');
+if(incomingClovenPrompt){
+ const incomingClovenMode=['general','explain','exam_prep','study_plan','career','writing'].includes(incomingClovenParams.get('mode'))?incomingClovenParams.get('mode'):'exam_prep';
+ activateClovenMode(incomingClovenMode);
+ window.setTimeout(()=>sendPromptToCloven(incomingClovenPrompt,incomingClovenMode),350);
+}
 document.querySelectorAll('[data-welcome-prompt]').forEach(button=>button.addEventListener('click',()=>{const mode=button.dataset.welcomeMode||'general';activateClovenMode(mode);sendPromptToCloven(button.dataset.welcomePrompt,mode);}));
 // Advanced English dictionary: definitions, IPA, audio, examples, word families and saved vocabulary.
 const dictInput=document.getElementById('dictWord');
