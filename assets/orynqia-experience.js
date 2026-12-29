@@ -136,7 +136,7 @@ function initAccountNavigation(){
  const cookieValue=(name)=>{const m=document.cookie.match(new RegExp('(?:^|; )'+name+'=([^;]*)'));return m?Number(decodeURIComponent(m[1])):0};
  const decodeIat=(token)=>{try{const part=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return Number(JSON.parse(atob(part)).iat||0)*1000}catch{return 0}};
  const nav=()=>document.querySelector('.admin-nav,.student-sidebar nav,aside.side,aside.sidebar,nav.side-nav,.sidebar nav,nav[aria-label*="navigation" i]');
- const isLogoutControl=(el)=>/logout|signout|sign-out/i.test((el.id||'')+' '+(el.textContent||''));
+ const isLogoutControl=(el)=>{const label=((el.id||'')+' '+(el.textContent||'')).toLowerCase();if(/sign.?out\s*(other|all other)|signoutothers|other sessions|other devices/.test(label))return false;return /logout|signout|sign-out/i.test(label)};
  document.addEventListener('click',e=>{
   const control=e.target?.closest?.('button,a');
   if(!control||!isLogoutControl(control))return;
