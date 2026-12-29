@@ -387,6 +387,7 @@ async function submitTest(){
   if(queue.length>=10)throw new Error('There are already 10 practice attempts waiting to sync. Reconnect and sync them before starting another offline attempt.');
   queue.push(queueEntry);
   if(!writePendingAttempts(queue))throw new Error('Device storage is full; the result is visible now but could not be queued for automatic cloud sync.');
+  await updatePendingSyncPanel();
   if(navigator.onLine&&session){
    const result=await syncQueuedAttempts();
    if(result.pending===0)syncMessage='Your result and full answer review have been securely synced to your ORYNQIA account.';
