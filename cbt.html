@@ -276,7 +276,7 @@ function evaluateCalculatorExpression(source){
  const s=String(source||'').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/gi,'pi').replace(/√/g,'sqrt');
  if(!s.trim())return 0;
  if(!/^[0-9a-zA-Z_+\-*/^().,%\s]+$/.test(s))throw new Error('Use the calculator keys for valid expressions.');
- const tokens=s.match(/(?:\\d+\\.?\\d*|\\.\\d+)|(?:[a-zA-Z_]+)|[+\\-*/^()%]/g)||[];
+ const tokens=s.match(/(?:\d+\.?\d*|\.\d+)|(?:[a-zA-Z_]+)|[+\-*/^()%]/g)||[];
  if(tokens.join('').replace(/\s/g,'')!==s.replace(/\s/g,''))throw new Error('Check the expression.');
  let i=0;
  const constants={pi:Math.PI,e:Math.E};
@@ -286,7 +286,7 @@ function evaluateCalculatorExpression(source){
   if(t===undefined)throw new Error('Incomplete expression.');
   if(t==='+'||t==='-'){const v=primary();return t==='-'?-v:v;}
   if(t==='('){const v=expression();if(tokens[i++]!==')')throw new Error('Missing closing bracket.');return v;}
-  if(/^\\d|^\\./.test(t))return Number(t);
+  if(/^\d|^\./.test(t))return Number(t);
   const name=t.toLowerCase();
   if(Object.prototype.hasOwnProperty.call(constants,name))return constants[name];
   if(Object.prototype.hasOwnProperty.call(funcs,name)){if(tokens[i++]!=='(')throw new Error(name+' needs brackets.');const v=expression();if(tokens[i++]!==')')throw new Error('Missing closing bracket.');return funcs[name](v);}
