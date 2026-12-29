@@ -391,7 +391,7 @@ Do not mark any next-phase item complete until its database, access policies, UI
 
 ### Account-synced study reminder preferences — 29 December 2026
 - Added `student_study_reminder_settings` with one account-owned row per student: enabled/paused state, local reminder time, selected weekdays, timezone and update timestamp.
-- Enabled RLS and four authenticated owner-only policies (SELECT, INSERT, UPDATE with ownership checks, DELETE); granted table access only to authenticated users.
+- Enabled RLS and four authenticated owner-only policies (SELECT, INSERT, UPDATE with ownership checks, DELETE); explicitly revoked table privileges from `anon` and `public`, and granted table access to `authenticated` only.
 - Added the reminder settings panel to `study-plan.html`: choose a time, pause/enable the schedule, select weekdays, save to the signed-in account, and optionally request browser notification permission.
 - Reminder delivery is deliberately scoped to the Study Plan being open. It checks every 30 seconds, uses the device's local clock and weekday, and avoids repeating a reminder more than once per account per local date on the same browser.
 - When browser notifications are unsupported or denied, an in-page reminder notice remains available. Permission is requested only after the student presses the explicit enable button.
