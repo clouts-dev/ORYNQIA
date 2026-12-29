@@ -63,3 +63,13 @@ Wallet deposits, withdrawals, transfers, dedicated-account issuance and any stor
 5. Enable leaked-password protection.
 6. Complete a page-by-page design migration and responsive/accessibility QA.
 7. Build and license-clear the 2010–2026 past-question corpus before bulk import.
+
+
+## Follow-up fixes — 2026-12-29 evening
+
+- Atlas AI search function: production logs showed a startup syntax error caused by a duplicate `searchDuckDuckGo` declaration. Removed the duplicate and deployed `atlas-search` version 19 (ACTIVE). A fresh authenticated browser research run is still required to verify provider availability and the answer-generation path.
+- Wallet administrator API: production logs showed `wallet-operations` returning HTTP 401 at the Edge Function gateway before its own handler ran. Deployed `wallet-operations` version 2 and `wallet-control-plane` version 5 with gateway JWT verification disabled only because both handlers explicitly validate the bearer token with Supabase Auth and independently enforce the administrator role. No anonymous access to financial data or admin actions is granted by the handlers.
+- Wallet activation onboarding: created `public.wallet_activation_requests` with RLS enabled and no anon/authenticated table privileges; service role only. Deployed `wallet-activation` version 1. Customer Wallet now has a request-review CTA and status display; admin Wallet Operations includes a review queue with outcomes limited to onboarding review. Clearing a request does not activate a spendable balance or enable deposits, withdrawals, DVA or transfers.
+- ORYNQIA Pay page now links directly to Wallet activation and clarifies the readiness-review path.
+- Render static-site deployment for commit `951a82ede7e48349b1f6549833a30d173720303d` is LIVE.
+- Wallet DNS currently has a proxied CNAME to `orynqia.onrender.com`; Cloudflare Worker route `wallet.orynqia.name.ng/*` is present, and the deployed proxy maps `/` to `/wallet-site/index.html` and `/operations.html` to `/wallet-site/operations.html`. Render reports the static site deployment LIVE. However, external HTTP checks from this session could not resolve the domain, so the user's reported browser timeout is not yet confirmed fixed at the public edge. Do not report the Wallet URL as verified until a browser-side check succeeds.
