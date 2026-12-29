@@ -529,7 +529,7 @@ async function submitTest(){
  }).join('')+'<button class="primary" id="again">Practise again</button>';
  $('again').addEventListener('click',()=>location.reload());window.scrollTo(0,0);
 }
-$('stream').addEventListener('change',fillSubjects);$('course').addEventListener('change',applyCourseCombination);$('exam').addEventListener('change',()=>{fillSubjects();loadCatalogueSubjects();});fillCourses();fillSubjects();
+$('stream').addEventListener('change',()=>{fillSubjects();loadCatalogueSubjects();});$('course').addEventListener('change',applyCourseCombination);$('exam').addEventListener('change',()=>{fillSubjects();loadCatalogueSubjects();});fillCourses();fillSubjects();
 async function applyQuestionBankPreset(){
  const params=new URLSearchParams(location.search);
  if(params.get('ai')!=='1')return;
