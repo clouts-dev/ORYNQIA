@@ -529,6 +529,9 @@ async function applyQuestionBankPreset(){
  const stream=params.get('stream');
  if(['Science','Art','Commercial','General'].includes(stream))$('stream').value=stream;
  await loadCatalogueSubjects();
+ const requestedExam=params.get('exam');
+ if(requestedExam&&[...$('exam').options].some(o=>o.value===requestedExam))$('exam').value=requestedExam;
+ await loadCatalogueSubjects();
  const year=params.get('year');if(year&&/^20\d{2}$/.test(year)&&[...$('questionYear').options].some(o=>o.value===year))$('questionYear').value=year;
  const subjects=(params.get('subjects')||'').split(',').map(x=>x.trim()).filter(Boolean);
  for(let n=1;n<=4;n++){const el=$('subject'+n);const match=subjects.find(x=>x.toLowerCase()===x.trim().toLowerCase()&&[...el.options].some(o=>o.value.toLowerCase()===x.toLowerCase()));if(match)el.value=match;}
