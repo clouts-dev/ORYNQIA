@@ -387,3 +387,13 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - No database schema change was required. CBT attempt reads are scoped to the signed-in user's own rows and continue to rely on the existing RLS policies; timetable activity comes from the account-synchronised study plan.
 - Current database audit at implementation: 5 practice-attempt rows, 0 with a completed timestamp, and 0 study-plan rows. The panel therefore starts with an honest empty state until students record qualifying activity.
 - Validation still required: GitHub Actions on this commit, Render deployment confirmation, and real signed-in browser testing of CBT completion, study completion, timezone boundaries, and mobile layout.
+
+
+### Account-synced study reminder preferences — 29 December 2026
+- Added `student_study_reminder_settings` with one account-owned row per student: enabled/paused state, local reminder time, selected weekdays, timezone and update timestamp.
+- Enabled RLS and four authenticated owner-only policies (SELECT, INSERT, UPDATE with ownership checks, DELETE); granted table access only to authenticated users.
+- Added the reminder settings panel to `study-plan.html`: choose a time, pause/enable the schedule, select weekdays, save to the signed-in account, and optionally request browser notification permission.
+- Reminder delivery is deliberately scoped to the Study Plan being open. It checks every 30 seconds, uses the device's local clock and weekday, and avoids repeating a reminder more than once per account per local date on the same browser.
+- When browser notifications are unsupported or denied, an in-page reminder notice remains available. Permission is requested only after the student presses the explicit enable button.
+- This is not background push delivery. Service-worker push subscriptions, VAPID keys, a secure delivery worker and server-side scheduling are not yet configured; no background notification capability is claimed.
+- Database schema and RLS must be verified; GitHub validation, Render live deployment and real-account/device tests remain required before marking this milestone complete.
