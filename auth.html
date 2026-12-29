@@ -202,7 +202,7 @@ try{
 const {data:{session}}=await supabase.auth.getSession();
 if(params.get('mode')!=='reset')setMode(mode);
 if(logoutRequested){
- document.cookie='orynqia_logout_at='+Date.now()+';domain=.orynqia.name.ng;path=/;max-age=31536000;secure;samesite=lax';
+ document.cookie='orynqia_logout_at='+Math.floor(Date.now()/1000)+';domain=.orynqia.name.ng;path=/;max-age=31536000;secure;samesite=lax';
  try{
   const {error}=await supabase.auth.signOut({scope:'global'});
   if(error)throw error;
@@ -218,6 +218,7 @@ else if(session&&(hadAuthHash||!params.has('mode')||params.get('portal')==='1'))
  }catch(e){msg('Your account is signed in, but profile setup needs attention: '+(e.message||'Please try again.'),'error')}
 }
 if(params.get('confirmed')==='1'&&!hadAuthHash)msg('Email confirmation succeeded. Your ORYNQIA account is ready. You can now log in.','success');
+if(params.get('signed_out')==='1')msg('You have signed out of your ORYNQIA account. Sign in again whenever you are ready.','success');
 if(location.hash.includes('error_description'))msg(decodeURIComponent(location.hash.split('error_description=')[1]?.split('&')[0]||'Email confirmation failed.'),'error');
 }
 </script>
