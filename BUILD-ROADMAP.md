@@ -561,3 +561,10 @@ Production security cannot guarantee that a website is impossible to hack. The t
 ### Current security review snapshot — 29 December 2026
 - Re-ran Supabase Security Issues for project `mekiuquhbnorwigijsqa`. Findings: leaked-password protection disabled (1 warning); 26 public SECURITY DEFINER functions executable by authenticated role. The reviewed samples include explicit `auth.uid()` and/or `private.is_admin()` guards, and payment activation functions are not executable by anon/authenticated. However, every flagged function still needs a signature/body/authorization audit. Do not blanket-revoke execution: user-facing membership, question allowance, community, game and delivery RPCs are intentionally called by signed-in clients.
 - Cloudflare DNS reads confirm Circles and Combo host targets as recorded above. The global TLS/WAF/response-header baseline is documented in the preceding security checkpoint; remaining account MFA and Supabase Auth password protection require owner enrollment/configuration or supported dashboard actions.
+
+
+### Combo production cache/security headers — 29 December 2026
+- Added `combo-site/_headers` with X-Content-Type-Options: nosniff, X-Frame-Options: SAMEORIGIN, Referrer-Policy: strict-origin-when-cross-origin, and a restrictive Permissions-Policy disabling camera, microphone and geolocation for this static workspace.
+- Added no-store/no-cache headers for the dashboard and pricing HTML so clients do not continue serving a stale page after deployment; static brand CSS is cacheable as an immutable versioned asset.
+- Deployed the full Combo production asset set to Cloudflare Pages again, including `/_headers`. Deployment `d4ecaf17-d85b-49d5-b161-975bf8a7377e` reports production deploy stage success. Preview URL: `https://d4ecaf17.orynqia-combo.pages.dev`; custom domain remains `combo.orynqia.name.ng`.
+- Supabase log review shows the old publishable-key 401s were generated before the 11:56 UTC production deployment. No post-deployment authenticated request has yet been observed, so the API-key fix remains pending browser verification.
