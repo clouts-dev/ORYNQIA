@@ -6,6 +6,7 @@ on:
     paths:
       - "*.html"
       - "services/**"
+      - "combo-site/**"
       - "clovenai/**"
       - "assets/**"
       - "database/**"
@@ -38,7 +39,7 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           import { execFileSync } from 'node:child_process';
-          const files = ['auth.html','account.html','ecosystem-dashboard.html','payment-history.html','payment-return.html','payment-success.html','pricing.html','services/pay.html','clovenai/membership.html','circles.html','cbt.html','question-bank.html'];
+          const files = ['auth.html','account.html','ecosystem-dashboard.html','payment-history.html','payment-return.html','payment-success.html','pricing.html','services/pay.html','clovenai/membership.html','circles.html','cbt.html','question-bank.html','combo-site/index.html','combo-site/pricing.html'];
           let checked = 0;
           for (const file of files) {
             const html = fs.readFileSync(file, 'utf8');
@@ -97,5 +98,15 @@ jobs:
           }
           const worker = fs.readFileSync('service-worker.js','utf8');
           if (!worker.includes('privatePaths') || !worker.includes("fetch(request,{cache:'no-store'})")) throw new Error('Private page cache protection is missing');
-          console.log('Central account and checkout configuration checks passed.');
+          const comboDashboard = fs.readFileSync('combo-site/index.html','utf8');
+          const comboPricing = fs.readFileSync('combo-site/pricing.html','utf8');
+          for (const [file, html] of [['combo-site/index.html', comboDashboard], ['combo-site/pricing.html', comboPricing]]) {
+            if (!html.includes('sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF')) throw new Error(file + ': Supabase publishable key mismatch');
+          }
+          if (!comboPricing.includes('product:"combo"') || !comboPricing.includes('initialize-payment')) throw new Error('Combo checkout must use the server-side initialize-payment function with product=combo.');
+          for (const plan of ['combo_student','combo_premium','combo_pro','combo_annual']) {
+            if (!comboPricing.includes(plan)) throw new Error('Combo pricing is missing plan ' + plan);
+          }
+          if (!comboDashboard.includes('https://one.orynqia.name.ng/auth.html')) throw new Error('Combo dashboard must route sign-in through the central ORYNQIA account.');
+          console.log('Central account, checkout and Combo configuration checks passed.');
           NODE
