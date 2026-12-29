@@ -51,7 +51,7 @@ jobs:
           test -f ./clovenai/dashboard/index.html
           test -f ./clovenai/blog/index.html
           test -f ./clovenai/assets/cloven-ai-logo-v2.svg
-          node --input-type=module -e "import fs from 'node:fs'; const html=fs.readFileSync('./clovenai/dashboard/index.html','utf8'); for (const asset of ['/session-timeout.js','./workspace-tools.js']) { if (!html.includes(asset)) throw new Error('Missing expected dashboard asset reference: '+asset); } console.log('CLOVEN AI production asset preflight passed.');"
+          node --input-type=module -e 'import fs from "node:fs"; const html=fs.readFileSync("./clovenai/dashboard/index.html","utf8"); for (const asset of ["/session-timeout.js","./workspace-tools.js"]) { if (!html.includes(asset)) throw new Error("Missing expected dashboard asset reference: "+asset); } console.log("CLOVEN AI production asset preflight passed.");'
       - name: Deploy CLOVEN AI to Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
