@@ -68,22 +68,27 @@ let attempts=[],activeUserId=null,reviewRequest=0;
 async function init(){
   await acceptCentralSession(db);
  try{
-  const {data:{user},error:authError}=await db.auth.getUser();
-  if(authError)throw authError;
-  if(!user){location.href='./auth.html';return;}
+  $('attemptList').textContent='Connecting securely to your saved results…';
+  const sessionResult=await Promise.race([
+   db.auth.getSession(),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error('Your secure session is taking too long. Please sign in again and refresh this page.')),12000))
+  ]);
+  if(sessionResult.error)throw sessionResult.error;
+  const user=sessionResult.data?.session?.user;
+  if(!user){location.href='./auth.html?next='+encodeURIComponent('practice-history.html');return;}
   activeUserId=user.id;
-  attempts=[];
-  for(let from=0; ;from+=500){
-   const {data,error}=await db.from('practice_attempts').select('id,exam,subject,score,total,percentage,created_at,practice_mode,duration_seconds,settings,started_at,completed_at').eq('user_id',user.id).order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,from+499);
-   if(error)throw error;
-   const batch=data||[];attempts.push(...batch);
-   if(batch.length<500)break;
-  }
+  $('attemptList').textContent='Loading your saved attempts…';
+  const resultQuery=await Promise.race([
+   db.from('practice_attempts').select('id,exam,subject,score,total,percentage,created_at,practice_mode,duration_seconds,settings,started_at,completed_at').eq('user_id',user.id).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(500),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error('Your results request timed out. Please refresh to retry.')),15000))
+  ]);
+  if(resultQuery.error)throw resultQuery.error;
+  attempts=resultQuery.data||[];
   $('totalAttempts').textContent=attempts.length;
   $('averageScore').textContent=attempts.length?Math.round(attempts.reduce((n,a)=>n+Number(a.percentage??(a.total?100*a.score/a.total:0)),0)/attempts.length)+'%':'0%';
   $('bestScore').textContent=attempts.length?Math.max(...attempts.map(a=>Number(a.percentage??(a.total?100*a.score/a.total:0))))+'%':'0%';
   $('questionsDone').textContent=attempts.reduce((n,a)=>n+Number(a.total||0),0);
-  if(!attempts.length){$('attemptList').innerHTML='<div class="empty">No saved attempts yet. Complete a CBT while signed in and your results will appear here.</div>';$('insightSummary').textContent='Complete your first practice test to unlock personal learning insights.';return;}
+  if(!attempts.length){$('attemptList').innerHTML='<div class="empty">No saved attempts were found for this signed-in account. If you just completed a test, refresh once to sync the latest result.</div>';$('insightSummary').textContent='Complete your first practice test to unlock personal learning insights.';return;}
   const recentAttempts=attempts.slice(0,50);
   $('attemptList').innerHTML=recentAttempts.map(a=>'<article class="attempt"><div class="attempt-top"><strong>'+esc(a.exam)+' · '+esc(a.subject||'Practice')+'</strong><span class="pct">'+Math.round(Number(a.percentage??(a.total?100*a.score/a.total:0)))+'%</span></div><p>'+esc(date(a.completed_at||a.created_at))+' · '+Number(a.score||0)+'/'+Number(a.total||0)+' correct'+(a.duration_seconds!=null?' · '+Math.floor(a.duration_seconds/60)+'m '+(a.duration_seconds%60)+'s':'')+'</p><p><span class="pill">'+esc(a.practice_mode||'CBT')+'</span></p><button type="button" data-attempt="'+esc(a.id)+'">Review answers</button></article>').join('')+(attempts.length>50?'<p class="muted">Showing the 50 most recent attempts. Summary statistics and learning insights include your full saved history.</p>':'');
   document.querySelectorAll('[data-attempt]').forEach(b=>b.addEventListener('click',()=>loadReview(b.dataset.attempt)));
