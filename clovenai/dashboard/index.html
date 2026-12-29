@@ -513,7 +513,7 @@ body.theme-light .assistant-message th{background:#e2edff!important;color:#12345
 <button class="side-link" data-panel="tools"><span class="ico">⌘</span>Calculator & converters</button>
 <button class="side-link" data-panel="timer"><span class="ico">⏱️</span>Focus timer</button>
 <button class="side-link" data-panel="resources"><span class="ico">🌐</span>Official resources</button>
-<div class="side-title">YOUR LIBRARY</div><button class="side-link" type="button" id="openRecents">◷ Recent conversations</button><button class="side-link" type="button" data-panel="saved">☆ Saved explanations</button></aside>
+<div class="side-title">YOUR LIBRARY</div><button class="side-link" type="button" id="openRecents">◷ Recent conversations</button><button class="side-link" type="button" data-panel="saved">☆ Saved explanations</button><div class="side-title">ACCOUNT</div><a class="side-link" href="https://orynqia.name.ng/account.html"><span class="ico">♙</span>My ORYNQIA account</a><button class="side-link" type="button" id="clovenSideLogout"><span class="ico">↪</span>Sign out</button></aside>
 <section class="workspace"><div class="head"><div class="identity"><div class="orb">✦</div><div><b>CLOVEN AI Academic Assistant</b><small>Learn clearly. Prepare confidently. Plan your future.</small></div></div><div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap"><span class="status" id="membershipStatus">Checking plan…</span><span class="status" id="engineStatus">AI engine setup pending deployment</span></div></div>
 <div class="body">
 <div id="welcomeMembership" class="cloven-membership-notice" aria-live="polite"></div>
@@ -1167,16 +1167,17 @@ logoutButton.addEventListener('click',async()=>{
   logoutButton.disabled=true;
   logoutButton.textContent='Signing out…';
   try{
-    const {error}=await sb.auth.signOut({scope:'local'});
+    document.cookie='orynqia_logout_at='+Date.now()+';domain=.orynqia.name.ng;path=/;max-age=31536000;secure;samesite=lax';
+    const {error}=await sb.auth.signOut({scope:'global'});
     if(error)throw error;
-    const returnUrl=encodeURIComponent('https://clovenai-dashboard.orynqia.name.ng/');
-    location.replace('https://one.orynqia.name.ng/auth.html?return='+returnUrl+'&mode=login');
+    location.replace('https://one.orynqia.name.ng/auth.html?mode=login&signed_out=1');
   }catch(error){
     chatFine.textContent='Could not sign out: '+(error.message||'Please try again.');
     logoutButton.disabled=false;
     logoutButton.textContent='Log out';
   }
 });
+document.getElementById('clovenSideLogout')?.addEventListener('click',()=>logoutButton.click());
 const clovenModeContent={
  general:{title:'Ask CLOVEN AI',description:'Ask questions about any subject. CLOVEN AI will help you understand, research and solve problems clearly.',prompts:['Explain a difficult topic to me','Help me solve a question step by step','Summarise my study notes']},
  explain:{title:'Explain a topic',description:'Choose a topic and get a beginner-friendly explanation, examples and a simple recap.',prompts:['Explain photosynthesis like I am a beginner','Teach me quadratic equations step by step','Explain chemical bonding with examples']},
