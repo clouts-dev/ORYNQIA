@@ -69,7 +69,7 @@ async function init(){
   $('averageScore').textContent=attempts.length?Math.round(attempts.reduce((n,a)=>n+Number(a.percentage??(a.total?100*a.score/a.total:0)),0)/attempts.length)+'%':'0%';
   $('bestScore').textContent=attempts.length?Math.max(...attempts.map(a=>Number(a.percentage??(a.total?100*a.score/a.total:0))))+'%':'0%';
   $('questionsDone').textContent=attempts.reduce((n,a)=>n+Number(a.total||0),0);
-  if(!attempts.length){$('attemptList').innerHTML='<div class="empty">No saved attempts yet. Complete a CBT while signed in and your results will appear here.</div>';return;}
+  if(!attempts.length){$('attemptList').innerHTML='<div class="empty">No saved attempts yet. Complete a CBT while signed in and your results will appear here.</div>';$('insightSummary').textContent='Complete your first practice test to unlock personal learning insights.';return;}
   $('attemptList').innerHTML=attempts.map(a=>'<article class="attempt"><div class="attempt-top"><strong>'+esc(a.exam)+' · '+esc(a.subject||'Practice')+'</strong><span class="pct">'+Math.round(Number(a.percentage??(a.total?100*a.score/a.total:0)))+'%</span></div><p>'+esc(date(a.completed_at||a.created_at))+' · '+Number(a.score||0)+'/'+Number(a.total||0)+' correct'+(a.duration_seconds!=null?' · '+Math.floor(a.duration_seconds/60)+'m '+(a.duration_seconds%60)+'s':'')+'</p><p><span class="pill">'+esc(a.practice_mode||'CBT')+'</span></p><button type="button" data-attempt="'+esc(a.id)+'">Review answers</button></article>').join('');
   document.querySelectorAll('[data-attempt]').forEach(b=>b.addEventListener('click',()=>loadReview(b.dataset.attempt)));
   await loadLearningInsights(user.id);
