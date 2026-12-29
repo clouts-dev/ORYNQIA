@@ -77,14 +77,14 @@ Deno.serve(async (req: Request) => {
   if (!subject || subject.length > 80) return json(req, { error: "subject_required" }, 400);
   if (year && (!/^\d{4}$/.test(year) || Number(year) < 1990 || Number(year) > 2030)) return json(req, { error: "invalid_year" }, 400);
 
-  const url = new URL("https://dev.aloc.com.ng/api/v1/questions");
-  url.searchParams.set("subject", subject);
-  url.searchParams.set("examType", examType);
-  url.searchParams.set("contentSource", "historical");
-  url.searchParams.set("limit", String(limit));
-  if (year) url.searchParams.set("year", year);
+  const upstreamUrl = new URL("https://dev.aloc.com.ng/api/v1/questions");
+  upstreamUrl.searchParams.set("subject", subject);
+  upstreamUrl.searchParams.set("examType", examType);
+  upstreamUrl.searchParams.set("contentSource", "historical");
+  upstreamUrl.searchParams.set("limit", String(limit));
+  if (year) upstreamUrl.searchParams.set("year", year);
   try {
-    const upstream = await fetch(url, { headers: { "X-API-Key": apiKey, "Accept": "application/json" }, signal: AbortSignal.timeout(15000) });
+    const upstream = await fetch(upstreamUrl, { headers: { "X-API-Key": apiKey, "Accept": "application/json" }, signal: AbortSignal.timeout(15000) });
     const payload = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
       const safeMessage = typeof payload?.message === "string" ? payload.message : "ALOC request failed.";
