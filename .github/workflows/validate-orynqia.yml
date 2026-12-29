@@ -84,7 +84,7 @@ jobs:
             const html = fs.readFileSync(file, 'utf8');
             if (!html.includes('https://esm.sh/@supabase/supabase-js@2')) throw new Error(file + ': missing SDK fallback');
             if (!html.includes('12000')) throw new Error(file + ': missing SDK timeout');
-            if (!html.includes('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1la2l1cXVoYm5vcndpZ2lqc3FhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODM4NDAsImV4cCI6MjExMzI1OTg0MH0.uUconxsaHy7cOiaz65AmBRkJFM5TCHt22XsLHoqjuVc')) throw new Error(file + ': active legacy Supabase public key mismatch');
+            if (!html.includes('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1la2l1cXVoYm5vcndpZ2lqc3FhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODM4NDAsImV4cCI6MjExMzI1OTg0MH0.uUconxsaHy7cOiaz65AmBRKjFM5TCHt22XsLHoqjuVc')) throw new Error(file + ': active legacy Supabase public key mismatch');
           }
           const auth = fs.readFileSync('auth.html','utf8');
           for (const host of ['https://one.orynqia.name.ng','https://students.orynqia.name.ng','https://clovenai.orynqia.name.ng']) {
