@@ -3,7 +3,7 @@
  * Network-first navigation and assets keep deployed fixes from getting stuck
  * behind an old cache; cached copies remain available when the device is offline.
  */
-const CACHE_NAME='orynqia-shell-v23';
+const CACHE_NAME='orynqia-shell-v24';
 const SHELL=[
  '/',
  '/index.html',
@@ -20,6 +20,10 @@ const SHELL=[
  '/opportunities.html',
  '/delivery-tracking.html',
  '/ecosystem-dashboard.html',
+ '/circles.html',
+ '/games.html',
+ '/live-classes.html',
+ '/opportunities.html',
  '/rewards.html',
  '/cbt.html',
  '/question-bank.html',
