@@ -92,22 +92,46 @@ Deno.serve(async (req: Request) => {
         creditsRemaining: upstream.headers.get("X-Credits-Remaining"), retryAfter: upstream.headers.get("Retry-After") }, upstream.status === 429 ? 429 : 502);
     }
     const questions = Array.isArray(payload?.data) ? payload.data : [];
+    const normalized = questions.map((q: Record<string, unknown>) => ({
+      id: q.id, external_id: q.id === undefined || q.id === null ? null : String(q.id),
+      exam: examLabel, year: Number(q.year ?? year ?? 0) || null, subject: q.subject ?? subject, topic: q.topic ?? null,
+      question_text: q.text ?? q.question ?? "",
+      option_a: optionValue(q, "a", 0), option_b: optionValue(q, "b", 1),
+      option_c: optionValue(q, "c", 2), option_d: optionValue(q, "d", 3),
+      option_e: optionValue(q, "e", 4),
+      correct_option: q.correctAnswer ?? q.answer ?? null,
+      explanation: q.explanation ?? q.solution ?? null,
+      source_name: "ALOC", source_url: "https://questions.aloc.com.ng/",
+      access_level: "admin_review", rights_status: "unverified",
+      verification_status: "unverified", is_published: false,
+      provenance: { provider: "ALOC", provider_provenance: q.provenance ?? null, redistribution_permission_confirmed: false },
+      source_payload: q,
+    })).filter((q: Record<string, unknown>) => typeof q.question_text === "string" && q.question_text.trim());
+    let staged = 0, duplicates = 0;
+    if (input.stage === true && normalized.length) {
+      const ids = normalized.map((q: Record<string, unknown>) => q.external_id).filter((v: unknown): v is string => typeof v === "string");
+      const existing = ids.length ? await admin.from("question_source_staging").select("external_id").eq("provider", "ALOC").eq("exam", examLabel).in("external_id", ids) : { data: [], error: null };
+      if (existing.error) return json(req, { error: "aloc_staging_check_failed" }, 500);
+      const known = new Set((existing.data ?? []).map((x: Record<string, unknown>) => String(x.external_id)));
+      const fresh = normalized.filter((q: Record<string, unknown>) => !q.external_id || !known.has(String(q.external_id)));
+      const rows = fresh.map((q: Record<string, unknown>) => ({
+        provider: "ALOC", external_id: q.external_id, exam: q.exam, year: q.year, subject: q.subject, topic: q.topic,
+        question_text: q.question_text, option_a: q.option_a, option_b: q.option_b, option_c: q.option_c, option_d: q.option_d,
+        option_e: q.option_e, correct_option: q.correct_option, explanation: q.explanation, source_url: q.source_url,
+        source_payload: q.source_payload, rights_status: "unverified", verification_status: "unverified", is_published: false,
+      }));
+      if (rows.length) {
+        const inserted = await admin.from("question_source_staging").insert(rows).select("id");
+        if (inserted.error) return json(req, { error: "aloc_staging_insert_failed" }, 500);
+        staged = inserted.data?.length ?? rows.length;
+      }
+      duplicates = normalized.length - staged;
+    }
     return json(req, {
-      source: "ALOC", contentSource: "historical",
-      questions: questions.map((q: Record<string, unknown>) => ({
-        id: q.id, exam: examLabel, year: q.year, subject: q.subject ?? subject, topic: q.topic ?? null,
-        question_text: q.text ?? q.question ?? "",
-        option_a: optionValue(q, "a", 0), option_b: optionValue(q, "b", 1),
-        option_c: optionValue(q, "c", 2), option_d: optionValue(q, "d", 3),
-        option_e: optionValue(q, "e", 4),
-        correct_option: q.correctAnswer ?? q.answer ?? null,
-        explanation: q.explanation ?? q.solution ?? null,
-        provenance: q.provenance ?? null,
-        source_name: "ALOC administrator preview", source_url: "https://questions.aloc.com.ng/",
-        access_level: "admin_review", rights_status: "unverified",
-        verification_status: "unverified", is_published: false,
-        provenance: { provider: "ALOC", provider_provenance: q.provenance ?? null, redistribution_permission_confirmed: false },
-      })).filter((q: Record<string, unknown>) => typeof q.question_text === "string" && q.question_text.trim()),
+      source: "ALOC", contentSource: "historical", mode: input.stage === true ? "admin_staging" : "admin_preview_only",
+      student_access: false, staged, duplicates,
+      licensing_notice: "Staged records remain unpublished. Confirm ALOC's commercial licence permits storage and redistribution before approval or publication.",
+      questions: normalized.map(({ source_payload, ...q }: Record<string, unknown>) => q),
       pagination: payload.pagination ?? null,
       credits: { remaining: upstream.headers.get("X-Credits-Remaining"), used: upstream.headers.get("X-Credits-Used") },
     });
