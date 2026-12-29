@@ -628,11 +628,13 @@ async function loadCoverage(){
    && cleared.includes(q.rights_status)
    && !!String(q.source_name||'').trim()
    && (q.rights_status==='original'||/^https?:\/\//i.test(String(q.source_url||'')))
-   && !!String(q.question_text||'').trim()
-   && !!String(q.explanation||'').trim()
+   && String(q.question_text||'').trim().length>=8
+   && String(q.explanation||'').trim().length>=8
    && ['A','B','C','D','E'].includes(key)
    && !!String(option||'').trim()
-   && !!q.verified_by&&!!q.verified_at;
+   && ['option_a','option_b','option_c','option_d','option_e'].filter(k=>String(q[k]||'').trim()).length>=2
+   && !!q.verified_by&&!!q.verified_at
+   && String(q.verification_notes||'').trim().length>=12;
  };
  const body=exams.map(exam=>{
   const group=rows.filter(x=>x.exam===exam),historical=group.filter(x=>Number(x.year)>=2010&&Number(x.year)<=2026);
@@ -653,10 +655,11 @@ async function loadCoverage(){
  const rightsCleared=rows.filter(x=>cleared.includes(x.rights_status)).length;
  const unsafePublished=rows.filter(x=>x.is_published&&!ready(x)).length;
  const notApproved=rows.filter(x=>x.verification_status!=='approved').length;
- const missingExplanation=rows.filter(x=>!String(x.explanation||'').trim()).length;
+ const missingExplanation=rows.filter(x=>String(x.explanation||'').trim().length<8).length;
  const missingSource=rows.filter(x=>!String(x.source_name||'').trim()).length;
  const missingRightsEvidence=rows.filter(x=>!cleared.includes(x.rights_status)||(x.rights_status!=='original'&&!/^https?:\/\//i.test(String(x.source_url||'')))).length;
  const invalidAnswerKey=rows.filter(x=>{const key=String(x.correct_option||'').toUpperCase();return !['A','B','C','D','E'].includes(key)||!String(x['option_'+key.toLowerCase()]||'').trim();}).length;
+ const shortQuestionText=rows.filter(x=>String(x.question_text||'').trim().length<8).length;
  const missingOptions=rows.filter(x=>['option_a','option_b','option_c','option_d','option_e'].filter(k=>String(x[k]||'').trim()).length<2).length;
  const missingReviewerEvidence=rows.filter(x=>['answer_checked','approved'].includes(x.verification_status)&&(!x.verified_by||!x.verified_at||!String(x.verification_notes||'').trim())).length;
  const reviewBacklog=rows.filter(x=>!x.is_published&&x.verification_status!=='approved').length;
@@ -669,7 +672,7 @@ async function loadCoverage(){
  });
  const duplicateCandidateRows=[...fingerprints.values()].reduce((sum,count)=>sum+(count>1?count:0),0);
  const duplicateCandidateGroups=[...fingerprints.values()].filter(count=>count>1).length;
- const qualityCards=[['Awaiting approval',notApproved],['Missing explanation',missingExplanation],['Missing source name',missingSource],['Rights evidence gaps',missingRightsEvidence],['Invalid answer key',invalidAnswerKey],['Fewer than 2 options',missingOptions],['Reviewer evidence gaps',missingReviewerEvidence],['Duplicate wording candidates',duplicateCandidateRows]];
+ const qualityCards=[['Awaiting approval',notApproved],['Missing/short explanation',missingExplanation],['Short question text',shortQuestionText],['Missing source name',missingSource],['Rights evidence gaps',missingRightsEvidence],['Invalid answer key',invalidAnswerKey],['Fewer than 2 options',missingOptions],['Reviewer evidence gaps',missingReviewerEvidence],['Duplicate wording candidates',duplicateCandidateRows]];
  const qualityHtml='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0">'+qualityCards.map(([label,count])=>'<div class="metric"><span class="muted">'+label+'</span><b>'+count+'</b></div>').join('')+'</div>';
  const subjectGroups=new Map();
  rows.forEach(q=>{
