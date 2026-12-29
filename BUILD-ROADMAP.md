@@ -702,3 +702,12 @@ Production security cannot guarantee that a website is impossible to hack. The t
 3. Confirm year metadata and keep future-year ORYNQIA practice distinct from official past papers. Historical question imports need provenance and verified rights evidence.
 4. Complete a small, human-reviewed pilot batch in one subject first. Test the admin workflow and audit trail, then test the published pilot through the student Question Bank and secure CBT RPC using a real test account.
 5. Only after that pilot passes, expand subject by subject and exam by exam. Do not remove the CBT publication gate or expose answer keys.
+
+
+## Atlas live web search repair — 29 December 2026
+
+- Investigated production Supabase Edge Function `atlas-search` and its logs. Requests were returning HTTP 200, but all live web providers were failing, causing the function to return only first-party ORYNQIA resources. Logs showed the Google relay returned HTTP 401, Bing RSS and DuckDuckGo returned no parseable results. This explains why users saw zero independent web sources despite ORYNQIA resources appearing.
+- Fixed the Bing RSS parser (the dynamic RegExp escaped whitespace character classes incorrectly), added Yahoo RSS as an additional fallback, expanded DuckDuckGo HTML parsing with HTML/Lite endpoints and multiple result-link patterns, and retained Serper/SerpApi as preferred providers when their secrets are configured. Deployed `atlas-search` Edge Function version 17, then added tutor-specific first-party resource matching and deployed version 18.
+- Updated `atlas.html` commit `8b4bdc4ca58b9700e2ffb8f8ba9e0ff032661e5e` to distinguish genuine live-web sources from ORYNQIA first-party pages, count each category correctly, show first-party resources separately, and provide a clear degraded-state notice when no live provider works. Added Tutor Studio as a matching ORYNQIA resource for tutor/teacher/teaching queries.
+- GitHub Pages deployment and validation workflows were queued for the frontend commit at the time of this note. The function is deployed, but a fresh end-to-end browser test of a live web query is still required to confirm the new Yahoo/Bing/DDG fallbacks return sources from the production network. Do not report live web search as fully verified until this succeeds.
+- If all public fallback engines remain blocked by provider/network restrictions, configure a valid `SERPER_API_KEY` or `SERPAPI_API_KEY` in Supabase Edge Function secrets. Never put either key in frontend HTML or browser JavaScript.
