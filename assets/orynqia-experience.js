@@ -151,6 +151,7 @@ function initAccountNavigation(){
    await sb.auth.signOut({scope:'local'}).catch(()=>{});
    return;
   }
+  document.querySelectorAll('header a[href*="one.orynqia.name.ng/auth"]').forEach(link=>{link.hidden=true;});
   const side=nav();
   const container=side||document.querySelector('header .top-actions,header .shell-actions,header .navlinks,header .links,header nav,header')||document.body;
   if(container&&!container.querySelector('.oq-account-actions')){
