@@ -369,3 +369,10 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Exam targets are loaded and saved through the signed-in Supabase account, so they are available across devices. Students who are not signed in can still view their local timetable, but exam-target saving is disabled.
 - Verified the new table exists with RLS enabled and exactly four policies. Render deployment was triggered for the Study Plan update; confirm the final deployment status before treating it as live.
 - Remaining validation: test saving, reloading, clearing and cross-device visibility using a real signed-in student account; browser-level visual and mobile testing is still required.
+
+### Personal daily and weekly study targets — 29 December 2026
+- Added account-synchronised daily study-time and weekly completed-session targets to the Study Plan. Students can select a daily target from 30 minutes to 4 hours and a weekly target from 3 to 14 completed sessions.
+- Added live progress indicators calculated from actual timetable sessions marked completed. Daily minutes use the duration of completed sessions dated today; weekly session totals use completed sessions dated in the current Monday–Sunday week. Planned sessions are not counted as completed.
+- Saved targets use the signed-in user's `student_study_goals` row and are loaded from Supabase on sign-in. The browser client uses the publishable key and authenticated RLS policies only.
+- Created `public.student_study_goals` with bounded target values, a user-owned primary key, RLS enabled, and four owner-only SELECT/INSERT/UPDATE/DELETE policies. Added the matching source migration at `supabase/migrations/20261229094500_create_student_study_goals.sql`.
+- Verified the database table, RLS state, and policies. Live browser testing with a real student account, cross-device target sync, and mobile visual testing remain pending.
