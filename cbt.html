@@ -254,7 +254,7 @@ async function loadQuestions(){
   const detail=String(err?.message||'Please reconnect and try again.');
   const noQuestions=/No published, approved and accessible questions match this selection|No approved questions are available/i.test(detail);
   setStatus(noQuestions
-   ? 'Official scored CBT is temporarily unavailable because the live question bank is still under academic, answer-key and reuse-rights review. This is a bank-wide review status, not a problem with your account or chosen subjects. No test has started and no question allowance has been used. You can continue learning now with CLOVEN AI: ask it to teach a subject, explain a topic, solve a question step by step or generate clearly labelled AI practice. AI-generated practice is not an official past question and does not count as a scored CBT attempt.'
+   ? 'No approved questions currently match this exact examination, subject, year and membership access selection. No test has started and no question allowance has been used. Try another available subject or year, or contact ORYNQIA support if you believe this selection should have questions. CLOVEN AI remains available for lessons, explanations and clearly labelled AI-generated practice; AI-generated practice is not an official past question and does not count as a scored CBT attempt.'
    : 'Secure CBT could not start: '+detail+'. Please retry or contact ORYNQIA support if this continues.',true);
   $('start').disabled=false;
   return;
