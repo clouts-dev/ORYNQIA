@@ -1100,7 +1100,7 @@ async function loadMembershipStatus(){
     setState(paid?'✦ '+label+' · '+remaining.toLocaleString()+' left':approvalPending?'Payment verified · approval pending':'Free · '+remaining+' of 30 left',paid?'premium':'free');
     if(notice){
       const planText=entitlement
-        ? 'Your '+label+' plan includes '+limit.toLocaleString()+' AI messages per month and is active until '+new Date(entitlement.ends_at).toLocaleDateString()+'.'
+        ? 'Your '+label+' plan includes '+limit.toLocaleString()+' AI messages per month'+(entitlement.ends_at?' and is active until '+new Date(entitlement.ends_at).toLocaleDateString()+'.':' and has no expiry date recorded.')
         : shared
           ? 'Your shared ORYNQIA '+(shared.plan_name||'Premium')+' membership is active. CLOVEN AI includes '+limit.toLocaleString()+' messages this month.'
           : approvalPending
