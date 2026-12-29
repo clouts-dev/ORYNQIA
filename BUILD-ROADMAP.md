@@ -532,3 +532,5 @@ This section is the active cross-ecosystem delivery checklist. A source-code com
 7. Run a full subdomain/page/link, desktop/mobile, accessibility, performance, backup and incident-response review before declaring production readiness.
 
 Production security cannot guarantee that a website is impossible to hack. The target is layered controls, least privilege, safe defaults, monitoring, tested recovery and ongoing remediation.
+
+- Cloudflare HTTPS redirect is now enabled zone-wide; TLS 1.3 is also confirmed enabled.
