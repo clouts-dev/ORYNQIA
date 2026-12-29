@@ -612,7 +612,7 @@ $('questionAuditRefresh')?.addEventListener('click',loadQuestionAudit);
 async function loadCoverage(){
  let rows=[],from=0;
  while(true){
-  const r=await db.from('exam_questions').select('exam,year,subject,source_name,source_url,rights_status,is_published,verification_status,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,verified_by,verified_at').order('exam').order('year').range(from,from+999);
+  const r=await db.from('exam_questions').select('exam,year,subject,source_name,source_url,rights_status,is_published,verification_status,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,verified_by,verified_at,verification_notes').order('exam').order('year').range(from,from+999);
   if(r.error){$('coverage').textContent='Could not load complete question coverage: '+r.error.message;return;}
   rows=rows.concat(r.data||[]);
   if(!r.data||r.data.length<1000)break;
@@ -683,8 +683,6 @@ async function loadCoverage(){
   const approved=g.rows.filter(ready).length;
   const rightsGaps=g.rows.filter(q=>!cleared.includes(q.rights_status)||(q.rights_status!=='original'&&!/^https?:\/\//i.test(String(q.source_url||'')))).length;
   const pending=g.rows.filter(q=>!q.is_published&&q.verification_status!=='approved').length;
-  const duplicateKeys=new Set();
-  g.rows.forEach(q=>{const normalized=String(q.question_text||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');if(normalized)duplicateKeys.add([q.year,normalized].join('|'));});
   return {...g,count:g.rows.length,historical:historical.length,years:yearsSeen.length,approved,rightsGaps,pending};
  }).sort((a,b)=>b.pending-a.pending||a.exam.localeCompare(b.exam)||a.subject.localeCompare(b.subject));
  const subjectHtml=subjectRows.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:850px"><thead><tr><th align="left">Examination</th><th align="left">Subject</th><th>Total</th><th>2010–2026</th><th>Years represented</th><th>Student-ready</th><th>Pending review</th><th>Rights gaps</th></tr></thead><tbody>'+subjectRows.map(g=>'<tr><td>'+esc(g.exam)+'</td><td>'+esc(g.subject)+'</td><td>'+g.count+'</td><td>'+g.historical+'</td><td>'+g.years+'/17</td><td>'+g.approved+'</td><td>'+g.pending+'</td><td>'+g.rightsGaps+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No subject-level question records yet.</p>';
