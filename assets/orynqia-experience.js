@@ -155,10 +155,14 @@ function initAccountNavigation(){
   const side=nav();
   const container=side||document.querySelector('header .top-actions,header .shell-actions,header .navlinks,header .links,header nav,header')||document.body;
   if(container&&!container.querySelector('.oq-account-actions')){
-   const floating=container===document.body;const actions=document.createElement('div');actions.className='oq-account-actions'+(side?'':' oq-account-actions-inline')+(floating?' oq-account-actions-floating':'');
-   actions.innerHTML='<a href="https://orynqia.name.ng/account.html"><span class="oq-account-icon" aria-hidden="true">♙</span><span>My account</span></a><button type="button" class="oq-signout" data-oq-signout><span class="oq-account-icon" aria-hidden="true">↪</span><span>Log out</span></button>';
-   container.appendChild(actions);
-   actions.querySelector('[data-oq-signout]').addEventListener('click',()=>location.assign(logoutUrl));
+   const hasLogout=[...container.querySelectorAll('a,button')].some(isLogoutControl);
+   const hasAccount=[...container.querySelectorAll('a')].some(link=>/account|profile/i.test(link.textContent||'')||/account\.html/i.test(link.getAttribute('href')||''));
+   if(!hasLogout||!hasAccount){
+    const floating=container===document.body;const actions=document.createElement('div');actions.className='oq-account-actions'+(side?'':' oq-account-actions-inline')+(floating?' oq-account-actions-floating':'');
+    actions.innerHTML=(hasAccount?'':'<a href="https://orynqia.name.ng/account.html"><span class="oq-account-icon" aria-hidden="true">♙</span><span>My account</span></a>')+(hasLogout?'':'<button type="button" class="oq-signout" data-oq-signout><span class="oq-account-icon" aria-hidden="true">↪</span><span>Log out</span></button>');
+    container.appendChild(actions);
+    actions.querySelector('[data-oq-signout]')?.addEventListener('click',()=>location.assign(logoutUrl));
+   }
   }
  }).catch(e=>console.warn('ORYNQIA account navigation unavailable:',e?.message||e));
 }
