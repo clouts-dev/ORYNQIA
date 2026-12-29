@@ -500,3 +500,35 @@ This section is the active cross-ecosystem delivery checklist. A source-code com
 - Deployed assets: /index.html, /pricing.html, /assets/orynqia-brand-system.css, /sitemap.xml.
 - The separate Render static service orynqia-combo is not the DNS target for the public Combo hostname. Do not treat a Render deployment as a Combo production deployment unless DNS/hosting is deliberately changed.
 - Browser-level Supabase access and real membership reads still require a fresh authenticated browser verification after this deployment.
+
+
+## 29 December 2026 — production security and Circles design checkpoint
+
+### Completed and independently re-read from provider configuration
+- Cloudflare zone minimum TLS version changed from TLS 1.0 to TLS 1.2.
+- HSTS enabled for the apex hostname with a six-month max-age; includeSubDomains remains off intentionally until every hostname, including mail/auth infrastructure, is independently validated.
+- Added a zone-wide response-header transform for ORYNQIA web hostnames: X-Frame-Options SAMEORIGIN, X-Content-Type-Options nosniff, and Referrer-Policy strict-origin-when-cross-origin. No blanket CSP was added because the existing applications rely on inline scripts and multiple trusted providers; a restrictive CSP requires per-application inventory and testing.
+- Cloudflare's managed free WAF ruleset and managed L7 DDoS ruleset are present in the zone ruleset inventory.
+- ORYNQIA Circles was redesigned to use the main ORYNQIA commercial design language: Arial/system typography, navy/blue/teal palette, conventional white navigation, compact hero, restrained cards, standard button treatment and matching responsive breakpoints. The previous oversized radial hero artwork, rounded gradient card aesthetic and separate Manrope/DM Sans visual identity were removed. Search and category filters were retained.
+- Circles production is served by the Render static site for the main ORYNQIA repository; its deployment for commit af90e6c3b3d25fdbdfe42e2c3069dc117a1086b5 completed with status live.
+
+### Security findings requiring remediation
+- Cloudflare account-level two-factor enforcement is currently disabled. Do not enforce it until the owner has enrolled an authenticator and stored recovery codes; account lockout is a real operational risk.
+- Supabase leaked-password protection is disabled. Enable from Supabase Auth password security settings after confirming plan support.
+- Supabase security advisor reports 26 public SECURITY DEFINER RPCs callable by authenticated users. The reviewed sample includes admin checks and per-user ownership checks, but every function must be individually reviewed; do not blanket-revoke or convert functions because payment, CBT, marketplace and membership workflows depend on some RPCs.
+- Supabase reports 12 RLS-enabled tables with no policies. These deny direct table access by default, but each table must be checked against its intended server-only and client-facing use before policies are added.
+- One CLOVEN usage reservation RPC still uses deprecated auth.role() for service-role discrimination; replace after regression testing with a supported claim check.
+- Student hostname routing needs reconciliation: DNS for students.orynqia.name.ng points at orynqia-students.pages.dev, but that Pages project is not present in the connected Cloudflare account's Pages project list. This explains why repository commits to the Render root service do not necessarily update the student hostname. Do not change this DNS record until the intended production host and its complete asset set are migrated and verified.
+- The Cloudflare account does not currently enforce 2FA. Account settings must be secured separately from website headers.
+- HSTS includeSubDomains is deliberately not enabled yet; mail and authentication subdomains require explicit HTTPS verification first.
+
+### Outstanding ecosystem phases
+1. Repair and document the real production host for every subdomain, especially Students; verify automatic deployments and all aliases.
+2. Replace URL-fragment cross-subdomain auth token transfer with a short-lived, single-use server-mediated session exchange; revoke exposed sessions where appropriate and stop tokens appearing in browser URLs.
+3. Complete Supabase security review: all SECURITY DEFINER bodies and grants, RLS policies, storage buckets, views, triggers, Edge Functions, secrets and Auth password/MFA settings.
+4. Finish Combo's real-account membership checks and Paystack callback/webhook/approval/expiry tests.
+5. Complete the Student dashboard visual redesign on its actual production host, including the still-low-contrast announcement/promo/header elements seen in the 29 December screenshots.
+6. Complete Education, CLOVEN AI, marketplace, Ajoora, community and remaining service functionality with real-account regression tests.
+7. Run a full subdomain/page/link, desktop/mobile, accessibility, performance, backup and incident-response review before declaring production readiness.
+
+Production security cannot guarantee that a website is impossible to hack. The target is layered controls, least privilege, safe defaults, monitoring, tested recovery and ongoing remediation.
