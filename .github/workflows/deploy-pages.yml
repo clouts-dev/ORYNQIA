@@ -66,6 +66,17 @@ jobs:
           node --check ./clovenai/dashboard/workspace-tools.js
           node --check ./clovenai/dashboard/session-timeout.js
           node --check ./clovenai/session-timeout.js
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const html = fs.readFileSync("./admin.html", "utf8");
+          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+            .filter(match => !/\\bsrc=/i.test(match[1]) && !/\\btype=["'](?:application\\/ld\\+json|application\\/json|text\\/template)["']/i.test(match[1]))
+            .map(match => match[2]).filter(source => source.trim());
+          if (!scripts.length) throw new Error("No inline admin scripts found.");
+          scripts.forEach((source, index) => fs.writeFileSync("/tmp/orynqia-admin-inline-" + index + ".mjs", source));
+          console.log("Extracted " + scripts.length + " inline admin script(s) for syntax checks.");
+          NODE
+          for file in /tmp/orynqia-admin-inline-*.mjs; do node --check "$file"; done
       - name: Deploy CLOVEN AI to Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
