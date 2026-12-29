@@ -184,7 +184,13 @@ function applyCourseCombination(){
 function fillSubjects(){const choices=streams[$('stream').value];for(let n=1;n<=4;n++){const el=$('subject'+n),old=el.value;el.innerHTML='<option value="">Choose subject</option>'+choices.map(s=>'<option>'+s+'</option>').join('');if(choices.includes(old))el.value=old;else if(n===1&&$('practiceMode').value==='single')el.value=choices[0];}if($('course').value)applyCourseCombination();}
 function selectedSubjects(){return [1,2,3,4].map(n=>$('subject'+n).value).filter(Boolean)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function setStatus(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
+function setStatus(message,error=false){
+ const el=$('status');el.textContent=message;el.classList.toggle('error',error);
+ if(error&&message.includes('bank-wide review status')){
+  const link=document.createElement('a');link.href='https://orynqia.name.ng/exam-preparation.html';link.textContent='Explore exam-preparation guides';link.style.cssText='display:inline-block;margin:8px 0 0;color:inherit;font-weight:800;text-decoration:underline';
+  el.append(document.createElement('br'),link);
+ }
+}
 function correctIndex(value){const s=String(value??'').trim().toUpperCase();if(['A','B','C','D','E'].includes(s))return s.charCodeAt(0)-65;const n=Number(s);return Number.isInteger(n)&&n>=0&&n<=4?n:-1;}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function offlineQuestionCacheKey(exam,subjects,mode,year){
@@ -247,7 +253,7 @@ async function loadQuestions(){
   const detail=String(err?.message||'Please reconnect and try again.');
   const noQuestions=/No published, approved and accessible questions match this selection|No approved questions are available/i.test(detail);
   setStatus(noQuestions
-   ? 'CBT is not available yet: the live question bank has no approved and published questions. This is a bank-wide review status, not a problem with your chosen subjects. We are keeping unreviewed questions out of student tests. Please return after a matching verified set has been published.'
+   ? 'CBT is not open yet. All 290 question records in the live bank are still unverified and unpublished, so no approved question set is available for any selection. This is a bank-wide review status, not a problem with your account or chosen subjects. We will only open a test after its questions, answers, explanations and reuse rights have been checked and an administrator approves publication. No test has started and no question allowance has been used. While review continues, use the exam-preparation guides below.'
    : 'Secure CBT could not start: '+detail+'. Please retry or contact ORYNQIA support if this continues.',true);
   $('start').disabled=false;
   return;
