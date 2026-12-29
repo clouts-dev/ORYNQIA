@@ -650,7 +650,13 @@ clovenNotifyMarkAll?.addEventListener('click',async()=>{
  await loadClovenNotifications();
 });
 document.addEventListener('click',event=>{if(clovenNotifyPanel&&!clovenNotifyPanel.hidden&&!clovenNotifyPanel.contains(event.target)&&!clovenNotifyButton?.contains(event.target)){clovenNotifyPanel.hidden=true;clovenNotifyButton?.setAttribute('aria-expanded','false');}});
-if(session)loadClovenNotifications();
+let clovenNotificationChannel=null;
+if(session){
+ loadClovenNotifications();
+ clovenNotificationChannel=sb.channel('cloven-notifications-'+session.user.id)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'cloven_notifications',filter:'user_id=eq.'+session.user.id},()=>loadClovenNotifications())
+  .subscribe();
+}
 let activeMode='general';
 
 let activeConversation=null;
