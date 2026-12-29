@@ -1,0 +1,44 @@
+name: Process membership expiry and renewal reminders
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orynqia-membership-lifecycle
+  cancel-in-progress: false
+
+jobs:
+  process-memberships:
+    name: Expire plans and queue renewal notifications
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check required server credential
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::error::Missing SUPABASE_SERVICE_ROLE_KEY repository secret. Add it under Settings > Secrets and variables > Actions before this workflow can process memberships."
+            exit 1
+          fi
+
+      - name: Process membership lifecycle
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_URL: https://mekiuquhbnorwigijsqa.supabase.co
+        run: |
+          set -euo pipefail
+          response="$(curl --fail --silent --show-error \
+            --request POST "$SUPABASE_URL/rest/v1/rpc/process_membership_lifecycle" \
+            --header "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            --header "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            --header "Content-Type: application/json" \
+            --data '{}')"
+          echo "$response" | jq -e '.processed_at and (.expired_entitlements >= 0) and (.expired_subscriptions >= 0) and (.notifications_created >= 0)' >/dev/null
+          echo "Membership lifecycle completed:"
+          echo "$response" | jq .
