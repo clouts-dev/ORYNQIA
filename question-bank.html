@@ -130,6 +130,7 @@ body.has-student-shell main>p.small{max-width:1000px;padding:14px 16px;border-le
 <div class="field"><label for="search">Search topic/question</label><input id="search" type="search" placeholder="e.g. algebra, cell"></div>
 </div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="primary" id="searchBtn">Find questions</button><a class="secondary" href="./cbt.html" style="display:inline-block">Open free CBT practice</a></div><div id="archiveCoverage" class="status" style="margin-top:12px">Checking 2010–2026 year coverage…</div>
+<div class="status" style="margin-top:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><strong>Need a clearer explanation or deeper research?</strong><br><small>Use the selected exam, year, stream and subjects as context in your ORYNQIA AI tools.</small></span><span style="display:flex;gap:8px;flex-wrap:wrap"><a id="qbankClovenLink" class="secondary" href="https://clovenai-dashboard.orynqia.name.ng/" style="font-weight:850">Study with CLOVEN AI ↗</a><a id="qbankAtlasLink" class="secondary" href="https://atlas-dashboard.orynqia.name.ng/" style="font-weight:850">Research with Atlas AI ↗</a></span></div>
 </section>
 <section class="panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h2 style="margin:0;color:var(--navy)">Question bank</h2><span id="count" class="small">Loading…</span></div><div id="status" class="status" role="status" style="margin-top:10px">Connecting to the ORYNQIA question bank…</div><div id="results"></div><div class="pagination hidden" id="pagination"><button class="secondary" id="prev">Previous</button><span id="pageLabel" class="small"></span><button class="secondary" id="next">Next</button></div></section>
 <p class="small">ORYNQIA Original Practice questions are independently written study material, not official examination questions. Historical past-paper questions are added only when their source and usage rights have been checked. Availability varies by examination, subject and year.</p>
@@ -324,6 +325,17 @@ async function initialiseQuestionFilters(){
   await loadPdfCatalogue();
  }catch(error){console.error('Question filters could not be initialised:',error);$('status').textContent='The examination filters could not be loaded. Please refresh the page and try again.';}
 }
+function refreshQbankAiLinks(){
+ const exam=$('exam')?.value||'the selected examination',year=$('year')?.value||'all available years',stream=$('stream')?.value||'General';
+ const subjects=[1,2,3,4].map(n=>$('subject'+n)?.value).filter(Boolean),topic=$('search')?.value?.trim()||'the examination syllabus';
+ const prompt='Help me understand '+topic+' for '+exam+' ('+year+'), academic stream '+stream+', subjects '+(subjects.join(', ')||'please help me select subjects')+'. Explain in simple language, show examples, identify common exam mistakes and create a short practice quiz with explanations.';
+ const c=document.getElementById('qbankClovenLink'),a=document.getElementById('qbankAtlasLink');
+ if(c)c.href='https://clovenai-dashboard.orynqia.name.ng/?mode=exam_prep&source=question-bank&prompt='+encodeURIComponent(prompt);
+ if(a)a.href='https://atlas-dashboard.orynqia.name.ng/?q='+encodeURIComponent('Find reliable syllabus guidance, official resources and revision material for '+exam+' ('+year+'), '+stream+' stream, subject(s): '+subjects.join(', ')+'. Focus on '+topic+'.');
+}
+['exam','year','stream','subject1','subject2','subject3','subject4','search'].forEach(id=>$(id)?.addEventListener('change',refreshQbankAiLinks));
+$('search')?.addEventListener('input',refreshQbankAiLinks);
+refreshQbankAiLinks();
 initialiseQuestionFilters();
 $('stream').addEventListener('change',()=>{fillSubjects();page=0;});
 $('exam').addEventListener('change',()=>{page=0;$('year').value='';fillSubjects();loadYears();loadPdfCatalogue();});
@@ -336,6 +348,6 @@ $('next').addEventListener('click',()=>{page++;load();});
 document.getElementById('studentSearchForm')?.addEventListener('submit',e=>{e.preventDefault();const term=document.getElementById('studentSearchInput').value.trim();location.href='./question-bank.html'+(term?'?q='+encodeURIComponent(term):'');});
 document.getElementById('studentLogout')?.addEventListener('click',async()=>{await db.auth.signOut();location.href='./auth.html';});
 
-</script><script src="./assets/orynqia-experience.js" defer></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(e=>console.warn('ORYNQIA offline support unavailable:',e)));}</script>
+</script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(e=>console.warn('ORYNQIA offline support unavailable:',e)));}</script>
 <script>document.getElementById('studentSearchForm')?.addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('studentSearchInput').value.trim();location.href='./question-bank.html'+(q?'?q='+encodeURIComponent(q):'')});</script><script src="/assets/orynqia-experience.js" defer></script>
 </body></html>
