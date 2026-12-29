@@ -546,7 +546,7 @@ body.theme-light .assistant-message th{background:#e2edff!important;color:#12345
 
 <section class="tool-panel" id="panel-tools"><h2>Calculator &amp; converters</h2><h3 style="font-size:.85rem;color:#173d50;margin:17px 0 5px">Scientific calculator</h3><div class="tool-row"><input class="tool-input" id="calcInput" placeholder="Example: (25*4)+sqrt(81)"><button class="tool-button" id="calcRun">Calculate</button></div><div class="tool-result" id="calcResult" hidden></div><h3 style="font-size:.85rem;color:#173d50;margin:18px 0 5px">Unit converter</h3><div class="tool-row"><input class="tool-input" id="unitValue" type="number" placeholder="Value"><select class="tool-select" id="unitType"><option value="km-mi">Kilometres → Miles</option><option value="mi-km">Miles → Kilometres</option><option value="kg-lb">Kilograms → Pounds</option><option value="lb-kg">Pounds → Kilograms</option><option value="c-f">Celsius → Fahrenheit</option><option value="f-c">Fahrenheit → Celsius</option><option value="m-cm">Metres → Centimetres</option><option value="cm-m">Centimetres → Metres</option></select><button class="tool-button" id="unitRun">Convert</button></div><div class="tool-result" id="unitResult" hidden></div><h3 style="font-size:.85rem;color:#173d50;margin:18px 0 5px">Percentage calculator</h3><div class="tool-row"><input class="tool-input" id="percentA" type="number" placeholder="Percentage"><span style="align-self:center">of</span><input class="tool-input" id="percentB" type="number" placeholder="Number"><button class="tool-button" id="percentRun">Calculate</button></div><div class="tool-result" id="percentResult" hidden></div></section>
 <section class="tool-panel" id="panel-timer"><h2>Focus timer</h2><p>Set a focused study session. Keep this tab open while the timer runs.</p><div class="tool-row"><input class="tool-input" id="timerMinutes" type="number" min="1" max="180" value="25" aria-label="Focus minutes"><button class="tool-button" id="timerStart">Start focus</button><button class="tool-button alt" id="timerPause">Pause</button><button class="tool-button alt" id="timerReset">Reset</button></div><div class="timer-display" id="timerDisplay">25:00</div><div class="tool-result" id="timerStatus">Ready for your next focused session.</div></section>
-<section class="tool-panel" id="panel-saved"><h2>Saved explanations</h2><p>Your saved CLOVEN AI explanations are stored in this browser on this device.</p><div class="tool-list" id="savedExplanationList"></div><h3 style="margin-top:24px">My saved vocabulary</h3><p>Words you save in the dictionary appear here.</p><div class="tool-list" id="savedVocabularyList"></div></section>
+<section class="tool-panel" id="panel-saved"><h2>Saved explanations</h2><p>Your saved explanations sync to your ORYNQIA account when you are signed in, with a local backup on this device.</p><div class="tool-list" id="savedExplanationList"></div><h3 style="margin-top:24px">Recent AI practice</h3><p>Your latest CLOVEN AI-generated quiz scores and study activity.</p><div class="tool-list" id="clovenQuizHistory">Sign in to view your learning history.</div><h3 style="margin-top:24px">My saved vocabulary</h3><p>Words you save in the dictionary appear here.</p><div class="tool-list" id="savedVocabularyList"></div></section>
 <section class="tool-panel" id="panel-recents"><h2>Recent conversations</h2><p>Open a previous CLOVEN AI conversation from your ORYNQIA account.</p><div id="recentConversationsPanel"></div></section>
 <section class="tool-panel" id="panel-resources"><h2>Official education resources</h2><p>Use official sources for examination notices, registration and scholarship information. Always verify deadlines and requirements on the provider's website.</p><div class="resource-links"><a href="https://www.jamb.gov.ng/" target="_blank" rel="noopener">JAMB official website ↗</a><a href="https://waec.org/" target="_blank" rel="noopener">WAEC ↗</a><a href="https://neco.gov.ng/" target="_blank" rel="noopener">NECO ↗</a><a href="https://www.nuc.edu.ng/" target="_blank" rel="noopener">NUC ↗</a><a href="https://education.gov.ng/" target="_blank" rel="noopener">Federal Ministry of Education ↗</a><a href="https://www.chevening.org/scholarships/" target="_blank" rel="noopener">Chevening scholarships ↗</a><a href="https://www.mastercardfdn.org/" target="_blank" rel="noopener">Mastercard Foundation ↗</a><a href="https://orynqia.name.ng/" target="_blank" rel="noopener">ORYNQIA ecosystem ↗</a></div></section><section class="tool-panel" id="panel-dictionary">
 <h2>Dictionary &amp; English learning</h2><p>Look up English words, hear pronunciation, explore meanings and examples, and save useful vocabulary.</p>
@@ -752,6 +752,9 @@ sb.auth.onAuthStateChange((_event,nextSession)=>{
   loadRecentConversations();
   loadMembershipStatus();
   if(typeof renderSavedExplanations==='function')renderSavedExplanations();
+  if(typeof loadClovenQuizHistory==='function')loadClovenQuizHistory();
+loadClovenQuizHistory();
+document.querySelector('[data-panel="saved"]')?.addEventListener('click',loadClovenQuizHistory);
   if(typeof renderSavedVocabulary==='function')renderSavedVocabulary();
  },0);
 });
@@ -825,6 +828,30 @@ async function renderSavedExplanations(){
    await renderSavedExplanations();
   });
   actions.append(open,del);row.append(preview,actions);list.append(row);
+ });
+}
+async function loadClovenQuizHistory(){
+ const list=document.getElementById('clovenQuizHistory');if(!list)return;
+ if(!session?.user?.id){list.textContent='Sign in to view your saved CLOVEN AI practice results.';return;}
+ list.textContent='Loading your recent practice…';
+ const {data,error}=await sb.from('practice_attempts')
+  .select('id,score,total,percentage,created_at,duration_seconds,settings,practice_mode')
+  .eq('user_id',session.user.id).eq('exam','CLOVEN AI')
+  .order('created_at',{ascending:false}).limit(10);
+ list.replaceChildren();
+ if(error){console.error('[CLOVEN AI] Practice history lookup failed:',error);list.textContent='Your practice history is temporarily unavailable.';return;}
+ if(!data?.length){list.textContent='No AI practice results yet. Complete a quiz with CLOVEN AI and your scores will appear here.';return;}
+ data.forEach(attempt=>{
+  const row=document.createElement('div');row.className='tool-item';row.style.cssText='display:block;padding:12px 14px;margin-bottom:9px';
+  const title=document.createElement('strong');title.textContent=attempt.settings?.title||'AI practice assessment';
+  const score=document.createElement('div');score.style.cssText='font-weight:800;color:#65d9c9;margin-top:5px';
+  const pct=Number(attempt.percentage??(attempt.total?attempt.score/attempt.total*100:0));
+  score.textContent=String(attempt.score)+' / '+String(attempt.total)+' correct · '+Math.round(pct)+'%';
+  const meta=document.createElement('small');meta.style.cssText='display:block;color:#aebfe2;margin-top:4px';
+  const date=attempt.created_at?new Date(attempt.created_at).toLocaleString():'Date unavailable';
+  const seconds=Math.max(0,Number(attempt.duration_seconds)||0);
+  meta.textContent=date+' · '+Math.floor(seconds/60)+'m '+(seconds%60)+'s · '+(attempt.practice_mode||'Practice');
+  row.append(title,score,meta);list.append(row);
  });
 }
 document.getElementById('openRecents').addEventListener('click',()=>{
