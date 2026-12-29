@@ -155,7 +155,48 @@ function subjectsForExam(){const entry=catalogueExams.find(x=>x.exam_name===$('e
 function fillSubjects(){const choices=subjectsForExam();for(let n=1;n<=4;n++){const el=$('subject'+n),previous=el.value;el.innerHTML='<option value="">'+(n===1?'Choose at least one subject':'Optional subject')+'</option>'+choices.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');if(choices.includes(previous))el.value=previous;}if(!$('subject1').value&&choices.length)$('subject1').value=choices[0];}
 async function loadCatalogueExams(){const {data,error}=await db.from('exam_catalogue').select('exam_name,subjects').eq('is_active',true).order('sort_order');if(error){console.warn('Exam catalogue subjects unavailable; using safe subject fallbacks.',error);return;}catalogueExams=data||[];const select=$('exam');const known=new Set([...select.options].map(o=>o.value));catalogueExams.forEach(e=>{if(e.exam_name&&!known.has(e.exam_name)){const option=document.createElement('option');option.value=e.exam_name;option.textContent=e.exam_name;select.appendChild(option);}});}
 function validSelection(){const picked=selectedSubjects();if(!picked.length){$('status').textContent='Choose at least one subject to find questions.';return false;}if(new Set(picked).size!==picked.length){$('status').textContent='Please choose each subject only once.';return false;}return true;}
-async function loadYears(){const exam=$('exam').value;const {data,error}=await db.from('exam_questions').select('year,source_name').eq('exam',exam).eq('is_published',true).in('rights_status',rights).eq('verification_status','approved').order('year',{ascending:false}).range(0,4999);if(error){console.error('Year filter:',error);$('year').innerHTML='<option value="">All years</option>';return;}const counts={},historicalCounts={},originalCounts={};const isOriginal=s=>/orynqia original practice|user-supplied study text|original practice/i.test(String(s||''));(data||[]).forEach(x=>{if(!x.year)return;const y=Number(x.year),source=String(x.source_name||'').trim();counts[y]=(counts[y]||0)+1;if(isOriginal(source))originalCounts[y]=(originalCounts[y]||0)+1;else if(source)historicalCounts[y]=(historicalCounts[y]||0)+1;});const archiveYears=Array.from({length:17},(_,i)=>2010+i);const extraYears=Object.keys(counts).map(Number).filter(y=>!archiveYears.includes(y)).sort((a,b)=>b-a);const years=[...archiveYears,...extraYears];$('year').innerHTML='<option value="">All years</option>'+years.map(y=>{const historical=historicalCounts[y]||0,original=originalCounts[y]||0;let label;if(historical&&original)label=y+' — '+historical+' historical · '+original+' practice';else if(historical)label=y+' — '+historical+' historical questions';else if(original)label=y+' — '+original+' original practice questions';else label=y+' — no verified questions';return '<option value="'+y+'">'+label+'</option>';}).join('');const gaps=archiveYears.filter(y=>!historicalCounts[y]);const historicalYears=archiveYears.length-gaps.length;const totalHistorical=Object.values(historicalCounts).reduce((s,n)=>s+n,0),totalOriginal=Object.values(originalCounts).reduce((s,n)=>s+n,0);const parts=['2010–2026 historical archive: '+historicalYears+'/16 years have verified historical records.'];if(gaps.length)parts.push('Historical years still to add: '+gaps.join(', ')+'.');if(totalOriginal)parts.push(totalOriginal+' original practice questions are available separately and are not counted as historical past papers.');if(extraYears.length)parts.push('Other years with published records: '+extraYears.join(', ')+'.');$('archiveCoverage').textContent=parts.join(' ');$('count').textContent=(totalHistorical+totalOriginal)+' verified published question(s) for '+exam+' · '+totalHistorical+' historical · '+totalOriginal+' original practice';}
+async function loadYears(){
+ const exam=$('exam').value;
+ let data=[],from=0;
+ while(true){
+  const result=await db.from('exam_questions').select('year,source_name').eq('exam',exam).eq('is_published',true).in('rights_status',rights).eq('verification_status','approved').order('year',{ascending:false}).range(from,from+999);
+  if(result.error){console.error('Year filter:',result.error);$('year').innerHTML='<option value="">All years</option>';return;}
+  data=data.concat(result.data||[]);
+  if(!result.data||result.data.length<1000)break;
+  from+=1000;
+ }
+ const counts={},historicalCounts={},originalCounts={};
+ const isOriginal=source=>/orynqia original practice|user-supplied study text|original practice/i.test(String(source||''));
+ data.forEach(item=>{
+  if(!item.year)return;
+  const year=Number(item.year),source=String(item.source_name||'').trim();
+  counts[year]=(counts[year]||0)+1;
+  if(isOriginal(source))originalCounts[year]=(originalCounts[year]||0)+1;
+  else if(source)historicalCounts[year]=(historicalCounts[year]||0)+1;
+ });
+ const archiveYears=Array.from({length:17},(_,i)=>2010+i);
+ const extraYears=Object.keys(counts).map(Number).filter(year=>!archiveYears.includes(year)).sort((a,b)=>b-a);
+ const years=[...archiveYears,...extraYears];
+ $('year').innerHTML='<option value="">All years</option>'+years.map(year=>{
+  const historical=historicalCounts[year]||0,original=originalCounts[year]||0;
+  let label;
+  if(historical&&original)label=year+' — '+historical+' historical · '+original+' practice';
+  else if(historical)label=year+' — '+historical+' historical questions';
+  else if(original)label=year+' — '+original+' original practice questions';
+  else label=year+' — no verified questions';
+  return '<option value="'+year+'">'+label+'</option>';
+ }).join('');
+ const gaps=archiveYears.filter(year=>!historicalCounts[year]);
+ const historicalYears=archiveYears.length-gaps.length;
+ const totalHistorical=Object.values(historicalCounts).reduce((sum,count)=>sum+count,0);
+ const totalOriginal=Object.values(originalCounts).reduce((sum,count)=>sum+count,0);
+ const parts=['2010–2026 historical archive: '+historicalYears+'/17 years have verified historical records.'];
+ if(gaps.length)parts.push('Historical years still to add: '+gaps.join(', ')+'.');
+ if(totalOriginal)parts.push(totalOriginal+' original practice questions are available separately and are not counted as historical past papers.');
+ if(extraYears.length)parts.push('Other years with published records: '+extraYears.join(', ')+'.');
+ $('archiveCoverage').textContent=parts.join(' ');
+ $('count').textContent=(totalHistorical+totalOriginal)+' verified published question(s) for '+exam+' · '+totalHistorical+' historical · '+totalOriginal+' original practice';
+}
 async function load(){
  try{await acceptCentralSession();}catch(e){$('status').textContent='Sign-in session could not be restored: '+(e.message||'Please sign in again.');return;}
  if(!validSelection())return;
