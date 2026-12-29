@@ -608,3 +608,66 @@ Production security cannot guarantee that a website is impossible to hack. The t
 - Official providers included: Federal Ministry of Education scholarship portal, Federal Scholarship Board information, NELFUND (clearly labelled a loan, not a scholarship), Chevening, Commonwealth Scholarships and DAAD. The page does not claim any application window is open and directs users to verify deadlines and eligibility with sponsors.
 - Preserved localStorage tracker and checklist keys so existing browser data remains compatible. Improved safe URL validation, escaped tracker output, bounded saved entries and responsive controls.
 - Commit `59b04aa429aba3bf651bbc536a91c2bba559ed72` deployed to Render service `orynqia` as `dep-dcpq5f29lscs73eo2p4g`, status `live` at 12:08:35 UTC.
+
+
+## Exam preparation guide visual and plain-language redesign — 29 December 2026, 12:11 UTC
+
+- Rebuilt the hero into a two-column editorial layout with an original inline anime-inspired student illustration (accessible SVG title/description), clear plain-language headline and three purposeful actions.
+- Added an illustrated four-step explainer (Learn → Practise → Check → Improve), with contextual stock photography and plain-English examples for learners who are new to exam preparation.
+- Added a realistic 90-minute sample revision routine with stock photo, simple timings and an explicit note that it is adjustable; added simple descriptions of JAMB UTME, WAEC/NECO, Post-UTME and SAT/TOEFL.
+- Preserved the original exam guides, official links, SEO metadata, question coverage caveats, CBT/question bank/CLOVEN links, FAQ and existing study guidance. Improved mobile layouts for the new sections and image alt text/lazy loading.
+- Commit: `31ff3662c9cbfd07d30ce9d01c3e0d54d4a6f979`.
+- Render root production service `orynqia` deployment `dep-dcpq6kvb9u1s738rb020` reports `live` at 12:11:08 UTC.
+- Stock photos are remotely served by Unsplash and need real browser/image-load and mobile visual checks; the anime illustration is embedded inline and does not depend on a third-party image host.
+- Browser-based visual, keyboard/accessibility and link smoke tests remain outstanding; deployment success alone is not a full QA pass.
+
+### Remaining ecosystem work — reconciled from current repository roadmap and Cloudflare DNS inventory, 29 December 2026
+
+#### P0 — production routing and core user journeys
+- Reconcile every public hostname with its actual hosting target and deployment pipeline. DNS inventory currently contains 54 records, including 44 CNAMEs and 43 proxied records. Most services point to the shared Render root service, while Blog, CLOVEN AI, Combo and HOST use separate Cloudflare Pages projects; Students points to `orynqia-students.pages.dev`, a Pages project not visible in the connected account's current Pages project list. Confirm that every service host serves the intended distinct page, assets and routes rather than the same root fallback.
+- Fix Students production hosting ownership/automatic deployment first; repository changes do not necessarily update the Pages host.
+- Implement and test secure single-use server-mediated cross-subdomain authentication. Remove URL-fragment token handoff and ensure tokens never appear in browser history, query strings, referrers or logs. Verify signup, login, logout, email confirmation, password reset, return paths and session expiry across all services.
+- Complete Combo real-user entitlement combinations, allowance rendering, sign-in/out and membership lifecycle. Run Paystack test checkout, callback, webhook signature/idempotency, admin approval, renewal, expiry, refund and access-revocation tests. Repair automatic GitHub-to-Cloudflare Pages deployment for Combo.
+- Complete the central account experience at `one.orynqia.name.ng`, account/dashboard pages and every service's account/return links.
+
+#### P0 — question bank and CBT
+- Review all 290 current question records for source provenance, academic correctness, answer key, explanation, duplicate status and rights. The latest production audit found zero published and zero approved records, so no normal student CBT selection can start.
+- Add a safe bulk review queue with reviewer assignment, audit history, import preview, validation, deduplication and staged publish. Publish only records with verified content and legitimate rights.
+- Build real coverage by exam, subject, year and question type; historical archive coverage from 2010 onward remains unbuilt/unverified. Do not claim a year is available unless the live bank has published questions for it.
+- After publishing a verified batch, test JAMB four-subject flow, single-subject flow, WAEC/NECO selection, time limits, explanations, result persistence, allowances, offline attempt sync and abuse/rate limits using real student and premium accounts.
+
+#### P1 — Education platform pages
+- Verify and refine the public home page, examination catalogue, exam-preparation guide, JAMB/WAEC/NECO guides, CBT, Question Bank, question sources, Learn, textbooks, textbook reader/share, study plan, practice history, student tools, rewards, games, live classes/room, tutor dashboard, student dashboard and admin dashboard.
+- Produce and fact-check the 80 planned textbook volumes, write complete chapters, create downloadable PDFs, confirm copyright/licensing and premium/free entitlements. The planned volume count is not completed textbook content.
+- Finish PWA install/offline question packs, background sync and physical Android tests. Verify data integrity when offline attempts are reconnected.
+- Test student, tutor and admin role boundaries, learning analytics, goals, reminders, streaks and adaptive recommendations with separate accounts.
+
+#### P1 — CLOVEN AI, Atlas and Combo
+- CLOVEN AI: verify live Edge Function/model provider, chat, image/file/vision inputs, history, quota reservations, free/premium access, abuse protections, usage billing, saved work and central auth. Complete Android/mobile tests and all AI dashboard, pricing, guide, blog and membership links.
+- Atlas: browser-test first-party resource search and live web provider fallbacks; monitor provider errors, rate limits, source links and result quality. Verify Atlas Search and Atlas AI dashboard share one valid configuration and handle no-web-results gracefully.
+- Combo: browser-test its real dashboard design, Student and CLOVEN panels, independent allowances, all membership states and central account sign-in/out. Test payment callback/webhook and expiry before claiming paid membership is reliable.
+
+#### P1 — business, marketplace and community services
+- Student Connect/community: two-account tests for connection requests, private messages, notifications, blocking, reporting, moderation, privacy and abuse controls; complete groups and Q&A.
+- Marketplace/shop: product catalogue, vendor onboarding, checkout, payment ledger, fulfilment, delivery, courier status, refunds, chargebacks, settlement and order notifications.
+- AJOORA: contributions, circles, schedules, payout approvals, failed payments, reconciliation, member access, fraud prevention and admin audit.
+- Business Centre, Upreneur, opportunities, referrals, creative services, social media, airtime/data/payments, HOST, campus/school, team, support, Concord and Nexus: verify each service's distinct page, business rules, navigation, role access, payments (where relevant), forms and mobile experience. Remove or redirect duplicate/placeholder hostnames that do not have a real product page.
+- Blog/News: validate article quality, current dates, sources, categories, sitemap, search metadata, canonical URLs, structured data and editorial workflow.
+- Scholarships: verify sponsor URLs, search/filter, application tracker persistence, eligibility wording, external links and mobile appearance. Add a trusted, maintained source feed before advertising current open scholarships.
+
+#### P1 — design, accessibility and content
+- Apply page-specific professional templates rather than repeating one hero/cards pattern. Maintain coherent ORYNQIA branding while giving education, AI, marketplace, community and finance services their own appropriate layouts.
+- Add genuine contextual photography, original illustrations/diagrams and product screenshots where they explain a feature; optimize local image assets, sizes, responsive crops, alt text and loading. Verify third-party image availability and licenses.
+- Audit every shared header, logo, favicon, navigation item, footer, account link, empty/error/loading state and call-to-action. Check contrast, keyboard use, focus states, headings, form labels, reduced motion and small screens.
+- Improve plain-language explanations and onboarding so new users understand what each service does, what is free/paid, what data is saved and what action to take next.
+
+#### P0/P1 — security, reliability and operations
+- Enable Supabase leaked-password protection; finish a per-function review of SECURITY DEFINER RPCs and grants, RLS policies, views, triggers, storage buckets, Edge Functions, service-role secrets and admin boundaries. Remove only confirmed unnecessary grants and test regressions.
+- Enrol account owner MFA/2FA and recovery codes; review GitHub, Cloudflare, Render, Supabase and payment-provider access, least privilege, collaborator permissions, secret rotation and audit logs.
+- Add monitoring/alerting for 4xx/5xx, Edge Function errors, payment mismatches, auth failures, failed deploys, suspicious traffic, database capacity and backup failures. Test restore and rollback procedures.
+- Run dependency/security scans, secret scans, automated link checks, broken asset checks, route checks, browser console/network tests, accessibility and performance tests for every production hostname.
+- Validate TLS/HSTS scope before enabling includeSubDomains; maintain WAF/rate limiting and CSP as a per-app tested rollout, not an unsafe blanket rule.
+- Verify email SPF/DKIM/DMARC alignment and delivery, bounce handling, signup/confirmation/reset email links and domain reputation.
+
+#### Acceptance gate
+- Do not mark a service production-ready until its correct production host is known, latest code is deployed, key routes and links pass, mobile and accessibility checks pass, real account permissions work, payment workflows (if any) pass in test mode, no critical console/network errors remain, and backup/rollback/monitoring are in place.
