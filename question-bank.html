@@ -222,7 +222,17 @@ const streams={
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function selectedSubjects(){return [1,2,3,4].map(n=>$('subject'+n).value).filter(Boolean)}
 let catalogueExams=[];
-function subjectsForExam(){const entry=catalogueExams.find(x=>x.exam_name===$('exam').value);const fromCatalogue=Array.isArray(entry?.subjects)?entry.subjects.map(s=>String(s||'').trim()).filter(Boolean):[];return fromCatalogue.length?[...new Set(fromCatalogue)]:[...(streams[$('stream').value]||streams.Science)];}
+function subjectsForExam(){
+ const entry=catalogueExams.find(x=>x.exam_name===$('exam').value);
+ const fromCatalogue=Array.isArray(entry?.subjects)?entry.subjects.map(s=>String(s||'').trim()).filter(Boolean):[];
+ if(!fromCatalogue.length)return [...(streams[$('stream').value]||streams.Science)];
+ const academicExams=new Set(['JAMB UTME','WAEC','NECO','NABTEB','GCE','WAEC GCE','NECO GCE','Post-UTME','Common Entrance','BECE','Junior WAEC','NCEE','IJMB','JUPEB']);
+ if(!academicExams.has($('exam').value))return [...new Set(fromCatalogue)];
+ const normal=value=>{let v=String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();return ({'english language':'use of english','financial accounting':'accounting','christian religious studies':'crs','islamic religious studies':'irs'})[v]||v;};
+ const streamChoices=streams[$('stream').value]||streams.General;
+ const filtered=fromCatalogue.filter(subject=>streamChoices.some(choice=>normal(choice)===normal(subject)));
+ return filtered.length?[...new Set(filtered)]:[...new Set(fromCatalogue)];
+}
 function fillSubjects(){const choices=subjectsForExam();for(let n=1;n<=4;n++){const el=$('subject'+n),previous=el.value;el.innerHTML='<option value="">'+(n===1?'Choose at least one subject':'Optional subject')+'</option>'+choices.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');if(choices.includes(previous))el.value=previous;}if(!$('subject1').value&&choices.length)$('subject1').value=choices[0];}
 async function loadCatalogueExams(){const {data,error}=await db.from('exam_catalogue').select('exam_name,subjects').eq('is_active',true).order('sort_order');if(error){console.warn('Exam catalogue subjects unavailable; using safe subject fallbacks.',error);return;}catalogueExams=data||[];const select=$('exam');const known=new Set([...select.options].map(o=>o.value));catalogueExams.forEach(e=>{if(e.exam_name&&!known.has(e.exam_name)){const option=document.createElement('option');option.value=e.exam_name;option.textContent=e.exam_name;select.appendChild(option);}});}
 function validSelection(){const picked=selectedSubjects();if(!picked.length){$('status').textContent='Choose at least one subject to find questions.';return false;}if(new Set(picked).size!==picked.length){$('status').textContent='Please choose each subject only once.';return false;}return true;}
