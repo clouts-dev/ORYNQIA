@@ -117,13 +117,13 @@ async function loadLearningInsights(userId){
  }catch(e){summary.textContent='Learning insights could not be calculated right now. Your saved attempts are still available below. '+(e.message||'');}
 }
 
-function csvCell(value){let v=String(value??'');if(/^[=+@\\-\\t\\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
+function csvCell(value){let v=String(value??'');if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
 function exportAttemptsCsv(){
  const status=$('exportStatus');
  if(!attempts.length){status.textContent='There are no saved attempts to export yet.';return;}
  const headers=['Completed at','Exam','Subject','Practice mode','Score','Total questions','Percentage','Duration seconds','Attempt ID'];
  const rows=attempts.map(a=>[a.completed_at||a.created_at,a.exam,a.subject,a.practice_mode||'CBT',a.score,a.total,Math.round(Number(a.percentage??(a.total?100*a.score/a.total:0))),a.duration_seconds,a.id]);
- const csv='\\uFEFF'+[headers,...rows].map(row=>row.map(csvCell).join(',')).join('\\r\\n');
+ const csv=String.fromCharCode(65279)+[headers,...rows].map(row=>row.map(csvCell).join(',')).join(String.fromCharCode(13,10));
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download='orynqia-practice-results-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  status.textContent='Exported '+attempts.length+' saved attempts. Keep this file private because it contains your personal study history.';
