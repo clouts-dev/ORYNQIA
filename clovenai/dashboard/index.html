@@ -753,8 +753,7 @@ sb.auth.onAuthStateChange((_event,nextSession)=>{
   loadMembershipStatus();
   if(typeof renderSavedExplanations==='function')renderSavedExplanations();
   if(typeof loadClovenQuizHistory==='function')loadClovenQuizHistory();
-loadClovenQuizHistory();
-document.querySelector('[data-panel="saved"]')?.addEventListener('click',loadClovenQuizHistory);
+  document.querySelector('[data-panel="saved"]')?.addEventListener('click',loadClovenQuizHistory);
   if(typeof renderSavedVocabulary==='function')renderSavedVocabulary();
  },0);
 });
