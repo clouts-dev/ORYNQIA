@@ -12,3 +12,14 @@
  :where(header,.top,.topbar,.topbar-inner,.nav,.navbar,.site-header) a.brand:not(:has(img,svg))::before,
  :where(header,.top,.topbar,.topbar-inner,.nav,.navbar,.site-header) a.logo:not(:has(img,svg))::before{width:30px;height:30px;flex-basis:30px}
 }
+
+/* Also cover compact dashboard headers and brand lockups outside a semantic header. */
+.brand:not(:has(img,svg))::before,.logo:not(:has(img,svg))::before{
+ content:"";display:inline-block;flex:0 0 32px;width:32px;height:32px;
+ background:url("/orynqia-logo.svg") center/contain no-repeat;vertical-align:middle;
+}
+.brand:not(:has(img,svg)),.logo:not(:has(img,svg)){display:inline-flex;align-items:center;gap:8px}
+header>strong:first-child::before,header>b:first-child::before,header>span:first-child::before{
+ content:"";display:inline-block;width:32px;height:32px;margin-right:9px;vertical-align:middle;
+ background:url("/orynqia-logo.svg") center/contain no-repeat;
+}
