@@ -2,23 +2,7 @@
 // Shared visual system for every main ORYNQIA-domain page that loads this experience bundle.
 if(location.hostname==='orynqia.name.ng'&&!document.getElementById('orynqia-brand-system')){const l=document.createElement('link');l.id='orynqia-brand-system';l.rel='stylesheet';l.href='/assets/orynqia-brand-system.css?v=1';document.head.appendChild(l)}
 
-// Central one-time wallet activation gate for signed-in members.
-(async()=>{try{
- const path=location.pathname.toLowerCase();
- if(['/auth.html','/wallet.html','/wallet-return.html','/pricing.html'].includes(path))return;
- if(location.hostname==='clovenai.orynqia.name.ng'&&path==='/dashboard.html')return;
- const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
- const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
- const {data:{session},error:sessionError}=await db.auth.getSession();
- if(sessionError||!session)return;
- const {data:wallet,error}=await db.from('wallet_accounts').select('activation_status,activated_at').eq('user_id',session.user.id).maybeSingle();
- if(!error&&wallet?.activation_status==='active'&&wallet?.activated_at)return;
- const returnUrl=location.href;
- const target=new URL('https://one.orynqia.name.ng/wallet.html');target.searchParams.set('return',returnUrl);
- target.hash=new URLSearchParams({access_token:session.access_token,refresh_token:session.refresh_token,token_type:'bearer'}).toString();
- location.replace(target.href);
- }catch(error){console.warn('ORYNQIA wallet activation check unavailable:',error)}})();
-
+// Wallet activation gate permanently removed. ORYNQIA services use ONE identity and product-specific entitlements.
 const KEY='orynqia_tour_v2_homepage_seen';
 const path=location.pathname.toLowerCase();
 const isAI=/clovenai/.test(path);
