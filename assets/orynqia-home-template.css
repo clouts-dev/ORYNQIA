@@ -53,3 +53,14 @@ body :where(.badge,.pill,.status){border-color:var(--oq-home-line)}
  body :where(.card,.post,.plan,.feature,.tile,.service):hover{border-color:#9bcfcf;box-shadow:0 8px 22px #17384b12}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
+/* Global ORYNQIA header identity: supply the official mark when a page has text-only branding. */
+header .brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon))::before,
+header a.brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon))::before,
+.topbar .brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon))::before{
+ content:"";display:inline-block;flex:0 0 30px;width:30px;height:30px;margin-right:8px;
+ background:url("/favicon.svg") center/contain no-repeat;vertical-align:middle;
+}
+header .brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon)),
+header a.brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon)),
+.topbar .brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon)){display:inline-flex;align-items:center}
