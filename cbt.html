@@ -217,8 +217,9 @@ async function loadQuestions(){
   const user=session.user;activeAttemptUserId=user.id;
   const {data:allowanceData,error:allowanceError}=await db.rpc('get_my_question_allowance');
   if(allowanceError)throw allowanceError;
-  questionAllowance=allowanceData||{plan:'free',question_limit:10,questions_remaining:10,unlimited:false};
-  const initialRemainingAllowance=questionAllowance.unlimited?Infinity:Number(questionAllowance.questions_remaining??0);
+  if(!allowanceData||typeof allowanceData!=='object'||typeof allowanceData.plan!=='string'||typeof allowanceData.unlimited!=='boolean'||(!allowanceData.unlimited&&!Number.isFinite(Number(allowanceData.questions_remaining))))throw new Error('The membership allowance service returned incomplete information. No practice session was started. Please retry shortly.');
+  questionAllowance=allowanceData;
+  const initialRemainingAllowance=questionAllowance.unlimited?Infinity:Number(questionAllowance.questions_remaining);
   if(initialRemainingAllowance<=0){setStatus('You have used your '+String(questionAllowance.plan||'Free')+' membership question allowance. Upgrade your plan or wait for your allowance to renew.',true);$('start').disabled=false;return;}
   isPremium=['student','premium','pro','annual'].includes(String(questionAllowance.plan||'free').toLowerCase());
   const finalRemainingAllowance=questionAllowance?.unlimited?40:Number(questionAllowance?.questions_remaining??10);
@@ -235,6 +236,8 @@ async function loadQuestions(){
   activeCbtSessionId=sessionData.session_id;
   valid=sessionData.questions.map(q=>({...q,options:Array.isArray(q.options)?q.options:[],answer:null,explanation:null,source:'ORYNQIA',access_level:'server'}));
   if(!valid.length)throw new Error('No approved questions are available for this exam and subject selection.');
+  const allowanceRefresh=await db.rpc('get_my_question_allowance');
+  if(!allowanceRefresh.error&&allowanceRefresh.data)questionAllowance=allowanceRefresh.data;
   deadlineAt=new Date(sessionData.expires_at).getTime();
   remaining=Math.max(0,Math.ceil((deadlineAt-Date.now())/1000));
  }catch(err){
@@ -355,6 +358,19 @@ async function submitTest(){
   return;
  }
  const attemptId=serverResult.attempt_id;
+ let allowanceStatus='Your question allowance was charged only after this test was successfully submitted.';
+ try{
+  const {data:refreshedAllowance,error:allowanceRefreshError}=await db.rpc('get_my_question_allowance');
+  if(allowanceRefreshError)throw allowanceRefreshError;
+  if(!refreshedAllowance||typeof refreshedAllowance.plan!=='string')throw new Error('Incomplete membership response.');
+  questionAllowance=refreshedAllowance;
+  allowanceStatus=refreshedAllowance.unlimited
+   ? 'Premium Annual · unlimited practice allowance.'
+   : String(refreshedAllowance.questions_used??0)+' used · '+String(refreshedAllowance.questions_reserved??0)+' reserved in active tests · '+String(refreshedAllowance.questions_remaining??0)+' remaining.';
+ }catch(allowanceError){
+  allowanceStatus='Your result is saved, but the latest membership balance could not be refreshed. Please reopen CBT to check it.';
+  console.warn('Membership allowance refresh after CBT submission failed:',allowanceError);
+ }
  const {data:reviewRows,error:reviewError}=await db.from('practice_attempt_answers').select('question_id,correct_option,explanation,selected_option,is_correct').eq('attempt_id',attemptId).order('question_order',{ascending:true});
  if(reviewError)console.warn('Answer review could not be loaded:',reviewError.message);
  const reviewMap=new Map((reviewRows||[]).map(r=>[r.question_id,r]));
@@ -366,7 +382,7 @@ async function submitTest(){
  let history=[];try{history=JSON.parse(localStorage.getItem('orynqiaPracticeHistory')||'[]')}catch{}
  history.unshift(item);try{localStorage.setItem('orynqiaPracticeHistory',JSON.stringify(history.slice(0,30)))}catch(e){console.warn('Could not save local practice history:',e.message)}
  $('examArea').style.display='none';$('result').style.display='block';
- $('result').innerHTML='<h2 style="color:var(--navy);margin-top:0">Your practice result</h2><div class="score">'+score+'/'+total+'</div><p><strong>'+percent+'%</strong> · '+(percent>=70?'Good work! Keep practising.':'Keep learning. Review the explanations below.')+'</p><p class="muted small">'+escapeHtml(item.exam)+' · '+escapeHtml(item.subject)+' · '+completedAt.toLocaleString()+' · '+Math.floor(durationSeconds/60)+'m '+(durationSeconds%60)+'s</p><p class="status">Your exam was scored by ORYNQIA securely and saved to your account. Duplicate submissions return the original result.</p><h3>Answer review</h3>'+questions.map((q,i)=>{const r=reviewMap.get(q.id);const correct=Number(r?.correct_option??q.answer);const selected=answers[i];return '<div class="review"><strong>'+(i+1)+'. '+escapeHtml(q.question_text)+'</strong><p class="'+(r?.is_correct?'correct':'wrong')+'">'+(selected===undefined?'Not answered':r?.is_correct?'Correct':'Your answer: '+escapeHtml(q.options[selected]??''))+' · Correct answer: '+String.fromCharCode(65+correct)+'. '+escapeHtml(q.options[correct]??'')+'</p><div class="explanation"><strong>Explanation:</strong> '+escapeHtml(q.explanation||'No explanation has been added for this question yet.')+'</div></div>';}).join('')+'<button class="primary" id="again">Practise again</button>';
+ $('result').innerHTML='<h2 style="color:var(--navy);margin-top:0">Your practice result</h2><div class="score">'+score+'/'+total+'</div><p><strong>'+percent+'%</strong> · '+(percent>=70?'Good work! Keep practising.':'Keep learning. Review the explanations below.')+'</p><p class="muted small">'+escapeHtml(item.exam)+' · '+escapeHtml(item.subject)+' · '+completedAt.toLocaleString()+' · '+Math.floor(durationSeconds/60)+'m '+(durationSeconds%60)+'s</p><p class="status">Your exam was scored by ORYNQIA securely and saved to your account. Duplicate submissions return the original result. · Membership: '+escapeHtml(allowanceStatus)+'</p><h3>Answer review</h3>'+questions.map((q,i)=>{const r=reviewMap.get(q.id);const correct=Number(r?.correct_option??q.answer);const selected=answers[i];return '<div class="review"><strong>'+(i+1)+'. '+escapeHtml(q.question_text)+'</strong><p class="'+(r?.is_correct?'correct':'wrong')+'">'+(selected===undefined?'Not answered':r?.is_correct?'Correct':'Your answer: '+escapeHtml(q.options[selected]??''))+' · Correct answer: '+String.fromCharCode(65+correct)+'. '+escapeHtml(q.options[correct]??'')+'</p><div class="explanation"><strong>Explanation:</strong> '+escapeHtml(q.explanation||'No explanation has been added for this question yet.')+'</div></div>';}).join('')+'<button class="primary" id="again">Practise again</button>';
  $('again').addEventListener('click',()=>location.reload());window.scrollTo(0,0);
 }
 $('stream').addEventListener('change',fillSubjects);$('course').addEventListener('change',applyCourseCombination);fillCourses();fillSubjects();
