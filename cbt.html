@@ -201,7 +201,7 @@ async function loadQuestions(){
  if(prescribed)$('questionYear').value='2026';
  $('start').disabled=true;setStatus('Checking access and loading available questions…');
  const exam=$('exam').value;
- const requestedYear=prescribed?'2027':$('questionYear').value;
+ const requestedYear=prescribed?'2026':$('questionYear').value;
  const cacheKey=offlineQuestionCacheKey(exam,picked,mode,requestedYear);
  let valid=[],offlineMode=false,alocMessage='',sessionData=null;
  try{
