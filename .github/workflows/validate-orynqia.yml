@@ -8,6 +8,9 @@ on:
       - "services/**"
       - "clovenai/**"
       - "assets/**"
+      - "database/**"
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
       - ".github/workflows/validate-orynqia.yml"
   pull_request:
     branches: [main]
