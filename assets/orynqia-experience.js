@@ -34,9 +34,9 @@ const css=`
 #orynqia-reading-progress{position:fixed;z-index:99990;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,#087bff,#26d7d0);box-shadow:0 0 12px #087bff66;pointer-events:none}
 .orynqia-reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
 .orynqia-reveal.orynqia-visible{opacity:1;transform:none}
-#orynqia-help-launch{position:fixed;right:20px;bottom:78px;z-index:99991;border:1px solid #5a9cff;background:linear-gradient(135deg,#0757d9,#123b70);color:#fff;border-radius:999px;padding:12px 17px;font:800 14px system-ui;box-shadow:0 10px 30px #00102c55;cursor:pointer;display:flex;align-items:center;gap:8px}
-#orynqia-help-launch:hover{filter:brightness(1.12);transform:translateY(-2px)}
-#orynqia-need-help-launch{position:fixed;right:20px;bottom:20px;z-index:99991;border:1px solid #000;background:#000;color:#fff;border-radius:999px;padding:12px 17px;font:800 14px system-ui;box-shadow:0 10px 30px #00102c33;display:flex;align-items:center;gap:8px}#orynqia-need-help-launch:hover{background:#222;border-color:#222;color:#fff}
+#orynqia-help-launch{position:fixed;right:20px;bottom:22px;z-index:99991;border:1px solid #0d2e49;background:#123b5d;color:#fff;border-radius:5px;padding:10px 14px;font:750 12px system-ui;box-shadow:0 5px 16px #102d4b24;cursor:pointer;display:flex;align-items:center;gap:8px}
+#orynqia-help-launch:hover{background:#159b91;border-color:#159b91;transform:translateY(-1px)}
+#orynqia-need-help-launch{display:none!important}
 #orynqia-tour-backdrop{position:fixed;inset:0;z-index:99992;background:#020817a8;backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:18px}
 #orynqia-tour-backdrop.orynqia-open{display:flex}
 #orynqia-tour-card{width:min(460px,100%);background:#09152b;color:#f3f7ff;border:1px solid #2a4e82;border-radius:20px;padding:23px;box-shadow:0 24px 80px #0009;font:15px/1.6 system-ui;position:relative}
@@ -50,13 +50,16 @@ const css=`
 #orynqia-tour-card button.primary{background:#087bff;border-color:#087bff;color:white}
 #orynqia-tour-card button:focus-visible,#orynqia-help-launch:focus-visible{outline:3px solid #8ec5ff;outline-offset:3px}
 #orynqia-tour-card .close{position:absolute;right:14px;top:12px;border:0;background:transparent;font-size:22px;padding:2px 8px}
-@media(max-width:600px){#orynqia-help-launch{right:12px;bottom:76px;padding:11px 14px}#orynqia-need-help-launch{right:12px;bottom:12px;padding:11px 14px}#orynqia-tour-card{padding:20px}}
+@media(max-width:600px){#orynqia-help-launch{right:12px;bottom:12px;padding:10px 12px}#orynqia-tour-card{padding:20px}}
 @media(prefers-reduced-motion:reduce){.orynqia-reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}#orynqia-help-launch:hover{transform:none}}
 `;
 
 function initDashboardTheme(){
- // Pricing has its own enforced white-and-black design; do not apply the ecosystem dashboard gradient theme there.
- if(location.pathname.endsWith('/pricing.html')||location.pathname==='pricing.html')return;
+ // This is a dashboard-only preference. Never let it recolour public directories,
+ // marketing pages, help articles, or standalone product landing pages.
+ const dashboardPath=/(^|\\/)(admin|dashboard|student-dashboard|tutor-dashboard|vendor-dashboard|courier-dashboard|moderation|workspace)(\\.html)?$/i.test(location.pathname);
+ if(!dashboardPath)return;
+ // Pricing and public pages retain their own deliberately designed palettes.
  const themes=[
   {name:'Anime Dream',bg:'#090b1e',primary:'#9b5cff',secondary:'#ff65b8',accent:'#35d6e8'},
   {name:'Ocean Glow',bg:'#071b2a',primary:'#087eae',secondary:'#21c7b7',accent:'#a5f3fc'},
@@ -101,7 +104,7 @@ function initDashboardTheme(){
   document.querySelectorAll('[data-oq-theme-select]').forEach(s=>{if(s.value!==t.name)s.value=t.name});
   if(save){try{localStorage.setItem(key,t.name)}catch(_){}}
  }
- let saved='Anime Dream';try{saved=localStorage.getItem(key)||saved}catch(_){}
+ let saved='Ocean Glow';try{saved=localStorage.getItem(key)||saved}catch(_){}if(saved==='Anime Dream'||saved==='Light Candy')saved='Ocean Glow';
  apply(saved,false);
  document.addEventListener('change',e=>{if(e.target&&e.target.matches('[data-oq-theme-select]'))apply(e.target.value,true)});
  addEventListener('storage',e=>{if(e.key===key&&e.newValue)apply(e.newValue,false)});
