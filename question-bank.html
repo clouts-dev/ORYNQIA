@@ -177,18 +177,13 @@ function validSelection(){const picked=selectedSubjects();if(!picked.length){$('
 async function loadYears(){
  const requestId=++yearRequest;
  const exam=$('exam').value;
- let data=[],from=0;
- while(true){
-  const result=await db.from('exam_questions').select('year,source_name,rights_status').eq('exam',exam).eq('is_published',true).in('rights_status',rights).eq('verification_status','approved').order('year',{ascending:false}).range(from,from+999);
-  if(requestId!==yearRequest)return;
-  if(result.error){console.error('Year filter:',result.error);$('year').innerHTML='<option value="">All years</option>';return;}
-  data=data.concat(result.data||[]);
-  if(!result.data||result.data.length<1000)break;
-  from+=1000;
- }
+ const {data,error}=await db.rpc('get_published_question_years',{p_exam:exam});
+ if(requestId!==yearRequest)return;
+ if(error){console.error('Year filter:',error);$('year').innerHTML='<option value="">All years</option>';return;}
+ const rows=Array.isArray(data)?data:[];
  const counts={},historicalCounts={},originalCounts={};
  const isOriginal=(source,rightsStatus)=>rightsStatus==='original'||/orynqia original practice|user-supplied study text|original practice/i.test(String(source||''));
- data.forEach(item=>{
+ rows.forEach(item=>{
   if(!item.year)return;
   const year=Number(item.year),source=String(item.source_name||'').trim();
   counts[year]=(counts[year]||0)+1;
@@ -228,17 +223,15 @@ async function load(){
  $('results').innerHTML='';$('pagination').classList.add('hidden');
  const picked=selectedSubjects(),exam=$('exam').value,year=$('year').value;
  const term=$('search').value.trim();
- let q=db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,source_name',{count:'exact'}).eq('is_published',true).in('rights_status',rights).eq('verification_status','approved').eq('exam',exam).in('subject',picked).order('year',{ascending:false}).order('id',{ascending:true});
- if(year)q=q.eq('year',Number(year));
- if(term){
-  const safeTerm=term.replace(/[%,()_*\\]/g,' ').replace(/\s+/g,' ').trim();
-  if(safeTerm)q=q.or('question_text.ilike.%'+safeTerm+'%,topic.ilike.%'+safeTerm+'%');
- }
- const {data,error,count}=await q.range(page*pageSize,(page+1)*pageSize-1);
+ const safeTerm=term.replace(/[%,()_*\\\\]/g,' ').replace(/\\s+/g,' ').trim();
+ const {data,error}=await db.rpc('get_published_question_catalogue',{
+  p_exam:exam,p_subjects:picked,p_year:year?Number(year):null,
+  p_search:safeTerm||null,p_limit:pageSize,p_offset:page*pageSize
+ });
  if(requestId!==questionRequest)return;
- if(error){const detail=[error.code,error.message,error.details,error.hint].filter(Boolean).join(' — ');$('status').textContent='Question bank request failed'+(detail?': '+detail:'. Please try again.');$('count').textContent='';console.error('Question bank query:',error);return;}
- const records=(data||[]).map(x=>({...x,source_name:x.source_name||'ORYNQIA published question'}));
- total=Number(count||0);
+ if(error){const detail=[error.code,error.message,error.details,error.hint].filter(Boolean).join(' — ');$('status').textContent='Question bank request failed'+(detail?': '+detail:'. Please try again.');$('count').textContent='';console.error('Question bank RPC:',error);return;}
+ const records=(data?.records||[]).map(x=>({...x,source_name:x.source_name||'ORYNQIA published question'}));
+ total=Number(data?.total||0);
  let archiveMessage='';
  if(year&&Number(year)>=2010&&Number(year)<=2025){
   archiveMessage='The historical archive connector is currently restricted to administrators while redistribution rights are confirmed. Only verified, rights-cleared questions already published in ORYNQIA are shown here.';
