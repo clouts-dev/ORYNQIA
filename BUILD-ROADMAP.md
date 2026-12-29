@@ -766,3 +766,14 @@ Production security cannot guarantee that a website is impossible to hack. The t
 
 
 - **Safety correction after the audit:** the Wounds to Wings `study_materials` record has now been set to `published=false` while `rights_status=unverified` and `verification_status=unverified` remain. The 38.6 MB source file remains safely in private storage; no content was deleted. This prevents the catalogue from presenting an uncleared commercial PDF as published. It can be republished only after documented commercial reuse rights and academic review are recorded.
+
+
+## 2026-12-29 — Wallet rebuild and security review
+
+- Replaced the retired `wallet-site/index.html` placeholder with a responsive authenticated read-only wallet overview. It reads only the signed-in user's `wallet_accounts` and `wallet_transactions` records through owner-scoped RLS; it displays the balance, transaction history, loading/error states and central ORYNQIA ONE sign-in handoff.
+- Deposits, withdrawals and transfers remain paused. The `initialize-wallet-funding` and `verify-wallet-funding` Edge Functions currently return HTTP 410 (`WALLET_DISCONTINUED`) and were deliberately not re-enabled.
+- Added proxied Cloudflare DNS for `wallet.orynqia.name.ng`, a Worker route, Worker root mapping to `/wallet-site/index.html`, and the wallet hostname to the central-auth allowed-origin list. These settings were re-read and confirmed.
+- Added the wallet to the Circles directory with a “Rebuilding” status. Render deployment for commit `95042332c16be69815646aa6942a730a355fc2de` is confirmed live; GitHub Pages is a separate workflow.
+- Wallet DB check: owner-only SELECT policies exist on `wallet_accounts` and `wallet_transactions`; authenticated users have no direct write policy. `credit_verified_wallet_funding` is executable only by `service_role`, not anon/authenticated. Four wallet-account rows and one wallet-transaction row existed at audit time; zero wallet transactions were verified.
+- Supabase security advisor currently reports 26 authenticated-executable SECURITY DEFINER functions, 12 RLS-enabled tables without policies, and leaked-password protection disabled. The four exposed `admin_*` functions inspected all check `private.is_admin()`. The 12 no-policy tables remain deny-by-default and should not receive blanket policies. Leaked-password protection remains pending because no Auth-settings mutation tool was available.
+- Live browser login and per-user wallet reads remain unverified; automated web fetch could not access the hostname after DNS/route setup. Do not enable stored-value, cash-out or transfer features until ledger/debit/refund/reconciliation controls, provider arrangements and Nigerian regulatory review are complete.
