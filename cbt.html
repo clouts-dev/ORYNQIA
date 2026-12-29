@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><script>(function(){try{var p=new URLSearchParams(location.hash.slice(1)),a=p.get('access_token'),r=p.get('refresh_token');if(a&&r){sessionStorage.setItem('orynqia_auth_handoff',JSON.stringify({access_token:a,refresh_token:r}));history.replaceState(null,document.title,location.pathname+location.search)}}catch(e){}})();</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Practise published JAMB, WAEC, NECO and other exam questions online with ORYNQIA CBT. Choose subjects and review answers and explanations where available.">
 <meta property="og:title" content="Online CBT Practice for JAMB, WAEC & NECO | ORYNQIA">
@@ -132,7 +132,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(24,184,200,.35)!i
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-async function acceptCentralSession(){const params=new URLSearchParams(location.hash.slice(1));const access=params.get('access_token'),refresh=params.get('refresh_token');if(!access||!refresh)return null;history.replaceState(null,document.title,location.pathname+location.search);const {data,error}=await db.auth.setSession({access_token:access,refresh_token:refresh});if(error)throw error;return data.session;}
+async function acceptCentralSession(){let payload=null;try{payload=JSON.parse(sessionStorage.getItem('orynqia_auth_handoff')||'null');sessionStorage.removeItem('orynqia_auth_handoff')}catch{}if(!payload){const params=new URLSearchParams(location.hash.slice(1));const access=params.get('access_token'),refresh=params.get('refresh_token');if(access&&refresh)payload={access_token:access,refresh_token:refresh}}if(!payload?.access_token||!payload?.refresh_token)return null;history.replaceState(null,document.title,location.pathname+location.search);const {data,error}=await db.auth.setSession(payload);if(error)throw error;return data.session;}
 
 const $=id=>document.getElementById(id);const initialExam=new URLSearchParams(location.search).get('exam');if(initialExam&&[...$('exam').options].some(o=>o.value===initialExam||o.textContent===initialExam))$('exam').value=initialExam;
 const streams={
