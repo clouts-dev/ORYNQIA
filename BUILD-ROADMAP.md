@@ -339,3 +339,12 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Added recent import-batch history so administrators can inspect imported/expected counts, source, rights label, status and review notes after successful or partial imports.
 - Expanded the question coverage dashboard with counts for approval backlog, missing explanations, missing source names, rights-evidence gaps, invalid answer keys and unpublished review backlog.
 - Imports remain unpublished by default. A successful CSV validation or a rights label is not a substitute for human answer verification or proof of reuse permission.
+
+
+## Student learning insights — 29 December 2026
+- Expanded `practice-history.html` with evidence-based learning insights derived from the signed-in student's own `practice_attempt_answers` records.
+- Added overall answer accuracy, number of recorded subjects, correct-answer count, subject-level accuracy bars, and a seven-day completed-practice consistency view.
+- Weak-subject guidance is shown only when answer records support it; fewer than three answers are explicitly treated as an early signal, not a reliable weakness.
+- The page clearly distinguishes score-only legacy attempts from attempts with detailed answer records. It does not invent topic-level insights because the current answer-history schema stores subject but not topic.
+- Confirmed RLS policies restrict attempt and answer reads to the authenticated owner. No student data is made public and no schema change was required.
+- Validation: the updated module script passed JavaScript syntax parsing. Live browser and student-account end-to-end validation remain pending.
