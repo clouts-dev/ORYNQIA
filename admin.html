@@ -305,20 +305,37 @@ async function review(table,id,value,field,key){const {data:row,error}=await db.
 
 async function loadPackageApprovals(){
  const root=$('packageApprovalQueue'),status=$('packageApprovalStatus');
+ status.textContent='Loading verified package approvals…';root.textContent='Loading…';
  const r=await db.from('payments').select('id,user_id,product_code,plan,amount_kobo,paystack_reference,verified_at,created_at,approval_status')
   .eq('status','success').eq('approval_required',true).eq('approval_status','pending')
   .order('verified_at',{ascending:false}).limit(100);
  if(r.error){status.textContent='Could not load approvals: '+r.error.message;root.textContent='';return}
  const rows=r.data||[];
- status.textContent=rows.length+' package payment(s) awaiting approval.';
- root.innerHTML=rows.length?rows.map(x=>'<article class="item" style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><b>'+esc(x.product_code)+' · '+esc(x.plan)+'</b><div class="muted">₦'+(Number(x.amount_kobo||0)/100).toLocaleString('en-NG')+' · Account '+esc(x.user_id.slice(0,8))+'…</div><div class="muted">Reference: '+esc(x.paystack_reference)+' · Verified: '+(x.verified_at?new Date(x.verified_at).toLocaleString('en-NG'):'—')+'</div></div><div class="actions"><button class="btn" data-package-decision="approved" data-payment="'+x.id+'">Approve access</button><button class="btn reject" data-package-decision="rejected" data-payment="'+x.id+'">Reject</button></div></article>').join(''):'<p class="empty">No paid packages are waiting for approval.</p>';
+ const userIds=[...new Set(rows.map(x=>x.user_id).filter(Boolean))];
+ let profilesById={};
+ if(userIds.length){
+  const profiles=await db.from('profiles').select('id,full_name,username').in('id',userIds);
+  if(!profiles.error)profilesById=Object.fromEntries((profiles.data||[]).map(p=>[p.id,p]));
+  else console.warn('Package approval profile lookup unavailable:',profiles.error.message);
+ }
+ status.textContent=rows.length+' verified package payment(s) awaiting approval.';
+ root.innerHTML=rows.length?rows.map(x=>{
+  const profile=profilesById[x.user_id]||{},name=profile.full_name||profile.username||'Account holder';
+  return '<article class="item" style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><b>'+esc(x.product_code)+' · '+esc(x.plan)+'</b><div class="muted">'+esc(name)+' · Account '+esc(x.user_id.slice(0,8))+'…</div><div class="muted">₦'+(Number(x.amount_kobo||0)/100).toLocaleString('en-NG')+' · Reference: '+esc(x.paystack_reference)+'</div><div class="muted">Verified: '+(x.verified_at?new Date(x.verified_at).toLocaleString('en-NG'):'—')+'</div></div><div class="actions"><button class="btn" data-package-decision="approved" data-payment="'+x.id+'">Approve access</button><button class="btn reject" data-package-decision="rejected" data-payment="'+x.id+'">Reject</button></div></article>';
+ }).join(''):'<p class="empty">No paid packages are waiting for approval.</p>';
  root.querySelectorAll('[data-package-decision]').forEach(b=>b.onclick=async()=>{
   const decision=b.dataset.packageDecision;
   if(!confirm((decision==='approved'?'Approve and unlock':'Reject and keep locked')+' this paid package?'))return;
-  b.disabled=true;status.textContent='Saving administrator decision…';
-  const result=await db.rpc('admin_review_package_payment',{p_payment_id:b.dataset.payment,p_decision:decision,p_note:decision==='approved'?'Approved in ORYNQIA Admin Control Centre':'Rejected in ORYNQIA Admin Control Centre'});
-  if(result.error){alert('Could not update package access: '+result.error.message);b.disabled=false;status.textContent='Approval update failed.';return}
-  await loadPackageApprovals();
+  const card=b.closest('article'),buttons=card?.querySelectorAll('button')||[];
+  buttons.forEach(button=>button.disabled=true);status.textContent='Saving administrator decision…';
+  try{
+   const result=await db.rpc('admin_review_package_payment',{p_payment_id:b.dataset.payment,p_decision:decision,p_note:decision==='approved'?'Approved in ORYNQIA Admin Control Centre':'Rejected in ORYNQIA Admin Control Centre'});
+   if(result.error)throw result.error;
+   await loadPackageApprovals();
+  }catch(error){
+   alert('Could not update package access: '+(error?.message||'Unexpected error'));
+   buttons.forEach(button=>button.disabled=false);status.textContent='Approval update failed. Please refresh and try again.';
+  }
  });
 }
 $('packageApprovalRefresh').addEventListener('click',()=>loadPackageApprovals().catch(e=>$('packageApprovalStatus').textContent=e.message));
