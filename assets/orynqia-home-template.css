@@ -54,13 +54,21 @@ body :where(.badge,.pill,.status){border-color:var(--oq-home-line)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 
-/* Global ORYNQIA header identity: supply the official mark when a page has text-only branding. */
-header .brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon))::before,
-header a.brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon))::before,
-.topbar .brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon))::before{
- content:"";display:inline-block;flex:0 0 30px;width:30px;height:30px;margin-right:8px;
- background:url("/favicon.svg") center/contain no-repeat;vertical-align:middle;
+/* Consistent ORYNQIA brand mark on text-only headers. */
+header a.brand:not(:has(img,svg))::before,
+header a.logo:not(:has(img,svg))::before,
+.topbar a.brand:not(:has(img,svg))::before,
+.top a.brand:not(:has(img,svg))::before,
+.nav a.brand:not(:has(img,svg))::before,
+header .brand:not(:has(img,svg))::before{
+ content:"";display:inline-block;flex:0 0 32px;width:32px;height:32px;
+ background:url("/orynqia-logo.svg") center/contain no-repeat;vertical-align:middle;
 }
-header .brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon)),
-header a.brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon)),
-.topbar .brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon)){display:inline-flex;align-items:center}
+header a.brand:not(:has(img,svg)),header a.logo:not(:has(img,svg)),
+.topbar a.brand:not(:has(img,svg)),.top a.brand:not(:has(img,svg)),
+.nav a.brand:not(:has(img,svg)){display:inline-flex;align-items:center;gap:8px}
+@media(max-width:600px){
+ header a.brand:not(:has(img,svg))::before,header a.logo:not(:has(img,svg))::before,
+ .topbar a.brand:not(:has(img,svg))::before,.top a.brand:not(:has(img,svg))::before,
+ .nav a.brand:not(:has(img,svg))::before{width:28px;height:28px;flex-basis:28px}
+}
