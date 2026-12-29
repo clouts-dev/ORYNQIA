@@ -173,8 +173,10 @@ const rewardMoney=n=>"₦"+Number(n||0).toLocaleString("en-NG",{minimumFractionD
  }catch(e){errorBox.textContent="Rewards information could not be loaded: "+(e.message||"Please refresh and try again.");}
 })();
 </script><script type="module">
-import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const checkoutDb=createClient("https://mekiuquhbnorwigijsqa.supabase.co","sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+async function loadSupabaseSDK(){const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm','https://esm.sh/@supabase/supabase-js@2'];let lastError;for(const source of sources){let timer;try{const sdk=await Promise.race([import(source),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Account service library timed out.')),12000)})]);clearTimeout(timer);if(typeof sdk.createClient!=='function')throw new Error('Account service library unavailable.');return sdk}catch(error){clearTimeout(timer);lastError=error;console.warn('ORYNQIA account SDK source unavailable:',source,error?.message||error)}}throw lastError||new Error('Account service library unavailable.')}
+let sdk;try{sdk=await loadSupabaseSDK()}catch(error){console.error('ORYNQIA account SDK initialization failed:',error);const el=document.getElementById('clovenPlanStatus');if(el)el.textContent='Secure checkout is temporarily unavailable because the account service could not load. Refresh and try again.';document.querySelectorAll('[data-cloven-plan]').forEach(b=>b.disabled=true);}
+if(sdk){const checkoutDb=sdk.createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}});
+
 const status=document.getElementById("clovenPlanStatus");
 document.querySelectorAll("[data-cloven-plan]").forEach(button=>button.addEventListener("click",async()=>{
  const buttons=[...document.querySelectorAll("[data-cloven-plan]")],plan=button.dataset.clovenPlan,label=button.textContent;
@@ -187,6 +189,7 @@ document.querySelectorAll("[data-cloven-plan]").forEach(button=>button.addEventL
   location.assign(data.authorization_url);
  }catch(error){if(status)status.textContent=error.message||"Unable to start checkout. Please try again.";buttons.forEach(b=>{b.disabled=false;b.textContent=b.dataset.clovenPlan==="cloven_basic"?"Subscribe Basic":b.dataset.clovenPlan==="cloven_plus"?"Subscribe Plus":"Subscribe Max";});}
 }));
+}
 </script></main>
 <footer><div class="wrap">CLOVEN AI by ORYNQIA · <a href="https://clovenai-dashboard.orynqia.name.ng/">Return to your CLOVEN AI dashboard</a></div></footer>
 </body></html>
