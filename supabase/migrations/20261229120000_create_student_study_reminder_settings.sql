@@ -27,4 +27,5 @@ create policy "Students can update own study reminder settings"
 create policy "Students can delete own study reminder settings"
   on public.student_study_reminder_settings for delete to authenticated
   using ((select auth.uid()) = user_id);
-grant select, insert, update, delete on public.student_study_reminder_settings to authenticated;
+revoke all on table public.student_study_reminder_settings from anon, public;
+grant select, insert, update, delete on table public.student_study_reminder_settings to authenticated;
