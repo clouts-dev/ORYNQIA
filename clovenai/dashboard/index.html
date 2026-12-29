@@ -799,6 +799,7 @@ renderSavedExplanations();
 function addBubble(role,text){const el=document.createElement('div');el.style.cssText='padding:14px 16px;border:1px solid #294477;border-radius:14px;line-height:1.75;font-size:.88rem;'+(role==='user'?'background:#173b7a;color:#fff;margin-left:12%;white-space:pre-wrap':'background:#0b2052;color:#f4f7ff;margin-right:12%');if(role==='assistant'){el.className='assistant-message';el.innerHTML=md.render(String(text||''));const save=document.createElement('button');save.type='button';save.className='composer-tool';save.textContent='☆ Save explanation';save.style.marginTop='12px';save.addEventListener('click',()=>{const key='cloven-saved-'+(session?.user?.id||'guest');const items=JSON.parse(localStorage.getItem(key)||'[]');items.unshift({text:String(text||''),savedAt:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(items.slice(0,100)));save.textContent='✓ Saved';renderSavedExplanations();});el.appendChild(save);}else{el.textContent=String(text||'');}chatLog.appendChild(el);el.scrollIntoView({behavior:'smooth',block:'nearest'});return el;} 
 function addAssessment(quiz){
  if(!quiz||!Array.isArray(quiz.questions)||!quiz.questions.length)return;
+ const attemptStartedAt=Date.now();
  const card=document.createElement('section');card.className='cloven-assessment';
  const head=document.createElement('div');head.className='assessment-head';
  const heading=document.createElement('strong');heading.textContent=quiz.title||'Practice assessment';
@@ -828,7 +829,7 @@ function addAssessment(quiz){
  const actions=document.createElement('div');actions.className='assessment-actions';
  const submit=document.createElement('button');submit.type='button';submit.className='assessment-submit';submit.textContent='Submit answers';
  const result=document.createElement('strong');result.className='assessment-result';result.hidden=true;
- submit.addEventListener('click',()=>{
+ submit.addEventListener('click',async()=>{
   const answered=selections.filter(v=>v!==null).length;
   if(answered!==quiz.questions.length){status.textContent='Please answer all '+quiz.questions.length+' questions first. '+answered+' answered.';return;}
   let score=0;
@@ -836,6 +837,18 @@ function addAssessment(quiz){
   result.hidden=false;result.textContent='Your score: '+score+' / '+quiz.questions.length+' ('+Math.round(score/quiz.questions.length*100)+'%)';submit.disabled=true;submit.textContent='Assessment completed';
   function optionsFor(i){return form.children[i].querySelectorAll('input[type=radio]');}
   form.querySelectorAll('input').forEach(input=>input.disabled=true);
+  const saveStatus=document.createElement('span');saveStatus.className='assessment-save-status';saveStatus.style.cssText='display:block;margin-top:7px;font-size:12px;color:#66758a';saveStatus.textContent='Saving your progress…';result.insertAdjacentElement('afterend',saveStatus);
+  if(session?.user?.id){
+   const completedAt=new Date();
+   const {error:saveError}=await sb.from('practice_attempts').insert({
+    user_id:session.user.id,exam:'CLOVEN AI',subject:'AI-generated practice',score,total:quiz.questions.length,
+    practice_mode:'ai_quiz',started_at:new Date(attemptStartedAt).toISOString(),completed_at:completedAt.toISOString(),
+    duration_seconds:Math.max(0,Math.round((Date.now()-attemptStartedAt)/1000)),
+    client_attempt_id:crypto.randomUUID(),settings:{source:'cloven_ai_generated',title:String(quiz.title||'Practice assessment').slice(0,120),mode:activeMode}
+   });
+   if(saveError){console.error('[CLOVEN AI] Could not save quiz result:',saveError);saveStatus.textContent='Progress could not be saved. Your score is shown above.';saveStatus.style.color='#a65b36';}
+   else{saveStatus.textContent='✓ Progress saved to your learning history.';saveStatus.style.color='#16845b';}
+  }else{saveStatus.textContent='Sign in to save your progress.';}
  });
  actions.append(submit,result);card.append(actions);chatLog.append(card);card.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -1006,14 +1019,18 @@ async function loadMembershipStatus(){
     const now=new Date().toISOString();
     const {data:entitlement,error}=await sb.from('product_entitlements')
       .select('plan_code,plan_name,monthly_message_limit,starts_at,ends_at,features')
+      .eq('user_id',session.user.id)
       .eq('product_code','cloven_ai').eq('status','active').eq('approval_status','approved')
-      .lte('starts_at',now).gt('ends_at',now)
+      .or('starts_at.is.null,starts_at.lte.'+now)
+      .or('ends_at.is.null,ends_at.gt.'+now)
       .order('starts_at',{ascending:false}).limit(1).maybeSingle();
     if(error)throw error;
     const {data:pending,error:pendingError}=await sb.from('product_entitlements')
       .select('plan_code,plan_name,ends_at')
+      .eq('user_id',session.user.id)
       .eq('product_code','cloven_ai').eq('status','pending').eq('approval_status','pending')
-      .gt('ends_at',now).order('created_at',{ascending:false}).limit(1).maybeSingle();
+      .or('ends_at.is.null,ends_at.gt.'+now)
+      .order('created_at',{ascending:false}).limit(1).maybeSingle();
     if(pendingError)throw pendingError;
     const {data:subscriptions,error:subscriptionError}=await sb.from('subscriptions')
       .select('plan_code,plan_name,status,starts_at,ends_at,approval_required,approval_status')
@@ -1041,7 +1058,15 @@ async function loadMembershipStatus(){
           : approvalPending
             ? 'Your payment for '+pending.plan_name+' was verified. Paid access is locked until an administrator approves it; your free 30-message allowance remains available.'
             : 'Your free plan includes 30 AI messages each month. Upgrade for more messages and advanced study tools.';
-      notice.innerHTML='<b style="display:block;color:#ffe29a;margin-bottom:3px">CLOVEN AI '+(paid?label:approvalPending?'Payment verified — approval pending':'Free plan')+'</b><span>'+planText+' '+remaining.toLocaleString()+' messages remain this month.</span><div id="clovenPlanStatus" class="pricing-note" role="status" aria-live="polite"></div>';
+      notice.replaceChildren();
+      const noticeHeading=document.createElement('b');
+      noticeHeading.style.cssText='display:block;color:#ffe29a;margin-bottom:3px';
+      noticeHeading.textContent='CLOVEN AI '+(paid?label:approvalPending?'Payment verified — approval pending':'Free plan');
+      const noticeText=document.createElement('span');
+      noticeText.textContent=planText+' '+remaining.toLocaleString()+' messages remain this month.';
+      const planStatus=document.createElement('div');
+      planStatus.id='clovenPlanStatus';planStatus.className='pricing-note';planStatus.setAttribute('role','status');planStatus.setAttribute('aria-live','polite');
+      notice.append(noticeHeading,noticeText,planStatus);
       const offers=document.createElement('div');offers.id='clovenPlanOffers';offers.style.cssText='display:grid;gap:9px;margin-top:12px';
       const intro=document.createElement('b');intro.textContent=paid?'Change or upgrade your CLOVEN AI plan':'Upgrade your free plan';intro.style.cssText='font-size:12px;color:#e9e8ff';offers.appendChild(intro);
       const grid=document.createElement('div');grid.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
