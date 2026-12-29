@@ -28,4 +28,5 @@ $('profileForm').addEventListener('submit',e=>{e.preventDefault();profile={insti
 function drawEvents(){events.sort((a,b)=>a.date.localeCompare(b.date));$('eventList').innerHTML=events.length?events.map((x,i)=>'<article class="event"><div><b>'+esc(x.title)+'</b><p>'+esc(x.date)+' · '+esc(x.place||'Venue not added')+'</p></div><button type="button" data-remove="'+i+'">Remove</button></article>').join(''):'<div class="note">No personal reminders saved yet.</div>';$('eventList').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{events.splice(Number(b.dataset.remove),1);localStorage.setItem(EVENTS,JSON.stringify(events));drawEvents()})}
 $('eventForm').addEventListener('submit',e=>{e.preventDefault();events.push({title:$('eventTitle').value.trim(),date:$('eventDate').value,place:$('eventPlace').value.trim()});localStorage.setItem(EVENTS,JSON.stringify(events));e.target.reset();drawEvents()});
 $('serviceSearch').addEventListener('input',()=>{const q=$('serviceSearch').value.toLowerCase().trim();document.querySelectorAll('#services [data-terms]').forEach(card=>card.hidden=!!q&&!((card.textContent+' '+card.dataset.terms).toLowerCase().includes(q)))});drawEvents();
-</script></body></html>
+</script><script src="https://orynqia.name.ng/assets/orynqia-experience.js" defer></script>
+</body></html>
