@@ -777,3 +777,11 @@ Production security cannot guarantee that a website is impossible to hack. The t
 - Wallet DB check: owner-only SELECT policies exist on `wallet_accounts` and `wallet_transactions`; authenticated users have no direct write policy. `credit_verified_wallet_funding` is executable only by `service_role`, not anon/authenticated. Four wallet-account rows and one wallet-transaction row existed at audit time; zero wallet transactions were verified.
 - Supabase security advisor currently reports 26 authenticated-executable SECURITY DEFINER functions, 12 RLS-enabled tables without policies, and leaked-password protection disabled. The four exposed `admin_*` functions inspected all check `private.is_admin()`. The 12 no-policy tables remain deny-by-default and should not receive blanket policies. Leaked-password protection remains pending because no Auth-settings mutation tool was available.
 - Live browser login and per-user wallet reads remain unverified; automated web fetch could not access the hostname after DNS/route setup. Do not enable stored-value, cash-out or transfer features until ledger/debit/refund/reconciliation controls, provider arrangements and Nigerian regulatory review are complete.
+
+
+## Full financial wallet direction — Option B (29 December 2026)
+
+- Product direction selected: partner-led Nigerian financial wallet. ORYNQIA is the customer interface/technology orchestrator; a CBN-authorised MMO must be the regulated issuer/custodian of customer funds under an approved contract. PSSP/switching gateway access alone is not sufficient to hold customer funds.
+- Production deposits, withdrawals, transfers and stored-value money movement remain disabled pending legal review, verified partner licence/scope, contract, sandbox integration, compliance/security testing, partner certification and written go-live approval.
+- Architecture and delivery gates: `docs/WALLET-FINANCIAL-PARTNER-ARCHITECTURE.md`.
+- No production database schema or money-moving endpoint was changed as part of this design decision.
