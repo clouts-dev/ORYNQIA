@@ -68,7 +68,9 @@ if(params.get('view')==='dashboard'){
 const supabaseUrl='https://mekiuquhbnorwigijsqa.supabase.co';
 const supabaseKey='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1la2l1cXVoYm5vcndpZ2lqc3FhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODM4NDAsImV4cCI6MjExMzI1OTg0MH0.uUconxsaHy7cOiaz65AmBRKjFM5TCHt22XsLHoqjuVc';
 try{
- const sdk=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+ const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm','https://esm.sh/@supabase/supabase-js@2'];let sdk,lastError;
+ for(const source of sources){let timer;try{sdk=await Promise.race([import(source),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Account service library timed out.')),12000)})]);clearTimeout(timer);if(typeof sdk.createClient!=='function')throw new Error('Account service library unavailable.');break}catch(error){clearTimeout(timer);lastError=error;console.warn('ORYNQIA account SDK source unavailable:',source,error?.message||error)}}
+ if(!sdk)throw lastError||new Error('Account service library unavailable.');
  const client=sdk.createClient(supabaseUrl,supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const {data:{session}}=await client.auth.getSession();
  if(params.get('view')==='dashboard'){
