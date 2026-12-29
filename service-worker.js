@@ -3,14 +3,13 @@
  * Network-first navigation and assets keep deployed fixes from getting stuck
  * behind an old cache; cached copies remain available when the device is offline.
  */
-const CACHE_NAME='orynqia-shell-v24';
+const CACHE_NAME='orynqia-shell-v25';
 const SHELL=[
  '/',
  '/index.html',
  '/offline.html',
  '/auth.html',
- '/account.html',
- '/dashboard.html',
+
  '/learn.html',
  '/tutor-dashboard.html',
  '/live-room.html',
@@ -19,7 +18,6 @@ const SHELL=[
  '/services/shop.html',
  '/opportunities.html',
  '/delivery-tracking.html',
- '/ecosystem-dashboard.html',
  '/circles.html',
  '/games.html',
  '/live-classes.html',
@@ -85,8 +83,15 @@ self.addEventListener('fetch',event=>{
   return;
  }
 
- // Only cache the public application shell and static same-origin assets.
+ // Never cache authenticated, transactional, or query-specific navigations.
+ // These pages may render account, payment, profile, or membership information.
  if(request.mode==='navigate'){
+  const privatePath=/^\\/(?:account|dashboard|ecosystem-dashboard|payment-history|payment-receipt|payment-success|payment-return|admin)(?:\\.html|\\/|$)/i.test(url.pathname)
+    || url.pathname.startsWith('/services/pay');
+  if(privatePath||url.search){
+   event.respondWith(fetch(request,{cache:'no-store'}).catch(()=>fetch('/offline.html',{cache:'no-store'}).catch(()=>Response.error())));
+   return;
+  }
   event.respondWith((async()=>{
    try{return await networkFirst(request,url.pathname);}
    catch(error){
