@@ -376,3 +376,14 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Saved targets use the signed-in user's `student_study_goals` row and are loaded from Supabase on sign-in. The browser client uses the publishable key and authenticated RLS policies only.
 - Created `public.student_study_goals` with bounded target values, a user-owned primary key, RLS enabled, and four owner-only SELECT/INSERT/UPDATE/DELETE policies. Added the matching source migration at `supabase/migrations/20261229094500_create_student_study_goals.sql`.
 - Verified the database table, RLS state, and policies. Live browser testing with a real student account, cross-device target sync, and mobile visual testing remain pending.
+
+
+### Revision streaks and achievement milestones — 29 December 2026
+- Added a Study Plan revision-streak panel that combines two explicit evidence sources: timetable sessions marked completed and CBT attempts with a non-null `completed_at` timestamp.
+- A calendar day counts once when either source has qualifying activity. Planned or unfinished timetable sessions and incomplete CBT attempts do not count.
+- Added current streak, longest streak and total active-day metrics, using the student's device-local calendar day for CBT timestamps and date-only timetable dates for study sessions.
+- Added a seven-day activity view showing completed study sessions and completed CBT attempts separately.
+- Added derived milestones for first activity day, 3/7/14/30-day streaks, five completed study sessions and five completed CBT attempts. Milestones are calculated from actual records and are not stored as claims or paid rewards.
+- No database schema change was required. CBT attempt reads are scoped to the signed-in user's own rows and continue to rely on the existing RLS policies; timetable activity comes from the account-synchronised study plan.
+- Current database audit at implementation: 5 practice-attempt rows, 0 with a completed timestamp, and 0 study-plan rows. The panel therefore starts with an honest empty state until students record qualifying activity.
+- Validation still required: GitHub Actions on this commit, Render deployment confirmation, and real signed-in browser testing of CBT completion, study completion, timezone boundaries, and mobile layout.
