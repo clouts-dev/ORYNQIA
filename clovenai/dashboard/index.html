@@ -602,6 +602,14 @@ if (!session) {
   ]);
   session = result?.data?.session || null;
 }
+const logoutCookie=document.cookie.match(/(?:^|; )orynqia_logout_at=([^;]*)/);
+const logoutMarker=logoutCookie?Number(decodeURIComponent(logoutCookie[1])):0;
+if(session&&logoutMarker){
+ try{
+  const payload=JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+  if(Number(payload.iat||0)<logoutMarker){await sb.auth.signOut({scope:'local'});session=null;}
+ }catch(error){console.warn('[CLOVEN AI] Could not validate the shared sign-out marker:',error?.message||error);}
+}
 // Keep plan, allowance and expiry information visible as soon as the workspace opens.
 async function refreshClovenPlanStatus(){
  const badge=document.getElementById('membershipStatus');
