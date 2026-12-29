@@ -3,28 +3,131 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08152d">
+<meta name="description" content="Manage your ORYNQIA platform wallet, view your available balance and review wallet activity.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>ORYNQIA Wallet — Retired</title>
+<title>ORYNQIA Wallet</title>
+<link rel="icon" href="https://orynqia.name.ng/favicon.svg">
 <style>
-:root{color-scheme:light dark;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#0b1220;color:#e8eef9}
-main{width:min(100%,560px);padding:36px;border:1px solid #26354b;border-radius:24px;background:#111c2e;box-shadow:0 24px 80px #0005}
-h1{margin:0 0 12px;font-size:clamp(1.6rem,5vw,2.2rem)}p{color:#b8c5d8;line-height:1.7}
-nav{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}a{display:inline-block;padding:12px 16px;border-radius:12px;background:#2563eb;color:white;text-decoration:none;font-weight:650}a.secondary{background:#26354b;color:#e8eef9}
-small{display:block;margin-top:24px;color:#8495ad}
+:root{color-scheme:dark;--navy:#08152d;--panel:#10213e;--panel2:#142947;--line:#263d5e;--blue:#3678e8;--teal:#28b7a7;--gold:#e7c778;--text:#f4f7fc;--muted:#9aacc5;--red:#f08b8b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#183b66 0,transparent 34%),linear-gradient(150deg,#071329,#0b1b34 58%,#0c2340);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+a{color:#a9caff;text-decoration:none}a:hover{color:#fff}.shell{max-width:1180px;margin:auto;padding:26px 24px 54px}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:8px 0 28px;border-bottom:1px solid #ffffff18}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;font-weight:850;letter-spacing:.02em}.brand img{width:38px;height:38px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.18em;font-weight:700}
+.nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-size:13px;color:#c5d3e7}
+main{padding-top:34px}.eyebrow{color:#8cb8ff;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:850}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.1;letter-spacing:-.04em;margin:8px 0 12px}.intro{max-width:720px;color:#b3c3d9;margin:0 0 28px}
+.status{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #d5b76c55;background:#e7c77812;color:#f1d995;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.04em}
+.dot{width:7px;height:7px;border-radius:50%;background:#e7c778;box-shadow:0 0 0 4px #e7c77820}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.card{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#132847ed,#0e1f39ed);box-shadow:0 16px 45px #0002}.balance{padding:26px;position:relative;overflow:hidden;min-height:226px}.balance:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:1px solid #8db8ff20;right:-65px;top:-100px;box-shadow:0 0 0 28px #8db8ff08,0 0 0 58px #8db8ff05;pointer-events:none}
+.balance-label{color:#a8bbd3;font-size:13px}.amount{font-size:clamp(36px,6vw,54px);font-weight:850;letter-spacing:-.05em;margin:12px 0 7px}.balance-foot{color:#9db1cb;font-size:12px}.balance-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;position:relative;z-index:1}
+.info{padding:24px}.info h2{font-size:17px;margin:0 0 8px}.info p{color:var(--muted);font-size:13px;margin:0 0 16px}.info-list{display:grid;gap:12px}.info-row{display:flex;gap:10px;align-items:flex-start;color:#c9d7e9;font-size:12px}.check{color:#69d3bf;font-weight:900}
+.notice{margin:18px 0 24px;border:1px solid #d5b76c55;background:linear-gradient(100deg,#4a3b1b40,#162944a8);border-radius:14px;padding:15px 17px;color:#e5d7ad;font-size:12px}.notice strong{color:#f5e7b7}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 12px}.section-head h2{font-size:19px;margin:0}.muted{color:var(--muted);font-size:12px}
+.table-wrap{overflow:auto}.tx-table{width:100%;border-collapse:collapse;min-width:650px}.tx-table th{text-align:left;color:#8fa5c2;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:14px 16px;border-bottom:1px solid var(--line)}.tx-table td{padding:15px 16px;border-bottom:1px solid #ffffff0c;color:#d9e4f3;font-size:12px}.tx-table tr:last-child td{border-bottom:0}.ref{font-family:ui-monospace,monospace;color:#a9caff}.pill{display:inline-flex;padding:4px 8px;border-radius:99px;font-size:10px;font-weight:800;background:#ffffff10;color:#b9c7d9}.pill.verified{background:#1c9b7d22;color:#6fe0c1}.pill.pending{background:#d4a43a20;color:#f0cf7e}.pill.failed{background:#e05e5e20;color:#ff9b9b}
+.empty{padding:34px 18px;text-align:center;color:var(--muted);font-size:13px}.empty b{display:block;color:#e5edf8;font-size:14px;margin-bottom:5px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:10px 14px;font-weight:800;font-size:12px;border:1px solid #45658e;background:#1a3559;color:#edf5ff}.btn.primary{background:linear-gradient(110deg,#3678e8,#2360bd);border-color:#3678e8}.btn:hover{filter:brightness(1.12)}
+.loading{color:#a8bbd3}.error{color:#ffaaaa}.hidden{display:none!important}
+footer{padding:28px 0 0;color:#7f94b0;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:760px){.shell{padding:18px 15px 40px}.grid{grid-template-columns:1fr}.nav{gap:10px}.balance{min-height:200px}.section-head{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
+<div class="shell">
+<header>
+<a class="brand" href="https://orynqia.name.ng/"><img src="https://orynqia.name.ng/favicon.svg" alt=""><span>ORYNQIA<small>WALLET & PAYMENTS</small></span></a>
+<nav class="nav" aria-label="Main navigation"><a href="https://orynqia.name.ng/">Home</a><a href="https://orynqia.name.ng/account.html">My account</a><a href="https://orynqia.name.ng/ecosystem.html">Ecosystem</a><a href="https://one.orynqia.name.ng/auth.html?mode=logout">Log out</a></nav>
+</header>
 <main>
-<h1>ORYNQIA Wallet has been retired</h1>
-<p>This legacy wallet page is no longer part of ORYNQIA sign-in, account access, or study services. No authentication tokens or return links are processed here.</p>
-<nav>
-<a href="https://one.orynqia.name.ng/auth.html?mode=login">Open ORYNQIA ONE</a>
-<a class="secondary" href="https://orynqia.name.ng/question-bank.html">Continue to Question Bank</a>
-</nav>
-<small>For your security, do not share URLs containing access or refresh tokens.</small>
+<div class="eyebrow">Your ORYNQIA financial workspace</div>
+<h1>Wallet overview</h1>
+<p class="intro">View your ORYNQIA wallet account, current recorded balance and transaction activity from one place. Your wallet uses the same ORYNQIA ONE identity as the rest of the platform.</p>
+<div class="status"><span class="dot"></span><span id="wallet-status">Checking account status</span></div>
+<div class="grid" style="margin-top:18px">
+<section class="card balance" aria-labelledby="balance-title">
+<div class="balance-label" id="balance-title">Available recorded balance</div>
+<div class="amount" id="balance">₦—</div>
+<div class="balance-foot" id="balance-caption">Sign in to load your wallet account.</div>
+<div class="balance-meta"><span class="muted" id="updated-at">Balance updated: —</span><div class="actions"><a class="btn" href="https://orynqia.name.ng/pricing.html">View plans</a></div></div>
+</section>
+<aside class="card info">
+<h2>How your wallet connects</h2>
+<p>ORYNQIA ONE provides your identity. Each connected service requests access through its own approved payment and entitlement flow.</p>
+<div class="info-list">
+<div class="info-row"><span class="check">✓</span><span>One central account across ORYNQIA services.</span></div>
+<div class="info-row"><span class="check">✓</span><span>Wallet records are private to your signed-in account.</span></div>
+<div class="info-row"><span class="check">✓</span><span>Payments must be verified by the server before an account balance changes.</span></div>
+</div>
+</aside>
+</div>
+<div class="notice"><strong>Funding and transfers are currently paused.</strong> We are rebuilding the wallet's financial controls and service-payment integration. This page does not accept deposits, initiate withdrawals or move money. Do not send funds to anyone claiming to top up this wallet.</div>
+<div id="signin" class="card empty hidden"><b>Sign in to view your wallet</b>Your balance and transaction history are only available to you.<p style="margin:14px 0 0"><a class="btn primary" id="signin-link" href="https://one.orynqia.name.ng/auth.html?mode=login">Sign in with ORYNQIA ONE</a></p></div>
+<div id="wallet-error" class="card empty error hidden" role="alert"></div>
+<div class="section-head"><h2>Recent transactions</h2><span class="muted" id="tx-count">Your latest wallet activity</span></div>
+<section class="card table-wrap">
+<table class="tx-table">
+<thead><tr><th>Reference</th><th>Description</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+<tbody id="tx-body"><tr><td colspan="5" class="empty loading">Loading your wallet activity…</td></tr></tbody>
+</table>
+</section>
 </main>
+<footer><span>© <span id="year"></span> ORYNQIA. All rights reserved.</span><span><a href="https://orynqia.name.ng/privacy.html">Privacy</a> · <a href="https://orynqia.name.ng/terms.html">Terms</a> · <a href="https://orynqia.name.ng/support">Support</a></span></footer>
+</div>
+<script type="module">
+const PROJECT_URL='https://mekiuquhbnorwigijsqa.supabase.co';
+const PUBLISHABLE_KEY='sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF';
+const money=kobo=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2}).format((Number(kobo)||0)/100);
+const el=id=>document.getElementById(id);
+el('year').textContent=new Date().getFullYear();
+const returnUrl=location.origin+location.pathname;
+el('signin-link').href='https://one.orynqia.name.ng/auth.html?mode=login&return='+encodeURIComponent(returnUrl);
+function showError(message){el('wallet-error').textContent=message;el('wallet-error').classList.remove('hidden')}
+function showTransactions(rows){
+ const body=el('tx-body');el('tx-count').textContent=rows.length+' transaction'+(rows.length===1?'':'s');
+ if(!rows.length){body.innerHTML='<tr><td colspan="5" class="empty"><b>No wallet transactions yet</b>When wallet activity is available, your records will appear here.</td></tr>';return}
+ body.innerHTML=rows.map(row=>{
+  const status=String(row.status||'unknown').toLowerCase();
+  const cls=status==='verified'?'verified':status==='pending'?'pending':'failed';
+  const date=row.created_at?new Date(row.created_at).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'}):'—';
+  const purpose=String(row.purpose||'Wallet activity').replace(/[<>]/g,'');
+  const ref=String(row.reference||'—').replace(/[<>]/g,'');
+  return '<tr><td class="ref">'+ref+'</td><td>'+purpose+'</td><td>'+date+'</td><td>'+money(row.amount_kobo)+'</td><td><span class="pill '+cls+'">'+status+'</span></td></tr>';
+ }).join('');
+}
+async function start(){
+ try{
+  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  const sb=createClient(PROJECT_URL,PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data:{session},error:authError}=await sb.auth.getSession();
+  if(authError)throw authError;
+  if(!session){el('wallet-status').textContent='Sign-in required';el('signin').classList.remove('hidden');el('balance-caption').textContent='Your private wallet account will appear after sign-in.';el('tx-body').innerHTML='<tr><td colspan="5" class="empty">Sign in to view your transaction history.</td></tr>';return}
+  const userId=session.user.id;
+  const [accountResult,txResult]=await Promise.all([
+   sb.from('wallet_accounts').select('balance_kobo,activation_status,updated_at').eq('user_id',userId).maybeSingle(),
+   sb.from('wallet_transactions').select('reference,amount_kobo,currency,status,purpose,created_at,verified_at').eq('user_id',userId).order('created_at',{ascending:false}).limit(25)
+  ]);
+  if(accountResult.error)throw accountResult.error;
+  if(txResult.error)throw txResult.error;
+  const account=accountResult.data;
+  if(account){
+   el('balance').textContent=money(account.balance_kobo);
+   el('balance-caption').textContent=account.activation_status==='active'?'Wallet account active · NGN':'Wallet account status: '+(account.activation_status||'not activated');
+   el('wallet-status').textContent=account.activation_status==='active'?'Account record found':'Account requires activation';
+   el('updated-at').textContent='Balance updated: '+(account.updated_at?new Date(account.updated_at).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'}):'—');
+  }else{
+   el('balance').textContent='₦0.00';el('balance-caption').textContent='No wallet account has been activated for this user.';el('wallet-status').textContent='No wallet account yet';el('updated-at').textContent='Balance updated: —';
+  }
+  showTransactions(txResult.data||[]);
+ }catch(error){
+  console.error('Wallet load failed:',error);
+  el('wallet-status').textContent='Unable to load account';
+  el('tx-body').innerHTML='<tr><td colspan="5" class="empty">Wallet activity could not be loaded.</td></tr>';
+  showError('We could not load your wallet records. Please refresh or contact ORYNQIA Support. Your balance has not been changed.');
+ }
+}
+start();
+</script>
 <script src="https://orynqia.name.ng/assets/orynqia-experience.js" defer></script>
 </body>
 </html>
