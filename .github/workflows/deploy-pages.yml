@@ -69,8 +69,8 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from "node:fs";
           const html = fs.readFileSync("./admin.html", "utf8");
-          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-            .filter(match => !/\\bsrc=/i.test(match[1]) && !/\\btype=["'](?:application\\/ld\\+json|application\\/json|text\\/template)["']/i.test(match[1]))
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+            .filter(match => !/\bsrc=/i.test(match[1]) && !/\btype=["'](?:application\/ld\+json|application\/json|text\/template)["']/i.test(match[1]))
             .map(match => match[2]).filter(source => source.trim());
           if (!scripts.length) throw new Error("No inline admin scripts found.");
           scripts.forEach((source, index) => fs.writeFileSync("/tmp/orynqia-admin-inline-" + index + ".mjs", source));
