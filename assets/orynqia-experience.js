@@ -57,7 +57,8 @@ const css=`
 function initDashboardTheme(){
  // This is a dashboard-only preference. Never let it recolour public directories,
  // marketing pages, help articles, or standalone product landing pages.
- const dashboardPath=/(^|\\/)(admin|dashboard|student-dashboard|tutor-dashboard|vendor-dashboard|courier-dashboard|moderation|workspace)(\\.html)?$/i.test(location.pathname);
+ const dashboardFile=location.pathname.split('/').pop().toLowerCase();
+ const dashboardPath=/^(admin|dashboard|student-dashboard|tutor-dashboard|vendor-dashboard|courier-dashboard|moderation|workspace)(\.html)?$/.test(dashboardFile);
  if(!dashboardPath)return;
  // Pricing and public pages retain their own deliberately designed palettes.
  const themes=[
