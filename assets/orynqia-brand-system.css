@@ -22,3 +22,14 @@
 :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid rgba(22,167,158,.55);outline-offset:3px}
 @media(max-width:700px){.oq-container{width:min(100% - 24px,1200px)}.oq-nav{align-items:flex-start;flex-direction:column;padding-block:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
+/* Global ORYNQIA header identity: supply the official mark when a page has text-only branding. */
+header .brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon))::before,
+header a.brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon))::before,
+.topbar .brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon))::before{
+ content:"";display:inline-block;flex:0 0 30px;width:30px;height:30px;margin-right:8px;
+ background:url("/favicon.svg") center/contain no-repeat;vertical-align:middle;
+}
+header .brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon)),
+header a.brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon)),
+.topbar .brand:not(:has(img,svg,.logo,.brand-mark,.brandmark,.brand-icon)){display:inline-flex;align-items:center}
