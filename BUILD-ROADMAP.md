@@ -785,3 +785,10 @@ Production security cannot guarantee that a website is impossible to hack. The t
 - Production deposits, withdrawals, transfers and stored-value money movement remain disabled pending legal review, verified partner licence/scope, contract, sandbox integration, compliance/security testing, partner certification and written go-live approval.
 - Architecture and delivery gates: `docs/WALLET-FINANCIAL-PARTNER-ARCHITECTURE.md`.
 - No production database schema or money-moving endpoint was changed as part of this design decision.
+
+
+## ORYNQIA Wallet — partner outreach preparation (29 December 2026)
+- Added vendor-facing partnership proposal: `docs/WALLET-FINANCIAL-PARTNERSHIP-PROPOSAL.md`.
+- Added vendor-neutral technical/compliance RFP: `docs/WALLET-TECHNICAL-COMPLIANCE-RFP.md`.
+- Paystack Dedicated Virtual Accounts are being evaluated strictly as an inbound collection option, not as independent authorisation for ORYNQIA to issue stored-value wallets or hold customer funds. Paystack's current documentation says DVA availability requires an eligible registered business that has completed go-live; financial-services/general-services categories require customer validation and express consent, and default DVA assignment is limited to 1,000 accounts per business, subject to review. Confirm current eligibility, classification, limits, fees and settlement directly with Paystack before implementation.
+- No prospective partner has been contacted or selected. No live-money wallet functions are enabled. Next gate: legal/compliance review and provider responses, then sandbox-only technical design.
