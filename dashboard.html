@@ -422,9 +422,19 @@ async function init(){
  user=auth.data?.session?.user;if(!user){location.href='https://one.orynqia.name.ng/auth.html?mode=login&return=https%3A%2F%2Fstudents.orynqia.name.ng%2Fdashboard.html';return}
  const referralCode=new URLSearchParams(location.search).get('ref');if(referralCode){try{const linked=await timed(db.functions.invoke('attach-referral',{body:{referral_code:referralCode}}),'Applying referral code',7000);if(linked.error)console.warn('Referral attribution:',linked.error.message);else{const clean=new URL(location.href);clean.searchParams.delete('ref');history.replaceState({},'',clean.href)}}catch(e){console.warn('Referral attribution skipped:',e.message)}}
  const safeQuery=(promise,label)=>timed(promise,label,8000).catch(error=>({data:null,error}));
+ const loadAllPracticeAttempts=async()=>{
+  const all=[];
+  for(let from=0;;from+=500){
+   const {data,error}=await db.from('practice_attempts').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,from+499);
+   if(error)throw error;
+   const batch=data||[];all.push(...batch);
+   if(batch.length<500)break;
+  }
+  return {data:all,error:null};
+ };
  const [p,h,s,m,entitlement,roleCheck,allowance]=await Promise.all([
   safeQuery(db.from('profiles').select('*').eq('id',user.id).maybeSingle(),'Loading your profile'),
-  safeQuery(db.from('practice_attempts').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),'Loading practice history'),
+  safeQuery(loadAllPracticeAttempts(),'Loading complete practice history'),
   safeQuery(db.from('subscriptions').select('status,starts_at,ends_at,plan_name').eq('user_id',user.id).order('ends_at',{ascending:false}).limit(10),'Loading membership history'),
   safeQuery(db.from('study_materials').select('id,title,exam,subject,year,is_premium,file_path').eq('published',true).order('created_at',{ascending:false}).limit(50),'Loading study materials'),
   safeQuery(db.rpc('has_active_premium'),'Checking shared Premium entitlement'),
