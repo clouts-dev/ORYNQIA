@@ -3,7 +3,7 @@
  * Network-first navigation and assets keep deployed fixes from getting stuck
  * behind an old cache; cached copies remain available when the device is offline.
  */
-const CACHE_NAME='orynqia-shell-v27';
+const CACHE_NAME='orynqia-shell-v28';
 const SHELL=[
  '/',
  '/index.html',
@@ -85,7 +85,7 @@ self.addEventListener('fetch',event=>{
  // Never cache authenticated, transactional, or query-specific navigations.
  // These pages may render account, payment, profile, or membership information.
  if(request.mode==='navigate'){
-  const privatePaths=['/auth.html','/account.html','/dashboard.html','/ecosystem-dashboard.html','/payment-history.html','/payment-receipt.html','/payment-success.html','/payment-return.html','/wallet-return.html','/admin.html','/tutor-dashboard.html','/vendor-dashboard.html','/courier-dashboard.html','/atlas-dashboard.html','/ajoora-dashboard.html'];
+  const privatePaths=['/auth.html','/account.html','/dashboard.html','/ecosystem-dashboard.html','/payment-history.html','/payment-receipt.html','/payment-success.html','/payment-return.html','/wallet-return.html','/admin.html','/practice-history.html','/tutor-dashboard.html','/vendor-dashboard.html','/courier-dashboard.html','/atlas-dashboard.html','/ajoora-dashboard.html'];
   const privatePath=privatePaths.includes(url.pathname)||url.pathname.startsWith('/services/pay');
   if(privatePath||url.search){
    event.respondWith(fetch(request,{cache:'no-store'}).catch(()=>fetch('/offline.html',{cache:'no-store'}).catch(()=>Response.error())));
