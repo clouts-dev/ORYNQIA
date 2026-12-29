@@ -136,7 +136,7 @@ No production wallet, stored-value, custody, transfer or withdrawal feature will
 
 We invite your partnerships, product, compliance and engineering teams to a discovery meeting. Following mutual interest, we can exchange a detailed technical questionnaire, confirm the operating model and agree a sandbox evaluation plan.
 
-**Contact:** [ORYNQIA authorised representative]  
+**Contact:** [To be completed after CAC registration and appointment of authorised representative]  
 **Email:** [official ORYNQIA business email]  
 **Website:** https://orynqia.name.ng  
 **Wallet:** https://wallet.orynqia.name.ng  
