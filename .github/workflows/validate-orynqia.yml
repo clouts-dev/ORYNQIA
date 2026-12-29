@@ -38,7 +38,7 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           import { execFileSync } from 'node:child_process';
-          const files = ['auth.html','account.html','ecosystem-dashboard.html','payment-history.html','payment-return.html','payment-success.html','pricing.html','services/pay.html','clovenai/membership.html','circles.html'];
+          const files = ['auth.html','account.html','ecosystem-dashboard.html','payment-history.html','payment-return.html','payment-success.html','pricing.html','services/pay.html','clovenai/membership.html','circles.html','cbt.html','question-bank.html'];
           let checked = 0;
           for (const file of files) {
             const html = fs.readFileSync(file, 'utf8');
@@ -61,6 +61,19 @@ jobs:
           node --check ./service-worker.js
           node --check ./session-timeout.js
           node --check ./assets/orynqia-experience.js
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const cbt = fs.readFileSync('cbt.html','utf8');
+          for (const rpc of ['start_cbt_exam','submit_cbt_exam','sync_offline_cbt_attempt']) {
+            if (!cbt.includes(rpc)) throw new Error('CBT page is missing required secure RPC: ' + rpc);
+          }
+          const bank = fs.readFileSync('question-bank.html','utf8');
+          for (const rpc of ['get_published_question_years','get_published_question_catalogue']) {
+            if (!bank.includes(rpc)) throw new Error('Question bank is missing required safe RPC: ' + rpc);
+          }
+          if (bank.includes("db.from('exam_questions')")) throw new Error('Student question bank must not query the raw answer-key table.');
+          console.log('CBT integrity and safe question-bank checks passed.');
+          NODE
       - name: Verify central account resilience and payment key consistency
         run: |
           node --input-type=module <<'NODE'
