@@ -7,6 +7,8 @@ on:
     paths:
       - "blog/**"
       - "clovenai/**"
+      - "admin.html"
+      - "supabase/migrations/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
