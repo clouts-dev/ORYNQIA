@@ -142,6 +142,25 @@ function updateArchiveTitle(){
  document.title=[exam,subject,year,'Past Questions & Answers | ORYNQIA'].filter(Boolean).join(' ');
 }
 const rights=['licensed','permission_granted','original','public_domain'];
+let hasQuestionMembership=null;
+async function refreshQuestionMembership(){
+ const {data:{user},error:authError}=await db.auth.getUser();
+ if(authError)throw authError;
+ if(!user){hasQuestionMembership=false;return;}
+ const {data,error}=await db.rpc('has_active_question_membership');
+ if(error){console.warn('Membership entitlement check unavailable:',error);hasQuestionMembership=null;return;}
+ hasQuestionMembership=data===true;
+}
+function renderQuestionMembership(){
+ let banner=document.getElementById('questionMembershipBanner');
+ if(!banner){
+  banner=document.createElement('section');banner.id='questionMembershipBanner';
+  banner.style.cssText='margin:0 0 16px;padding:15px 18px;border:1px solid #29416d;border-radius:14px;background:linear-gradient(115deg,#0d1d3d,#10152d);color:#eaf2ff;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap';
+  const intro=document.querySelector('main .intro');if(intro)intro.insertAdjacentElement('afterend',banner);
+ }
+ const active=hasQuestionMembership===true,unknown=hasQuestionMembership===null;
+ banner.innerHTML='<div><div style="font-size:11px;font-weight:900;letter-spacing:.08em;color:#83baff;margin-bottom:5px">PAST-QUESTION MEMBERSHIP</div><strong style="display:block;color:#fff;font-size:15px">'+(active?'Membership access active':unknown?'Membership status unavailable':'Unlock more verified question sets')+'</strong><span style="display:block;color:#b9c9e7;font-size:13px;line-height:1.5;margin-top:4px">'+(active?'Your active Student, Premium, Pro or Annual plan can access eligible published premium questions.':unknown?'Sign in again or refresh to check your question-bank membership access.':'Student membership unlocks eligible premium question-bank content after payment verification and activation. Free access remains available for free published questions.')+'</span></div><a href="https://orynqia.name.ng/pricing.html" style="display:inline-block;padding:10px 14px;border-radius:9px;background:#176fff;color:#fff;font-size:12px;font-weight:900;white-space:nowrap">'+(active?'View membership':'View Student plans')+'</a>';
+}
 const streams={
  Science:['Use of English','Mathematics','Biology','Chemistry','Physics','Agricultural Science','Geography','Further Mathematics','Computer Studies'],
  Art:['Use of English','Literature-in-English','Government','Christian Religious Studies','Islamic Religious Studies','History','Geography','Civic Education','French'],
@@ -201,7 +220,7 @@ async function loadYears(){
 }
 async function load(){
  const requestId=++questionRequest;
- try{await acceptCentralSession();}catch(e){$('status').textContent='Sign-in session could not be restored: '+(e.message||'Please sign in again.');return;}
+ try{await acceptCentralSession();await refreshQuestionMembership();renderQuestionMembership();}catch(e){$('status').textContent='Sign-in or membership status could not be checked: '+(e.message||'Please sign in again.');return;}
  if(requestId!==questionRequest)return;
  if(!validSelection())return;
  updateArchiveUrl();updateArchiveTitle();
