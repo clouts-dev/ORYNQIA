@@ -90,5 +90,5 @@ function draw(){const box=document.getElementById('trackerList');box.innerHTML=i
 document.getElementById('trackForm').addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));if(v.url){try{const u=new URL(v.url);if(!['https:','http:'].includes(u.protocol))throw 0;v.url=u.href}catch{alert('Enter a valid http or https application link.');return}}items.unshift(v);items=items.slice(0,100);try{localStorage.setItem(KEY,JSON.stringify(items))}catch{alert('Your browser storage is full. Remove an old tracker entry and try again.');return}e.target.reset();draw()});
 let checks={};try{checks=JSON.parse(localStorage.getItem(CHECK)||'{}')}catch{}document.querySelectorAll('[data-check]').forEach(c=>{c.checked=!!checks[c.dataset.check];c.addEventListener('change',()=>{checks[c.dataset.check]=c.checked;try{localStorage.setItem(CHECK,JSON.stringify(checks))}catch{}})});draw();filterSources();
 </script>
-<script src="/assets/orynqia-experience.js" defer></script>
+<script src="/assets/orynqia-experience.js?v=20261229-brand-refresh" defer></script>
 </body></html>
