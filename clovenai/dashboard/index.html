@@ -602,6 +602,30 @@ if (!session) {
   ]);
   session = result?.data?.session || null;
 }
+// Keep plan, allowance and expiry information visible as soon as the workspace opens.
+async function refreshClovenPlanStatus(){
+ const badge=document.getElementById('membershipStatus');
+ const notice=document.getElementById('welcomeMembership');
+ if(!badge)return;
+ if(!session){badge.textContent='Sign in required';if(notice)notice.textContent='Sign in with your ORYNQIA account to check your CLOVEN AI membership.';return;}
+ badge.textContent='Checking membership…';
+ const {data,error}=await sb.rpc('get_my_cloven_plan_status');
+ if(error||!data){badge.textContent='Plan status unavailable';if(notice)notice.textContent='We could not verify your current plan. Your account remains available; please refresh shortly.';console.warn('[CLOVEN AI] Plan status lookup failed:',error?.message);return;}
+ const plan=String(data.plan_name||'CLOVEN Free');
+ const used=Number(data.messages_used||0),limit=Number(data.monthly_message_limit||30),remaining=Number(data.messages_remaining||0);
+ badge.textContent=plan+' · '+remaining.toLocaleString()+' of '+limit.toLocaleString()+' messages left';
+ const expiry=data.renews_or_expires_at?new Date(data.renews_or_expires_at):null;
+ let note=plan+' · '+used.toLocaleString()+' of '+limit.toLocaleString()+' monthly messages used.';
+ if(expiry&&!Number.isNaN(expiry.getTime())){
+  const days=Math.ceil((expiry.getTime()-Date.now())/86400000);
+  note+=' '+(days<=7?'Your membership expires soon: ':'Membership renews/expires: ')+expiry.toLocaleDateString();
+ }
+ if(remaining===0)note+=' You have reached this month’s message allowance.';
+ if(notice){notice.textContent=note;notice.setAttribute('role','status');}
+ badge.title=note;
+}
+refreshClovenPlanStatus();
+window.addEventListener('focus',refreshClovenPlanStatus);
 // Private CLOVEN AI notification centre. RLS limits each query and update to the signed-in owner.
 const clovenNotifyButton=document.getElementById('clovenNotifyButton');
 const clovenNotifyPanel=document.getElementById('clovenNotificationPanel');
