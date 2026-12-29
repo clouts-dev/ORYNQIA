@@ -348,3 +348,11 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - The page clearly distinguishes score-only legacy attempts from attempts with detailed answer records. It does not invent topic-level insights because the current answer-history schema stores subject but not topic.
 - Confirmed RLS policies restrict attempt and answer reads to the authenticated owner. No student data is made public and no schema change was required.
 - Validation: the updated module script passed JavaScript syntax parsing. Live browser and student-account end-to-end validation remain pending.
+
+## Adaptive subject revision recommendations — 29 December 2026
+- Added a revision-focus panel to the student study plan using the signed-in student's own `practice_attempt_answers` records.
+- Aggregates subject accuracy from saved answers and ranks lower-accuracy subjects first; no topic-level recommendations are fabricated because answer records do not contain a verified topic field.
+- Marks subjects with fewer than three answers as an early signal rather than a reliable weakness.
+- Students can add a suggested one-hour revision session directly to their existing timetable. Existing timetable entries and completion controls remain intact.
+- The timetable remains browser-local; this update does not claim cloud sync or introduce a duplicate schedule table. Revision recommendations read account-scoped answer rows through existing Supabase RLS.
+- No database schema or policy changes were required. JavaScript module syntax was checked before commit.
