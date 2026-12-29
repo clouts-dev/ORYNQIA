@@ -223,7 +223,7 @@ async function load(){
  $('results').innerHTML='';$('pagination').classList.add('hidden');
  const picked=selectedSubjects(),exam=$('exam').value,year=$('year').value;
  const term=$('search').value.trim();
- const safeTerm=term.replace(/[%,()_*\\\\]/g,' ').replace(/\\s+/g,' ').trim();
+ const safeTerm=term.replace(/[%,()_*\\]/g,' ').replace(/\s+/g,' ').trim();
  const {data,error}=await db.rpc('get_published_question_catalogue',{
   p_exam:exam,p_subjects:picked,p_year:year?Number(year):null,
   p_search:safeTerm||null,p_limit:pageSize,p_offset:page*pageSize
