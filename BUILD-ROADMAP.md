@@ -534,3 +534,19 @@ This section is the active cross-ecosystem delivery checklist. A source-code com
 Production security cannot guarantee that a website is impossible to hack. The target is layered controls, least privilege, safe defaults, monitoring, tested recovery and ongoing remediation.
 
 - Cloudflare HTTPS redirect is now enabled zone-wide; TLS 1.3 is also confirmed enabled.
+
+
+## Development continuation — 29 December 2026 (Combo workspace and Circles visual pass)
+
+### Source changes committed
+- Rebuilt `combo-site/index.html` as a full learning workspace rather than a bare two-card landing page. Added ORYNQIA logo/navigation, student study photography, separate AI-themed imagery, inline SVG service icons, separate entitlement/allowance panels, clear service actions, membership benefits and responsive layouts. Existing Supabase session, allowance RPC and CLOVEN entitlement query logic were preserved.
+- Corrected the Student Dashboard destination in the Combo UI to `https://students.orynqia.name.ng/dashboard.html`; CBT and CLOVEN AI destinations remain separate.
+- Refined `circles.html` to follow the main ORYNQIA brand: standard navy/blue/teal palette, white commercial navigation, consistent button contrast, responsive two-column editorial hero with photography and conventional directory cards. Existing search and category filtering JavaScript was preserved.
+- Combo source commit: `3ec47a97b3b5206cdd5bbce1a2a063c630948ce1`.
+- Circles source commit: `d607427c91cdd317815f550c74c4f245d21ffbe2`.
+
+### Not yet verified
+- These are GitHub source commits. Production deployments, live image loading, responsive visual appearance and real-account Combo membership reads have not yet been confirmed in a browser.
+- Combo API-key/authentication errors must be diagnosed from the actual production request and Supabase logs; this visual update does not claim to repair authentication or payment behaviour.
+- Stock photography is loaded from Unsplash image URLs; verify third-party image delivery and consider moving approved images into the project's own assets for long-term reliability.
+- No security setting was loosened. The security programme remains open: complete per-function SECURITY DEFINER review, RLS/grants/storage review, secret scanning, central token handoff replacement, leaked-password protection, MFA, host/DNS inventory, and end-to-end payment/auth tests.
