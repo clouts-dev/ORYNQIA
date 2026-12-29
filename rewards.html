@@ -85,9 +85,7 @@ async function init(){
  await acceptCentralSession(db);const {data:{session}}=await db.auth.getSession();
  if(!session){const login=new URL("https://one.orynqia.name.ng/auth.html");login.searchParams.set("mode","login");login.searchParams.set("return",location.href);location.href=login.href;return}
  user=session.user;
- const wallet=await db.from("wallet_accounts").select("activation_status,activated_at").eq("user_id",user.id).maybeSingle();
- if(wallet.error)throw wallet.error;
- // Wallet is currently a read-only preview. Referral participation must not depend on wallet activation or funding.
+ // Referral rewards are independent of wallet activation; the wallet currently remains a read-only preview.
  const codeRow=await db.from("referral_profiles").select("referral_code").eq("user_id",user.id).maybeSingle();
  if(codeRow.error)throw codeRow.error;
  let code=codeRow.data?.referral_code;
