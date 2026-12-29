@@ -524,7 +524,7 @@ document.getElementById('cookieManage')?.addEventListener('click',()=>{hideCooki
 <script id="oq-dashboard-controls">
 (()=>{const key='orynqia-dashboard-theme';const themes=[{name:'Anime Dream',bg:'#090b1e',primary:'#9b5cff',secondary:'#ff65b8',accent:'#35d6e8'},{name:'Ocean Glow',bg:'#071b2a',primary:'#087eae',secondary:'#21c7b7',accent:'#a5f3fc'},{name:'Sunset Pop',bg:'#24101f',primary:'#e34f85',secondary:'#ff9b54',accent:'#ffd166'},{name:'Light Candy',bg:'#f4f0ff',primary:'#7047d8',secondary:'#e34e9b',accent:'#168da5'}];
 let selected=themes.find(t=>t.name===localStorage.getItem(key))||themes[0];
-function apply(t){selected=t;const root=document.documentElement;root.style.setProperty('--oq-bg',t.bg);root.style.setProperty('--oq-primary',t.primary);root.style.setProperty('--oq-secondary',t.secondary);root.style.setProperty('--oq-accent',t.accent);root.dataset.oqTheme=t.name;document.body.classList.toggle('oq-light-theme',t.name==='Light Candy');document.querySelectorAll('[data-oq-theme-select]').forEach(s=>s.value=t.name);try{localStorage.setItem(key,t.name)}catch(e){}}
+function apply(t){selected=t;const root=document.documentElement;root.style.setProperty('--oq-bg',t.bg);root.style.setProperty('--oq-primary',t.primary);root.style.setProperty('--oq-secondary',t.secondary);root.style.setProperty('--oq-accent',t.accent);root.dataset.oqTheme=t.name;document.body.classList.toggle('oq-light-theme',t.name==='Light Candy');document.documentElement.classList.toggle('theme-light',t.name==='Light Candy');document.querySelectorAll('[data-oq-theme-select]').forEach(s=>s.value=t.name);try{localStorage.setItem(key,t.name)}catch(e){}}
 function addPreferences(){if(document.getElementById('oqProfilePreferences'))return;const options=themes.map(t=>'<option value="'+t.name+'">'+t.name+'</option>').join('');const html='<section class="oq-profile-preferences" id="oqProfilePreferences"><h3>Appearance & profile preferences</h3><p>Choose the look of your ORYNQIA workspace. Your selection is remembered across dashboards on this browser.</p><label for="oqThemeSelect">Dashboard theme</label><select id="oqThemeSelect" data-oq-theme-select>'+options+'</select></section>';const studentGrid=document.querySelector('#account .account-grid');if(studentGrid){studentGrid.insertAdjacentHTML('beforeend','<div class="account-card" style="grid-column:1/-1;border:0!important;padding:0!important;background:transparent!important;box-shadow:none!important">'+html+'</div>');}else if(document.getElementById('account')){if(!window.oqProfilePrefsObserver){window.oqProfilePrefsObserver=new MutationObserver(()=>{const grid=document.querySelector('#account .account-grid');if(grid){grid.insertAdjacentHTML('beforeend','<div class="account-card" style="grid-column:1/-1;border:0!important;padding:0!important;background:transparent!important;box-shadow:none!important">'+html+'</div>');document.getElementById('oqThemeSelect')?.addEventListener('change',e=>apply(themes.find(t=>t.name===e.target.value)||themes[0]));window.oqProfilePrefsObserver.disconnect();window.oqProfilePrefsObserver=null;}});window.oqProfilePrefsObserver.observe(document.getElementById('account'),{childList:true,subtree:true});}}else{const main=document.querySelector('main');if(main)main.insertAdjacentHTML('beforeend',html);else document.body.insertAdjacentHTML('beforeend',html)}document.getElementById('oqThemeSelect')?.addEventListener('change',e=>apply(themes.find(t=>t.name===e.target.value)||themes[0]));}
 function addAnnouncement(){
 if(document.getElementById('oqWhatsAppGuide'))return;
@@ -537,4 +537,39 @@ function init(){addAnnouncement();addPreferences();addNotifications();apply(sele
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script><script type="module" src="/session-timeout.js"></script>
+
+<style id="orynqia-student-light-theme-final">
+/* Light Candy is a real light theme: target the dashboard's actual layout classes. */
+html.theme-light body,html.theme-light main{background:#f4f1fb!important;background-image:none!important;color:#24324a!important}
+html.theme-light .top{background:#fff!important;color:#183451!important;border-bottom:1px solid #dce5ee!important;box-shadow:0 5px 18px rgba(25,48,75,.09)!important}
+html.theme-light .top .brand,html.theme-light .top .shell-actions a,html.theme-light .top .shell-actions .nav-action{color:#244766!important;opacity:1!important;text-shadow:none!important;background:#f5f8fc!important;border:1px solid #e1e8f0!important}
+html.theme-light .top .shell-actions .logout{background:linear-gradient(110deg,#7047d8,#168da5)!important;color:#fff!important}
+html.theme-light .admin-sidebar{background:#fff!important;border-right:1px solid #dce5ee!important;box-shadow:3px 0 18px rgba(25,48,75,.07)!important}
+html.theme-light .admin-logo-text strong,html.theme-light .admin-profile-copy b{color:#183b61!important}
+html.theme-light .admin-logo-text small,html.theme-light .admin-profile-copy small{color:#61758c!important}
+html.theme-light .admin-nav a{color:#344d68!important;background:transparent!important;border-color:transparent!important}
+html.theme-light .admin-nav a:hover,html.theme-light .admin-nav a.active{color:#174d91!important;background:#eaf2ff!important;border-color:#d5e5fa!important}
+html.theme-light .panel,html.theme-light .card,html.theme-light .metric,html.theme-light .stat,html.theme-light .account-panel,html.theme-light .account-card,html.theme-light .columns>section{background:#fff!important;background-image:none!important;color:#24364e!important;border:1px solid #dfe7ef!important;box-shadow:0 8px 24px rgba(24,59,90,.08)!important}
+html.theme-light .panel h2,html.theme-light .panel h3,html.theme-light .card h2,html.theme-light .card h3,html.theme-light .account-card h3,html.theme-light .stat strong,html.theme-light .metric b{color:#183b61!important}
+html.theme-light .panel p,html.theme-light .panel .empty,html.theme-light .card p,html.theme-light .muted,html.theme-light .stat small,html.theme-light .stat .sub,html.theme-light .account-card p{color:#53677d!important}
+html.theme-light .quick,html.theme-light a.quick,html.theme-light .quick-grid .quick{background:#f8fafc!important;background-image:none!important;color:#24364e!important;border:1px solid #e0e8f0!important;box-shadow:0 3px 12px rgba(24,59,90,.05)!important}
+html.theme-light .quick h3,html.theme-light .quick strong{color:#183b61!important}
+html.theme-light .quick p{color:#53677d!important}
+html.theme-light .qicon{background:#eaf2fb!important;color:#245b91!important}
+html.theme-light .table th,html.theme-light .table td{color:#344d68!important;border-color:#dfe7ef!important}
+html.theme-light .table th{color:#526b84!important}
+html.theme-light .field label,html.theme-light .account-card .field label{color:#294761!important}
+html.theme-light .field input,html.theme-light .field select,html.theme-light .account-card input,html.theme-light .account-card select,html.theme-light input,html.theme-light select,html.theme-light textarea{background:#fff!important;color:#172b45!important;border:1px solid #cbd7e3!important}
+html.theme-light .account-status{color:#245b91!important}
+html.theme-light .account-status.error{color:#a52b3a!important}
+html.theme-light .account-status.success{color:#17623e!important}
+html.theme-light .oq-profile-preferences{background:#fff!important;color:#24364e!important;border-color:#dfe7ef!important}
+html.theme-light .oq-profile-preferences h3,html.theme-light .oq-profile-preferences label{color:#183b61!important}
+html.theme-light .oq-profile-preferences p{color:#53677d!important}
+html.theme-light footer{color:#60758a!important}
+html.theme-light .oq-companion{background:#fff!important;color:#24364e!important;border:1px solid #dce5ee!important;box-shadow:0 8px 24px rgba(24,59,90,.14)!important}
+html.theme-light .oq-companion strong{color:#183b61!important}
+html.theme-light .oq-companion small{color:#53677d!important}
+@media(max-width:700px){html.theme-light .top .shell-actions a{padding:7px 8px!important;font-size:.68rem!important}}
+</style>
 </body></html>
