@@ -299,6 +299,42 @@ main.wrap,body>main{margin:0 0 0 224px!important;width:calc(100% - 224px)!import
 <meta name="description" content="Private ORYNQIA student dashboard for learning activity, account tools and examination preparation.">
 <style>.orynqia-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
 <link rel="stylesheet" href="/assets/orynqia-header-brand.css?v=1">
+
+<style id="orynqia-student-light-theme-contrast-fix">
+/* Final light-theme overrides: keep text contrast consistent after dashboard redesign layers. */
+html.theme-light,html.theme-light body{background:#f4f7fb!important;background-image:none!important;color:#182b45!important;color-scheme:light}
+html.theme-light .topbar,html.theme-light header.topbar{background:#fff!important;color:#183451!important;border-bottom:1px solid #dce5ee!important;box-shadow:0 5px 18px #193a5510!important;backdrop-filter:none!important}
+html.theme-light .topbar a,html.theme-light header a,html.theme-light .nav-action,html.theme-light .brand{color:#244766!important}
+html.theme-light .brandmark{color:#fff!important}
+html.theme-light .sidebar{background:#fff!important;border-right:1px solid #dce5ee!important;box-shadow:3px 0 18px #193a5508!important}
+html.theme-light .side-link{color:#405a73!important}
+html.theme-light .side-link:hover,html.theme-light .side-link.active{background:#eaf2ff!important;color:#174d91!important;box-shadow:inset 3px 0 #2878df!important}
+html.theme-light main{background:#f4f7fb!important;color:#182b45!important}
+html.theme-light .hero{background:linear-gradient(115deg,#e5efff,#f5f9ff)!important;border:1px solid #d5e3f5!important;box-shadow:0 10px 28px #294f7b12!important}
+html.theme-light .hero h1,html.theme-light .hero h2{color:#173b68!important}
+html.theme-light .hero p,html.theme-light .hero .eyebrow{color:#49627d!important}
+html.theme-light .panel,html.theme-light .card,html.theme-light .metric,html.theme-light .account-card,html.theme-light .account-panel,html.theme-light .section,html.theme-light .tile,html.theme-light .stat{background:#fff!important;background-image:none!important;color:#20364f!important;border:1px solid #dfe7ef!important;box-shadow:0 8px 24px #183b5a0b!important}
+html.theme-light .panel h2,html.theme-light .panel h3,html.theme-light .card h2,html.theme-light .card h3,html.theme-light .account-card h3,html.theme-light .metric b,html.theme-light .stat strong{color:#183b61!important}
+html.theme-light .panel p,html.theme-light .panel-body,html.theme-light .card p,html.theme-light .muted,html.theme-light .empty,html.theme-light .stat small,html.theme-light .stat .sub,html.theme-light .resource small,html.theme-light .quick p{color:#53677d!important}
+html.theme-light .quick,html.theme-light .quick:nth-child(n){background:#f8fafc!important;color:#20364f!important;border:1px solid #dfe7ef!important}
+html.theme-light .quick h3,html.theme-light .resource strong,html.theme-light .material b{color:#183b61!important}
+html.theme-light .qicon,html.theme-light .resource-icon{background:#eaf2fb!important;color:#245b91!important}
+html.theme-light .table th,html.theme-light .table td,html.theme-light .material{color:#334b63!important;border-color:#e0e7ef!important}
+html.theme-light .field label,html.theme-light .account-card .field label{color:#294761!important}
+html.theme-light .field input,html.theme-light .field select,html.theme-light .account-card input,html.theme-light .account-card select,html.theme-light input,html.theme-light select,html.theme-light textarea{background:#fff!important;color:#172b45!important;border:1px solid #cbd7e3!important}
+html.theme-light .field input::placeholder,html.theme-light input::placeholder{color:#718397!important}
+html.theme-light .promo,html.theme-light .oq-profile-preferences{background:#eaf2fb!important;color:#20364f!important;border:1px solid #d7e3ef!important}
+html.theme-light .promo h3,html.theme-light .oq-profile-preferences h3{color:#183b61!important}
+html.theme-light .promo p,html.theme-light .oq-profile-preferences p{color:#53677d!important}
+html.theme-light .promo a{background:#173e67!important;color:#fff!important}
+html.theme-light .btn,html.theme-light button.btn{background:linear-gradient(110deg,#285fc0,#168eaa)!important;color:#fff!important}
+html.theme-light .btn.secondary{background:#eef4fb!important;color:#244766!important;border:1px solid #cbd9e8!important;box-shadow:none!important}
+html.theme-light .oq-notice-trigger{background:#173451!important;color:#fff!important;border:1px solid #315879!important}
+html.theme-light .oq-notice-trigger span{color:#fff!important}
+html.theme-light footer{color:#60758a!important}
+html.theme-light a:focus-visible,html.theme-light button:focus-visible,html.theme-light input:focus-visible,html.theme-light select:focus-visible{outline:3px solid #2878df!important;outline-offset:3px}
+@media(max-width:700px){html.theme-light .topbar{padding:0 12px!important}html.theme-light .sidebar{box-shadow:0 -5px 18px #193a5510!important}}
+</style>
 </head>
 <body><h1 class="orynqia-sr-only">Your ORYNQIA student dashboard</h1>
 <header class="top"><a class="brand" href="./dashboard.html">ORYNQIA · STUDENT</a><div class="shell-actions"><a href="./cbt.html">CBT Practice</a><a href="./payment-history.html">Payments</a><a href="https://combo.orynqia.name.ng/">Combo</a><a href="https://orynqia.name.ng/">Website</a><button class="nav-action logout" id="logout">Log out</button></div></header>
