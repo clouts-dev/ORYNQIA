@@ -354,5 +354,10 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - Aggregates subject accuracy from saved answers and ranks lower-accuracy subjects first; no topic-level recommendations are fabricated because answer records do not contain a verified topic field.
 - Marks subjects with fewer than three answers as an early signal rather than a reliable weakness.
 - Students can add a suggested one-hour revision session directly to their existing timetable. Existing timetable entries and completion controls remain intact.
-- The timetable remains browser-local; this update does not claim cloud sync or introduce a duplicate schedule table. Revision recommendations read account-scoped answer rows through existing Supabase RLS.
-- No database schema or policy changes were required. JavaScript module syntax was checked before commit.
+- The first revision-planning release used browser-local storage. The follow-up now uses the existing `student_study_plan_items` table for account-scoped cloud persistence; no duplicate schedule table was created.
+- Signed-in students synchronise sessions across devices, with automatic retry when the device reconnects or the page becomes visible, plus a manual Sync now action.
+- Existing records use the table's owner-scoped RLS policies. The table has SELECT, INSERT and UPDATE policies tied to `auth.uid()`; deletion is represented by `deleted_at` soft-delete tombstones because no DELETE policy is present.
+- Browser-only legacy sessions are kept separate from account storage and require an explicit import action, preventing one device user's plan from silently moving into another account.
+- Sync merges records by `updated_at`, preserves deletion tombstones, paginates reads and batches writes. Backup restore validates identifiers, field lengths, dates and allowed priority values before adding sessions.
+- Existing timetable, progress counts, print, JSON backup/restore and adaptive subject recommendations remain available. Offline changes remain on the device and retry after connectivity returns.
+- Validation: RLS enabled; owner-only SELECT/INSERT/UPDATE policies and `(user_id, task_id)` primary key confirmed; no rows existed in the cloud plan table at implementation time; inline scripts passed JavaScript syntax parsing. Live browser tests with multiple signed-in accounts/devices remain pending.
