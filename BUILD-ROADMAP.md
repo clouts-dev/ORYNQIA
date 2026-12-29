@@ -429,3 +429,74 @@ Do not mark any next-phase item complete until its database, access policies, UI
 3. Run real authenticated tests with the user's approval and test-mode payment credentials; do not use live money.
 4. Inventory all ecosystem subdomains, pages, assets and links; identify missing headers/logos, broken routes, stale URLs and inconsistent design.
 5. Confirm all deployments and run desktop/mobile, accessibility, security and workflow smoke tests before closing Phase 1.
+
+
+---
+
+## Production-readiness programme — 29 December 2026
+
+This section is the active cross-ecosystem delivery checklist. A source-code commit or successful static deployment alone does not count as end-to-end completion.
+
+### Phase 1 — production routing, identity and deployment integrity
+- [x] Confirm the live Combo DNS target and identify the real hosting platform.
+- [x] Identify the cause of the Combo API-key mismatch: the public Combo hostname was serving an older Cloudflare Pages deployment while newer code had been deployed to a separate Render static site.
+- [x] Deploy the current Combo dashboard and pricing files to the actual Cloudflare Pages production project orynqia-combo.
+- [x] Ensure the active legacy public Supabase key is used by the deployed Combo browser client.
+- [x] Remove the access/refresh-token fragment from the Combo browser address bar before attempting session exchange, including when that exchange fails.
+- [ ] Replace URL-fragment token handoff from the central account with a short-lived, single-use server-mediated exchange.
+- [ ] Repair Cloudflare Pages GitHub source integration. The Pages source-connect API returned Cloudflare error 8000011 (internal Git installation issue); Combo therefore required a direct production asset deployment. Until Git integration is repaired, Git commits alone do not update the live Combo Pages project.
+- [ ] Audit all 54 DNS records against actual Cloudflare Pages/Render services and the intended product/subdomain map.
+- [ ] Investigate the students.orynqia.name.ng DNS target orynqia-students.pages.dev: it was not present in the four Pages projects returned by the connected Cloudflare account at this audit.
+- [ ] Verify all sign-up, email-confirmation, sign-in, logout, password-reset, session-refresh, membership-expiry and cross-subdomain routes with real accounts.
+- [ ] Remove retired wallet redirects and ensure all authentication returns use the central one.orynqia.name.ng identity service.
+
+### Phase 2 — shared identity, access and payments
+- [ ] Implement secure central session handoff without access or refresh tokens in URLs.
+- [ ] Verify Student, CLOVEN AI and Combo entitlements are independently checked and synchronised for the same account.
+- [ ] Verify Combo plan purchase, Paystack initialization, callback, webhook signature, idempotency, admin approval, renewal, expiry and access revocation in test mode.
+- [ ] Confirm the four existing Combo prices remain unchanged unless the owner explicitly requests a change.
+- [ ] Test payment history, receipts, refunds, settlement and subscription lifecycle.
+- [ ] Review Supabase RLS, grants, SECURITY DEFINER functions, API-key usage and leaked-password protection; do not disable or loosen security controls to silence warnings.
+
+### Phase 3 — ORYNQIA Education / Students
+- [ ] Verify every student page, header, logo, navigation link and responsive layout.
+- [ ] Finish question-bank catalogue, import validation, source/rights records, publishing review and exam/subject/year filtering.
+- [ ] Build out verified JAMB, WAEC, NECO, GCE, Post-UTME, SAT and TOEFL question coverage. Do not advertise the 2010–2025 archive as available until real verified questions are imported and published.
+- [ ] Complete CBT attempts, cloud sync, explanations, saved results, analytics and adaptive study plans.
+- [ ] Produce and review actual textbook chapters and downloadable PDFs; the catalogue of planned volumes is not equivalent to completed books.
+- [ ] Finish PWA install/offline packs, safe background sync and physical Android-device testing.
+- [ ] Verify student, tutor and administrator workflows with separate test accounts.
+
+### Phase 4 — CLOVEN AI
+- [ ] Verify production Edge Function deployment and central sign-in.
+- [ ] Test model/provider configuration, chat, history, quotas, plan enforcement and renewal.
+- [ ] Complete academic tools, saved projects/responses, file/vision workflows and mobile layout.
+- [ ] Verify CLOVEN AI entitlements are reflected correctly inside Combo.
+
+### Phase 5 — community, learning and business services
+- [ ] Complete Student Connect, groups, Q&A, private messaging, notifications, blocking, reporting and moderation.
+- [ ] Complete courses, tutor studio, enrolment, virtual classroom and live-session workflows.
+- [ ] Complete AJOORA, shop/marketplace, vendor, courier, entrepreneurship and referral workflows, including verified payments, refunds and settlement.
+- [ ] Audit Blog/News, Scholarships/Admissions, Search, Learn, Social, HOST, Creative Agency and all other published ecosystem subdomains.
+- [ ] Verify each product has its own appropriate professional layout while sharing consistent ORYNQIA brand standards.
+
+### Phase 6 — design system and accessibility
+- [ ] Use product-specific layouts and professionally blended colour palettes; avoid generic AI-generated-looking templates.
+- [ ] Verify contrast, typography, spacing, page hierarchy, keyboard focus, mobile navigation and responsive tables/cards on every page.
+- [ ] Fix the Student dashboard Light Candy theme at the actual deployed Students hosting target; source-only changes are not sufficient.
+- [ ] Verify shared headers, logos, footers and navigation links across all standalone pages.
+
+### Phase 7 — production assurance
+- [ ] Run link checks, route checks, JavaScript checks, accessibility checks and mobile viewport tests.
+- [ ] Test each major workflow with fresh student, premium, tutor, vendor, courier and administrator accounts.
+- [ ] Verify production domains, HTTPS, caching, backups, monitoring, error handling and rollback procedures.
+- [ ] Re-run Supabase security/performance/health checks and resolve findings through policy-specific review.
+- [ ] Publish a final verified release report. Do not label the ecosystem production-ready until all critical tests pass.
+
+### Combo deployment record — 29 December 2026
+- Live DNS: combo.orynqia.name.ng → orynqia-combo.pages.dev.
+- Actual production project: Cloudflare Pages orynqia-combo (e60c2fa9-094a-4666-85e9-7ef56ed79437).
+- Production deployment created: 807eae26-c0b4-4676-9f68-22ca73efff6d; Cloudflare reported deployment stage success and assigned the combo.orynqia.name.ng alias.
+- Deployed assets: /index.html, /pricing.html, /assets/orynqia-brand-system.css, /sitemap.xml.
+- The separate Render static service orynqia-combo is not the DNS target for the public Combo hostname. Do not treat a Render deployment as a Combo production deployment unless DNS/hosting is deliberately changed.
+- Browser-level Supabase access and real membership reads still require a fresh authenticated browser verification after this deployment.
