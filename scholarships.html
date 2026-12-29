@@ -24,6 +24,24 @@ footer{margin-top:38px;background:#fff;border-top:1px solid var(--line);padding:
 @media(max-width:850px){.hero{grid-template-columns:1fr .8fr}.hero-copy{padding:35px 12px 35px 30px}.cards{grid-template-columns:repeat(2,1fr)}.navlinks{gap:12px}}
 @media(max-width:620px){.wrap{width:min(100% - 26px,1160px)}header{height:62px}.brand{font-size:16px}.navlinks a:not(.navbtn){display:none}.hero{display:block;margin-top:13px}.hero-copy{padding:30px 22px 8px}.hero h1{font-size:39px}.hero-art{min-height:210px;padding:0 15px 12px}.hero-art svg{max-height:245px}.trustbar{padding:12px}.cards,.steps,.formgrid,.checklist{grid-template-columns:1fr}.section{padding-top:27px}.sectionhead h2{font-size:19px}.searchbox button{padding:0 12px}.trackitem{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* Scholarships production refinement: one calm ORYNQIA palette and real campus photography. */
+:root{--navy:#123b5d;--navy2:#0d2e49;--teal:#159b91;--teal-light:#e8f5f2;--ink:#243746;--muted:#687b89;--line:#e1e8ed;--paper:#f3f6f8;--gold:#d4a447}
+body{background:#f3f6f8;color:#263746;font-family:Inter,Arial,Helvetica,sans-serif}
+header{background:#fff!important;border-bottom:1px solid #e3e9ed!important;box-shadow:0 2px 12px rgba(18,59,93,.04)}
+.hero{background:linear-gradient(112deg,#123b5d 0%,#164e70 100%);border:1px solid rgba(255,255,255,.08);border-radius:8px;box-shadow:0 12px 30px rgba(18,59,93,.10);grid-template-columns:1fr .92fr;min-height:390px}
+.hero h1{font-weight:750;letter-spacing:-1.6px}.hero h1 span{color:#a9ddd6}
+.hero-art{position:relative;min-height:330px;padding:18px 18px 18px 0;display:flex;align-items:stretch;justify-content:stretch}
+.hero-photo{display:block;width:100%;height:100%;min-height:330px;max-height:350px;object-fit:cover;object-position:center 42%;border-radius:5px;box-shadow:0 12px 30px rgba(4,25,43,.22)}
+.photo-caption{position:absolute;left:28px;bottom:30px;display:grid;gap:2px;max-width:270px;padding:12px 15px;background:rgba(255,255,255,.96);border-left:3px solid var(--teal);border-radius:3px;box-shadow:0 8px 22px rgba(4,25,43,.15);color:var(--navy)}
+.photo-caption strong{font-size:12px}.photo-caption span{font-size:10px;color:#687b89}
+.btn{border-radius:4px}.btn-light{background:#fff;color:var(--navy)}.btn-outline{border-color:#a7c7d3;color:#fff}
+.trustbar{border-radius:4px;box-shadow:0 2px 10px rgba(18,59,93,.035)}
+.card,.step,.tracker{border-radius:5px;box-shadow:0 3px 12px rgba(18,59,93,.035)}
+.card:hover{transform:translateY(-1px)}
+.notice{border-radius:4px}
+@media(max-width:850px){.hero{grid-template-columns:1fr .8fr}.hero-art{padding-right:14px}.hero-photo{min-height:300px}}
+@media(max-width:620px){.hero{display:block}.hero-art{min-height:210px;padding:12px 18px 20px}.hero-photo{min-height:205px;max-height:230px}.photo-caption{left:28px;bottom:30px}.hero-copy{padding-bottom:20px}}
 </style>
 <link rel="stylesheet" href="/assets/orynqia-header-brand.css?v=1">
 </head><body>
@@ -34,25 +52,10 @@ footer{margin-top:38px;background:#fff;border-top:1px solid var(--line);padding:
 <main class="wrap">
 <section class="hero">
 <div class="hero-copy"><div class="eyebrow">Education funding directory</div><h1>Make your next step <span>possible.</span></h1><p>Discover scholarship and funding organisations, prepare a stronger application, and keep important deadlines in one organised workspace.</p><div class="actions"><a class="btn btn-light" href="#official">Explore funding sources ↓</a><a class="btn btn-outline" href="#tracker">Track an application</a></div></div>
-<div class="hero-art" aria-label="Illustration of a student preparing a scholarship application" role="img">
-<svg viewBox="0 0 540 360" xmlns="http://www.w3.org/2000/svg">
-<defs><linearGradient id="desk" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8f4ee"/><stop offset="1" stop-color="#9ed6d0"/></linearGradient><linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#263a57"/><stop offset="1" stop-color="#101e36"/></linearGradient><linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4ca9a1"/><stop offset="1" stop-color="#236a7d"/></linearGradient></defs>
-<circle cx="282" cy="169" r="150" fill="#ffffff" opacity=".08"/><circle cx="415" cy="64" r="34" fill="#f4d99a" opacity=".85"/><path d="M62 283Q104 240 164 253T269 248T462 258V340H62Z" fill="#0c3552" opacity=".5"/>
-<!-- floating books and award -->
-<g transform="translate(55 84) rotate(-9)"><rect width="86" height="17" rx="3" fill="#f1c46f"/><rect y="19" width="96" height="16" rx="3" fill="#f5f2e9"/><rect y="37" width="79" height="16" rx="3" fill="#65c6b9"/><path d="M10 8h63M9 27h70M9 45h54" stroke="#31566b" stroke-width="2" opacity=".45"/></g>
-<g transform="translate(405 104)"><path d="M0 0h62v77H0z" rx="4" fill="#fff" opacity=".95"/><path d="M13 18h37M13 29h31M13 40h36" stroke="#9bb8c2" stroke-width="4" stroke-linecap="round"/><circle cx="31" cy="61" r="9" fill="#e4b858"/><path d="m27 69-4 14 8-4 7 4-4-14" fill="#d58d49"/></g>
-<!-- student body -->
-<path d="M163 337q4-82 50-106 35-18 77 0 47 23 52 106Z" fill="url(#shirt)"/><path d="M209 232q30 29 76 0l22 25q-48 47-116 0Z" fill="#e5f2ef"/><path d="M228 233h40l-5 29h-30Z" fill="#d9a17c"/>
-<!-- face -->
-<ellipse cx="247" cy="151" rx="65" ry="78" fill="#b97855"/><path d="M184 146q-15-75 48-94 68-20 93 45 8 20 0 49-9-29-31-39-38 20-95 5l-8 50Z" fill="url(#hair)"/><path d="M198 137q-6-39 15-54 44 16 92-3 18 22 16 55-13-17-30-20-44 17-93 0Z" fill="#263a57"/><path d="M219 157q10-8 21 0M265 157q10-8 21 0" stroke="#382b32" stroke-width="4" stroke-linecap="round"/><path d="M244 177q9 7 17 0" stroke="#754339" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M221 193q27 18 52-1" stroke="#7f3f3c" stroke-width="3" fill="none" stroke-linecap="round"/>
-<!-- arm and pen -->
-<path d="M190 264q-41 20-51 58-3 13 9 16 14 4 23-11l44-46Z" fill="#b97855"/><path d="M312 265q37 18 52 50 6 14-8 21-13 6-22-8l-44-41Z" fill="#b97855"/>
-<!-- laptop desk -->
-<path d="M91 314h345l25 24H66Z" fill="url(#desk)"/><path d="M174 285h169l24 31H155Z" fill="#173d5d"/><path d="M186 291h144l14 19H172Z" fill="#4d91a1"/><path d="M211 302h96" stroke="#b4e2df" stroke-width="3" stroke-linecap="round"/>
-<path d="M380 280q21-19 39 0v34h-39Z" fill="#f1c46f"/><path d="M388 273q12-15 24 0" stroke="#f1c46f" stroke-width="6" fill="none" stroke-linecap="round"/>
-<!-- stars -->
-<g fill="#f4d28a"><path d="m147 61 5 12 12 5-12 5-5 12-5-12-12-5 12-5Z"/><path d="m365 205 4 9 9 4-9 4-4 9-4-9-9-4 9-4Z"/><circle cx="112" cy="207" r="4"/><circle cx="466" cy="223" r="4"/></g>
-</svg></div></section>
+<div class="hero-art">
+<img class="hero-photo" src="https://images.unsplash.com/photo-1758270704787-615782711641?auto=format&amp;fit=crop&amp;fm=jpg&amp;ixlib=rb-4.1.0&amp;q=82&amp;w=1800" alt="University students discussing their studies together in a bright lecture space" loading="eager" fetchpriority="high" decoding="async">
+<div class="photo-caption"><strong>Plan with confidence</strong><span>Find credible funding. Prepare a stronger application.</span></div>
+</div></section>
 <div class="trustbar"><strong>Find credible funding. Prepare with confidence.</strong><span>Official provider links · Clear funding types · Private application tracker</span></div>
 <div class="notice"><span aria-hidden="true">ⓘ</span><div><b>Apply safely:</b> ORYNQIA is a discovery and organisation platform, not a scholarship awarding body. We do not guarantee awards. Always verify eligibility, deadlines and fees with the official sponsor. Never pay an agent who promises selection.</div></div>
 <section id="official" class="section">
