@@ -73,5 +73,13 @@ jobs:
           for (const host of ['https://one.orynqia.name.ng','https://students.orynqia.name.ng','https://clovenai.orynqia.name.ng']) {
             if (!auth.includes(host)) throw new Error('Central auth allowlist missing ' + host);
           }
+          const homepage = fs.readFileSync('index.html','utf8');
+          const cards = (homepage.match(/class="home-promo-card ecosystem-card /g) || []).length;
+          if (cards < 26) throw new Error('Homepage ecosystem directory expected at least 26 cards; found ' + cards);
+          for (const href of ['./games.html','./live-classes.html','./textbooks.html','./tutor-dashboard.html','./concord.html']) {
+            if (!homepage.includes('href="' + href + '"')) throw new Error('Homepage missing service card ' + href);
+          }
+          const worker = fs.readFileSync('service-worker.js','utf8');
+          if (!worker.includes('privatePaths') || !worker.includes("fetch(request,{cache:'no-store'})")) throw new Error('Private page cache protection is missing');
           console.log('Central account and checkout configuration checks passed.');
           NODE
