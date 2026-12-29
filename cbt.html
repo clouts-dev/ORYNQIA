@@ -286,7 +286,7 @@ async function loadQuestions(){
   let startedSession=null,sessionStartError=null;
   if(aiMode){
    setStatus('Membership confirmed. Generating original AI exam-style questions… This may take a short moment.');
-   const response=await raceTimeout(db.functions.invoke('ai-generated-cbt',{body:{exam,subjects:picked,target_year:Number(requestedYear||2027),duration_seconds:Number($('duration').value)*60,question_count:Math.max(1,Math.min(40,finalRemainingAllowance))}}),90000,'AI question generation took too long to respond. Your exam has not started. Please retry; if it happens again, contact ORYNQIA support.');
+   const response=await raceTimeout(db.functions.invoke('ai-generated-cbt',{body:{exam,subjects:picked,target_year:Number(requestedYear||2027),duration_seconds:Number($('duration').value)*60,question_count:Math.max(1,Math.min(40,finalRemainingAllowance))}}),180000,'AI question generation took too long to respond. Your exam has not started. Please retry; if it happens again, contact ORYNQIA support.');
    startedSession=response.data;sessionStartError=response.error;
    if(sessionStartError){let message=sessionStartError.message||'AI practice could not start.';try{const detail=await sessionStartError.context?.json();if(detail?.error)message=detail.error;}catch{}throw new Error(message);}
   }else{
