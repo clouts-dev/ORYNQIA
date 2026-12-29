@@ -73,3 +73,16 @@ Wallet deposits, withdrawals, transfers, dedicated-account issuance and any stor
 - ORYNQIA Pay page now links directly to Wallet activation and clarifies the readiness-review path.
 - Render static-site deployment for commit `951a82ede7e48349b1f6549833a30d173720303d` is LIVE.
 - Wallet DNS currently has a proxied CNAME to `orynqia.onrender.com`; Cloudflare Worker route `wallet.orynqia.name.ng/*` is present, and the deployed proxy maps `/` to `/wallet-site/index.html` and `/operations.html` to `/wallet-site/operations.html`. Render reports the static site deployment LIVE. However, external HTTP checks from this session could not resolve the domain, so the user's reported browser timeout is not yet confirmed fixed at the public edge. Do not report the Wallet URL as verified until a browser-side check succeeds.
+
+## ORYNQIA Rewards and CBT reliability update (2026-12-29)
+
+- Rebuilt `rewards.html` with a responsive, cleaner interface and moved sign-in/sign-up routing to the central ORYNQIA ONE portal.
+- Removed the obsolete ₦1,000 wallet-funding prerequisite from the Rewards page. The Wallet remains a read-only preview; referral participation must not be blocked by wallet activation.
+- Updated the `referral_profiles` insert RLS policy so a signed-in user can create only their own referral profile, with `referred_by IS NULL` and a constrained referral-code format.
+- Confirmed `attach-referral` is active at version 18 and no longer checks Wallet activation before attaching a direct referral.
+- Updated `request-referral-payout` to version 13; it no longer requires Wallet activation/funding. It still checks the active programme, minimum withdrawal and approved commission balance. Payout requests remain manual admin-review records; no automatic transfer is performed.
+- Existing Admin page includes referral commission approvals, payout review, and programme settings. Admin marking a request paid is a record update, not a money-transfer instruction.
+- Render static site deploy for commit `ab642de88a8574887adf13b85cab6dc5631c222e` is LIVE.
+- Updated `ai-generated-cbt` to version 19. A Groq HTTP 429 now falls through to the configured OpenAI provider instead of returning immediately. If neither provider can complete generation, the function reports the retry window and preserves the no-allowance-consumed behavior. The allowance RPC remains after question generation and validation.
+- End-to-end signed-in browser testing for Rewards and AI CBT is still pending. OpenAI fallback availability depends on API billing/credits being active; a separate key does not create credits.
+
