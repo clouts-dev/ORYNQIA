@@ -160,39 +160,36 @@ async function load(){
  try{await acceptCentralSession();}catch(e){$('status').textContent='Sign-in session could not be restored: '+(e.message||'Please sign in again.');return;}
  if(!validSelection())return;
  updateArchiveUrl();updateArchiveTitle();
- $('status').textContent='Loading published questions and checking the licensed historical archive…';
+ $('status').textContent='Loading verified questions…';
  $('results').innerHTML='';$('pagination').classList.add('hidden');
  const picked=selectedSubjects(),exam=$('exam').value,year=$('year').value;
- const term=$('search').value.trim().toLowerCase();
- let q=db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,source_name',{count:'exact'}).eq('is_published',true).in('rights_status',rights).eq('verification_status','approved').eq('exam',exam).in('subject',picked).order('year',{ascending:false}).range(0,499);
+ const term=$('search').value.trim();
+ let q=db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,source_name',{count:'exact'}).eq('is_published',true).in('rights_status',rights).eq('verification_status','approved').eq('exam',exam).in('subject',picked).order('year',{ascending:false}).order('id',{ascending:true});
  if(year)q=q.eq('year',Number(year));
- if(term)q=q.or('question_text.ilike.%'+term.replace(/[,%()]/g,' ')+'%,topic.ilike.%'+term.replace(/[,%()]/g,' ')+'%');
- const {data,error}=await q;
+ if(term){
+  const safeTerm=term.replace(/[%,()_*\\]/g,' ').replace(/\s+/g,' ').trim();
+  if(safeTerm)q=q.or('question_text.ilike.%'+safeTerm+'%,topic.ilike.%'+safeTerm+'%');
+ }
+ const {data,error,count}=await q.range(page*pageSize,(page+1)*pageSize-1);
  if(error){const detail=[error.code,error.message,error.details,error.hint].filter(Boolean).join(' — ');$('status').textContent='Question bank request failed'+(detail?': '+detail:'. Please try again.');$('count').textContent='';console.error('Question bank query:',error);return;}
- let records=(data||[]).map(x=>({...x,source_name:x.source_name||'ORYNQIA published question'}));
+ const records=(data||[]).map(x=>({...x,source_name:x.source_name||'ORYNQIA published question'}));
+ total=Number(count||0);
  let archiveMessage='';
  if(year&&Number(year)>=2010&&Number(year)<=2025){
   archiveMessage='The historical archive connector is currently restricted to administrators while redistribution rights are confirmed. Only verified, rights-cleared questions already published in ORYNQIA are shown here.';
  }
- const seen=new Set(),unique=records.filter(item=>{
-  const key=String(item.question_text||'').trim().toLowerCase().replace(/\\s+/g,' ');
-  if(!key||seen.has(key))return false;seen.add(key);return true;
- });
- const filtered=term?unique.filter(item=>(String(item.question_text||'')+' '+String(item.topic||'')).toLowerCase().includes(term)):unique;
- total=filtered.length;
  $('count').textContent=total+' matching question'+(total===1?'':'s');
- if(!filtered.length){
+ if(!records.length){
   $('status').textContent=archiveMessage?'No matching verified questions are available for this selection. '+archiveMessage:'No verified, rights-cleared questions match these filters yet. This does not mean the examination is unsupported; its question set may still be under review.';
   $('results').innerHTML='<section class="question" style="padding:22px;border:1px solid #29416d;border-radius:14px;background:linear-gradient(145deg,#0d1d3d,#091329);color:#eaf2ff"><div style="font-size:28px;margin-bottom:8px" aria-hidden="true">📚</div><h2 style="margin:0 0 8px;color:#fff;font-size:19px">This question set is being prepared</h2><p style="color:#bfd0ee;line-height:1.65;margin:0 0 12px">ORYNQIA only displays questions after answer verification and source or reuse-rights checks. We would rather show you an honest update than provide incomplete or unverified answers.</p><p style="color:#a9bfdf;line-height:1.55;margin:0 0 16px">Try a different subject or year, explore the exam study guides, or practise with the student games while this set is being reviewed.</p><div style="display:flex;gap:9px;flex-wrap:wrap"><button type="button" id="retryQuestionSearch" style="padding:10px 14px;border:0;border-radius:8px;background:#2478ff;color:white;font-weight:800;cursor:pointer">Check again</button><a href="/exam-preparation.html" style="padding:10px 14px;border:1px solid #36517f;border-radius:8px;color:#dceaff;font-weight:800">Study guides</a><a href="/games.html" style="padding:10px 14px;border:1px solid #36517f;border-radius:8px;color:#dceaff;font-weight:800">Play learning games</a><a href="/exams.html" style="padding:10px 14px;border:1px solid #36517f;border-radius:8px;color:#dceaff;font-weight:800">All examinations</a></div></section>';
   $('retryQuestionSearch')?.addEventListener('click',()=>load());
   $('pagination').classList.add('hidden');return;
  }
- const shown=filtered.slice(page*pageSize,(page+1)*pageSize);
- $('status').textContent='Showing '+(page*pageSize+1)+'–'+(page*pageSize+shown.length)+' of '+total+' questions.'+(archiveMessage?' Historical archive notice: '+archiveMessage:'');
- $('results').innerHTML=shown.map((item,i)=>'<article class="question"><div class="meta">'+esc(item.exam)+' · '+item.year+' · '+esc(item.subject)+(item.topic?' · '+esc(item.topic):'')+'</div><div class="small" style="margin:5px 0 9px;color:#91b7ed">Content source: '+esc(item.source_name||'Not recorded')+(String(item.source_name||'').includes('ORYNQIA Original Practice')?' · Original practice set — not a historical past-paper claim':'')+'</div><div class="qtext">'+(page*pageSize+i+1)+'. '+esc(item.question_text)+'</div>'+['A','B','C','D','E'].map(k=>item['option_'+k.toLowerCase()]?'<div class="option"><b>'+k+'.</b> '+esc(item['option_'+k.toLowerCase()])+'</div>':'').join('')+(String(item.id||'').startsWith('aloc:')?'':'<button class="save-question" data-question-id="'+esc(item.id)+'" type="button" style="margin:10px 0 0;padding:8px 11px;border:1px solid #287bff;border-radius:8px;background:#12294b;color:#cfe2ff;font-weight:800;cursor:pointer">🔖 Save question</button>')+'<details><summary style="cursor:pointer;color:#1769aa;font-weight:700;margin-top:10px">Show correct answer and explanation</summary><div class="answer"><b>Correct answer: '+esc(item.correct_option)+'</b><br>'+esc(item.explanation||'Explanation not yet added.')+'</div></details></article>').join('');
+ $('status').textContent='Showing '+(page*pageSize+1)+'–'+(page*pageSize+records.length)+' of '+total+' questions.'+(archiveMessage?' Historical archive notice: '+archiveMessage:'');
+ $('results').innerHTML=records.map((item,i)=>'<article class="question"><div class="meta">'+esc(item.exam)+' · '+item.year+' · '+esc(item.subject)+(item.topic?' · '+esc(item.topic):'')+'</div><div class="small" style="margin:5px 0 9px;color:#91b7ed">Content source: '+esc(item.source_name||'Not recorded')+(String(item.source_name||'').includes('ORYNQIA Original Practice')?' · Original practice set — not a historical past-paper claim':'')+'</div><div class="qtext">'+(page*pageSize+i+1)+'. '+esc(item.question_text)+'</div>'+['A','B','C','D','E'].map(k=>item['option_'+k.toLowerCase()]?'<div class="option"><b>'+k+'.</b> '+esc(item['option_'+k.toLowerCase()])+'</div>':'').join('')+(String(item.id||'').startsWith('aloc:')?'':'<button class="save-question" data-question-id="'+esc(item.id)+'" type="button" style="margin:10px 0 0;padding:8px 11px;border:1px solid #287bff;border-radius:8px;background:#12294b;color:#cfe2ff;font-weight:800;cursor:pointer">🔖 Save question</button>')+'<details><summary style="cursor:pointer;color:#1769aa;font-weight:700;margin-top:10px">Show correct answer and explanation</summary><div class="answer"><b>Correct answer: '+esc(item.correct_option)+'</b><br>'+esc(item.explanation||'Explanation not yet added.')+'</div></details></article>').join('');
  document.querySelectorAll('.save-question').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;try{const {data:{user},error:authError}=await db.auth.getUser();if(authError)throw authError;if(!user){location.href='https://one.orynqia.name.ng/auth.html?mode=login&return='+encodeURIComponent(location.href.split('#')[0]);return;}const {error}=await db.from('saved_exam_questions').insert({user_id:user.id,question_id:button.dataset.questionId});if(error&&error.code!=='23505')throw error;button.textContent=error?'✓ Already saved':'✓ Saved to My Learning Tools';button.disabled=true;}catch(e){button.textContent='Could not save';button.disabled=false;button.title=e.message||'Please sign in and try again.';}}));
  $('pagination').classList.toggle('hidden',total<=pageSize);
- $('pageLabel').textContent='Page '+(page+1)+' of '+Math.ceil(total/pageSize);
+ $('pageLabel').textContent='Page '+(page+1)+' of '+Math.max(1,Math.ceil(total/pageSize));
  $('prev').disabled=page===0;$('next').disabled=(page+1)*pageSize>=total;
 }
 async function initialiseQuestionFilters(){
