@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102c42"><meta name="description" content="Your ORYNQIA Combo dashboard: access Student CBT and CLOVEN AI from one account."><title>ORYNQIA Combo Dashboard</title><link rel="stylesheet" href="/assets/orynqia-brand-system.css?v=2">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#102c42"><meta name="description" content="Your ORYNQIA Combo dashboard: access Student CBT and CLOVEN AI from one account."><title>ORYNQIA Combo Dashboard</title><link rel="stylesheet" href="/assets/orynqia-brand-system.css?v=2">
 <style>
 :root{--combo-ink:#172b3e;--combo-muted:#667789;--combo-navy:#102c46;--combo-teal:#087f79;--combo-line:#dce5e9;--combo-paper:#f4f6f5;--combo-white:#fff;--combo-gold:#c69b50}
 *{box-sizing:border-box}
@@ -50,9 +50,11 @@ $("logout").addEventListener("click",async()=>{await supabase.auth.signOut();loc
 (async()=>{
  try{
   const h=new URLSearchParams(location.hash.slice(1));
-  if(h.get("access_token")&&h.get("refresh_token")){
-   const {error}=await supabase.auth.setSession({access_token:h.get("access_token"),refresh_token:h.get("refresh_token")});if(error)throw error;
-   history.replaceState({},document.title,location.pathname+location.search);
+  const accessToken=h.get("access_token"),refreshToken=h.get("refresh_token");
+  if(accessToken&&refreshToken){
+   // Remove credentials from the address bar and browser history BEFORE any network request.
+   history.replaceState(null,document.title,location.pathname+location.search);
+   const {error}=await supabase.auth.setSession({access_token:accessToken,refresh_token:refreshToken});if(error)throw error;
   }
   let {data:{session}}=await supabase.auth.getSession();
   if(!session){location.href="https://one.orynqia.name.ng/auth.html?mode=login&return="+encodeURIComponent(location.origin+"/");return}
