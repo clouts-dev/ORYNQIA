@@ -124,7 +124,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(24,184,200,.35)!i
 </section>
 <section class="sync-panel" id="syncQueuePanel" aria-live="polite"><div><strong>Practice sync status</strong><p id="syncQueueStatus">Checking saved attempts…</p></div><button id="syncQueueButton" type="button">Sync now</button></section>
 <section class="exam-layout" id="examArea">
-<div class="panel"><div class="exam-head"><div><strong id="examTitle">Practice test</strong><div class="muted small" id="progress"></div></div><div class="timer" id="timer">30:00</div></div><div id="question"></div><div class="controls"><button class="secondary" id="prev">← Previous</button><button class="primary" id="next">Next →</button></div></div>
+<div class="panel"><div class="exam-head"><div><strong id="examTitle">Practice test</strong><div class="muted small" id="progress"></div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="secondary" id="calculatorToggle" type="button" aria-expanded="false" aria-controls="cbtCalculator" style="padding:9px 12px">🧮 Calculator</button><div class="timer" id="timer">30:00</div></div></div><section id="cbtCalculator" class="panel" aria-label="Scientific calculator" hidden style="margin:14px 0;padding:14px;border:1px solid #31528a;background:#0a1730"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="color:#dce8ff">Scientific calculator</strong><button class="secondary" id="calculatorClose" type="button" style="padding:6px 10px">Close</button></div><p class="small muted" style="margin:6px 0 10px">For calculations during your CBT. This tool does not affect your answers or exam timer.</p><input id="calculatorDisplay" aria-label="Calculator display" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" style="width:100%;padding:13px;margin-bottom:9px;border:1px solid #35517d;border-radius:9px;background:#071126;color:#fff;text-align:right;font-size:1.35rem;font-variant-numeric:tabular-nums"><div id="calculatorKeys" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px"></div><div id="calculatorStatus" class="small muted" role="status" aria-live="polite" style="margin-top:8px">Standard arithmetic, powers, roots, trigonometry and logarithms. Trigonometry uses degrees.</div></section><div id="question"></div><div class="controls"><button class="secondary" id="prev">← Previous</button><button class="primary" id="next">Next →</button></div></div>
 <aside class="panel side"><h3>Question navigator</h3><p class="muted small">Select a number to move to that question.</p><div class="grid" id="navigator"></div><button class="primary start" id="submit">Submit test</button></aside>
 </section>
 <section class="panel result" id="result"></section>
@@ -271,6 +271,46 @@ async function loadQuestions(){
 function render(){const q=questions[current];$('progress').textContent='Question '+(current+1)+' of '+questions.length+' · '+q.subject+' · '+q.year;$('question').innerHTML='<div class="qtext">'+(current+1)+'. '+escapeHtml(q.question_text)+'</div>'+q.options.map((v,i)=>'<label class="option"><input type="radio" name="answer" value="'+i+'" '+(answers[current]===i?'checked':'')+'><span><b>'+String.fromCharCode(65+i)+'.</b> '+escapeHtml(v)+'</span></label>').join('');document.querySelectorAll('input[name="answer"]').forEach(el=>el.addEventListener('change',e=>{answers[current]=Number(e.target.value);nav();saveActiveDraft()}));$('prev').disabled=current===0;$('next').textContent=current===questions.length-1?'Review answers':'Next →';nav();saveActiveDraft();}
 function nav(){$('navigator').innerHTML=questions.map((q,i)=>'<button class="qnum '+(answers[i]!==undefined?'done ':'')+(i===current?'current':'')+'" data-i="'+i+'">'+(i+1)+'</button>').join('');document.querySelectorAll('.qnum').forEach(b=>b.addEventListener('click',()=>{current=Number(b.dataset.i);render()}));}
 function updateTimer(){$('timer').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');}
+
+function evaluateCalculatorExpression(source){
+ const s=String(source||'').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/gi,'pi').replace(/√/g,'sqrt');
+ if(!s.trim())return 0;
+ if(!/^[0-9a-zA-Z_+\-*/^().,%\s]+$/.test(s))throw new Error('Use the calculator keys for valid expressions.');
+ const tokens=s.match(/(?:\\d+\\.?\\d*|\\.\\d+)|(?:[a-zA-Z_]+)|[+\\-*/^()%]/g)||[];
+ if(tokens.join('').replace(/\s/g,'')!==s.replace(/\s/g,''))throw new Error('Check the expression.');
+ let i=0;
+ const constants={pi:Math.PI,e:Math.E};
+ const funcs={sqrt:x=>Math.sqrt(x),sin:x=>Math.sin(x*Math.PI/180),cos:x=>Math.cos(x*Math.PI/180),tan:x=>Math.tan(x*Math.PI/180),asin:x=>Math.asin(x)*180/Math.PI,acos:x=>Math.acos(x)*180/Math.PI,atan:x=>Math.atan(x)*180/Math.PI,log:x=>Math.log10(x),ln:x=>Math.log(x),abs:x=>Math.abs(x),exp:x=>Math.exp(x)};
+ function primary(){
+  const t=tokens[i++];
+  if(t===undefined)throw new Error('Incomplete expression.');
+  if(t==='+'||t==='-'){const v=primary();return t==='-'?-v:v;}
+  if(t==='('){const v=expression();if(tokens[i++]!==')')throw new Error('Missing closing bracket.');return v;}
+  if(/^\\d|^\\./.test(t))return Number(t);
+  const name=t.toLowerCase();
+  if(Object.prototype.hasOwnProperty.call(constants,name))return constants[name];
+  if(Object.prototype.hasOwnProperty.call(funcs,name)){if(tokens[i++]!=='(')throw new Error(name+' needs brackets.');const v=expression();if(tokens[i++]!==')')throw new Error('Missing closing bracket.');return funcs[name](v);}
+  throw new Error('Unknown function or constant: '+t);
+ }
+ function power(){let v=primary();if(tokens[i]==='^'){i++;v=Math.pow(v,power());}return v;}
+ function term(){let v=power();while(['*','/','%'].includes(tokens[i])){const op=tokens[i++],n=power();v=op==='*'?v*n:op==='/'?v/n:v%n;}return v;}
+ function expression(){let v=term();while(tokens[i]==='+'||tokens[i]==='-'){const op=tokens[i++],n=term();v=op==='+'?v+n:v-n;}return v;}
+ const result=expression();if(i!==tokens.length)throw new Error('Check brackets and operators.');
+ if(!Number.isFinite(result))throw new Error('The result is not a finite number.');
+ return result;
+}
+(function setupCbtCalculator(){
+ const display=$('calculatorDisplay'),panel=$('cbtCalculator'),toggle=$('calculatorToggle'),keys=$('calculatorKeys'),status=$('calculatorStatus');
+ if(!display||!panel||!toggle||!keys)return;
+ const layout=['7','8','9','÷','AC','4','5','6','×','⌫','1','2','3','−','(','0','.','=','+ ',')','√','x²','π','sin','cos','tan','log','ln','^','%','e'];
+ keys.innerHTML=layout.map(k=>'<button type="button" class="secondary" data-calc="'+k.trim()+'" style="padding:12px 5px;min-width:0">'+k+'</button>').join('');
+ function calculate(){try{const v=evaluateCalculatorExpression(display.value);display.value=String(Number(v.toPrecision(12)));status.textContent='Result: '+display.value;status.classList.remove('wrong');}catch(e){status.textContent=e.message;}}
+ function insert(v){const start=display.selectionStart??display.value.length,end=display.selectionEnd??display.value.length;display.value=display.value.slice(0,start)+v+display.value.slice(end);const p=start+v.length;display.setSelectionRange(p,p);display.focus();}
+ keys.addEventListener('click',e=>{const b=e.target.closest('button[data-calc]');if(!b)return;const k=b.dataset.calc;if(k==='AC'){display.value='';status.textContent='Cleared.';return;}if(k==='⌫'){const p=display.selectionStart??display.value.length,q=display.selectionEnd??p;if(p===q&&p>0){display.value=display.value.slice(0,p-1)+display.value.slice(q);display.setSelectionRange(p-1,p-1);}else{display.value=display.value.slice(0,p)+display.value.slice(q);display.setSelectionRange(p,p);}display.focus();return;}if(k==='='){calculate();return;}const values={'÷':'/','×':'*','−':'-','√':'sqrt(','x²':'^2','π':'pi','sin':'sin(','cos':'cos(','tan':'tan(','log':'log(','ln':'ln(','e':'e'};insert(values[k]??k);});
+ display.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();calculate();}if(e.key==='Escape'){display.value='';status.textContent='Cleared.';}});
+ toggle.addEventListener('click',()=>{const open=panel.hidden;panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open)display.focus();});
+ $('calculatorClose')?.addEventListener('click',()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.focus();});
+})();
 function tick(){remaining=Math.max(0,Math.ceil((deadlineAt-Date.now())/1000));updateTimer();if(remaining<=0)submitTest();}
 const CBT_DRAFT_KEY='orynqiaActiveCbtDraft:v1';
 function canPersistDraft(){return Boolean(activeAttemptUserId&&questions.length&&questions.every(q=>q.source!=='ALOC'&&q.access_level==='free'&&['original','public_domain'].includes(q.rights_status)));}
