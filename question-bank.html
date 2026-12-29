@@ -121,7 +121,7 @@ import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2
 const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 async function acceptCentralSession(){const params=new URLSearchParams(location.hash.slice(1));const access=params.get('access_token'),refresh=params.get('refresh_token');if(!access||!refresh)return null;history.replaceState(null,document.title,location.pathname+location.search);const {data,error}=await db.auth.setSession({access_token:access,refresh_token:refresh});if(error)throw error;return data.session;}
 
-const $=id=>document.getElementById(id);let page=0;const pageSize=10;let total=0;
+const $=id=>document.getElementById(id);let page=0;const pageSize=10;let total=0;let questionRequest=0;let yearRequest=0;
 const archiveParams=new URLSearchParams(location.search);
 const initialExam=archiveParams.get('exam');
 const initialSubject=archiveParams.get('subject');
@@ -156,10 +156,12 @@ function fillSubjects(){const choices=subjectsForExam();for(let n=1;n<=4;n++){co
 async function loadCatalogueExams(){const {data,error}=await db.from('exam_catalogue').select('exam_name,subjects').eq('is_active',true).order('sort_order');if(error){console.warn('Exam catalogue subjects unavailable; using safe subject fallbacks.',error);return;}catalogueExams=data||[];const select=$('exam');const known=new Set([...select.options].map(o=>o.value));catalogueExams.forEach(e=>{if(e.exam_name&&!known.has(e.exam_name)){const option=document.createElement('option');option.value=e.exam_name;option.textContent=e.exam_name;select.appendChild(option);}});}
 function validSelection(){const picked=selectedSubjects();if(!picked.length){$('status').textContent='Choose at least one subject to find questions.';return false;}if(new Set(picked).size!==picked.length){$('status').textContent='Please choose each subject only once.';return false;}return true;}
 async function loadYears(){
+ const requestId=++yearRequest;
  const exam=$('exam').value;
  let data=[],from=0;
  while(true){
   const result=await db.from('exam_questions').select('year,source_name,rights_status').eq('exam',exam).eq('is_published',true).in('rights_status',rights).eq('verification_status','approved').order('year',{ascending:false}).range(from,from+999);
+  if(requestId!==yearRequest)return;
   if(result.error){console.error('Year filter:',result.error);$('year').innerHTML='<option value="">All years</option>';return;}
   data=data.concat(result.data||[]);
   if(!result.data||result.data.length<1000)break;
@@ -198,7 +200,9 @@ async function loadYears(){
  $('count').textContent=(totalHistorical+totalOriginal)+' verified published question(s) for '+exam+' · '+totalHistorical+' historical · '+totalOriginal+' original practice';
 }
 async function load(){
+ const requestId=++questionRequest;
  try{await acceptCentralSession();}catch(e){$('status').textContent='Sign-in session could not be restored: '+(e.message||'Please sign in again.');return;}
+ if(requestId!==questionRequest)return;
  if(!validSelection())return;
  updateArchiveUrl();updateArchiveTitle();
  $('status').textContent='Loading verified questions…';
@@ -212,6 +216,7 @@ async function load(){
   if(safeTerm)q=q.or('question_text.ilike.%'+safeTerm+'%,topic.ilike.%'+safeTerm+'%');
  }
  const {data,error,count}=await q.range(page*pageSize,(page+1)*pageSize-1);
+ if(requestId!==questionRequest)return;
  if(error){const detail=[error.code,error.message,error.details,error.hint].filter(Boolean).join(' — ');$('status').textContent='Question bank request failed'+(detail?': '+detail:'. Please try again.');$('count').textContent='';console.error('Question bank query:',error);return;}
  const records=(data||[]).map(x=>({...x,source_name:x.source_name||'ORYNQIA published question'}));
  total=Number(count||0);
