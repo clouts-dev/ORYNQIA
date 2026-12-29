@@ -532,8 +532,8 @@ async function applyQuestionBankPreset(){
  $('practiceMode').dispatchEvent(new Event('change'));
  setStatus('Your AI question-bank selection is ready. Check the examination, stream and subjects, then start to generate a fresh original practice set.');
 }
-applyQuestionBankPreset().catch(error=>console.warn('AI question-bank preset could not be loaded:',error));
 $('practiceMode').addEventListener('change',()=>{const mode=$('practiceMode').value;const prescribed=mode==='wounds',aiMode=mode==='ai_general'||mode==='ai_single',single=mode==='single'||mode==='ai_single';$('generalFields').style.display=prescribed?'none':'contents';$('aiPracticeNote').hidden=!aiMode;const yearLabel=document.querySelector('label[for="questionYear"]');if(yearLabel)yearLabel.textContent=aiMode?'Target practice year':'Examination year';if(prescribed){$('exam').value='JAMB UTME';$('exam').disabled=true;setStatus('Wounds to Wings is the prescribed JAMB UTME 2027 Literature-in-English text. This dedicated practice mode is specifically for the 2027 examination, not 2026.');}else{$('exam').disabled=false;for(let n=2;n<=4;n++)$('subject'+n+'Field').style.display=single?'none':'block';if(single){fillSubjects();if(!$('subject1').value)$('subject1').value=streams[$('stream').value][0];}setStatus(aiMode?'AI-generated practice creates fresh, original exam-style questions for your selected subjects. These are not official past questions or guaranteed predictions.':'Choose your subjects and year. Published-question modes use the reviewed ORYNQIA question bank.');}});
+applyQuestionBankPreset().catch(error=>console.warn('AI question-bank preset could not be loaded:',error));
 function refreshAiStudyLinks(){
  const exam=$('exam')?.value||'your examination',year=$('questionYear')?.value||'the selected year',stream=$('stream')?.value||'General',course=$('course')?.value||'not specified';
  const subjects=[1,2,3,4].map(n=>$('subject'+n)?.value).filter(Boolean);
