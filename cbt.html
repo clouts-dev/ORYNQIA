@@ -141,7 +141,7 @@ const streams={
  Commercial:['Use of English','Mathematics','Economics','Commerce','Financial Accounting','Government','Geography','Office Practice','Marketing','Business Studies','Insurance','Store Management','Bookkeeping'],
  General:['Use of English','Mathematics','Biology','Chemistry','Physics','Agricultural Science','Geography','Further Mathematics','Computer Studies','Technical Drawing','Health Science','Animal Husbandry','Food and Nutrition','Physical and Health Education','Literature-in-English','Government','Christian Religious Studies','Islamic Religious Studies','History','Civic Education','French','Arabic','Music','Visual Arts','Home Management','Economics','Commerce','Financial Accounting','Office Practice','Marketing','Business Studies','Insurance','Store Management','Bookkeeping', 'Current Affairs','Logical Reasoning','Public Service Rules','Road Safety','Teaching Aptitude','Digital Literacy','Quantitative Reasoning','Verbal Reasoning','General Knowledge','Professional Ethics','Public Administration','Reading and Writing','Listening','Speaking','Writing','Data Insights','Nursing Practice','Pharmacy Practice','Insurance','Risk Management','Civil Litigation','Criminal Litigation','Corporate Law Practice','Property Law Practice','Role-specific Knowledge']
 };
-let questions=[],current=0,answers={},remaining=1800,clock=null,deadlineAt=null,finished=false,activeSubjects=[],examStartedAt=null,activeAttemptUserId=null;
+let questions=[],current=0,answers={},remaining=1800,clock=null,deadlineAt=null,finished=false,activeSubjects=[],examStartedAt=null,activeAttemptUserId=null,activeCbtSessionId=null;
 let isPremium=false,questionAllowance=null;
 const courseCombinations={
  'Medicine and Surgery':['Use of English','Biology','Chemistry','Physics'],
@@ -221,47 +221,29 @@ async function loadQuestions(){
   const initialRemainingAllowance=questionAllowance.unlimited?Infinity:Number(questionAllowance.questions_remaining??0);
   if(initialRemainingAllowance<=0){setStatus('You have used your '+String(questionAllowance.plan||'Free')+' membership question allowance. Upgrade your plan or wait for your allowance to renew.',true);$('start').disabled=false;return;}
   isPremium=['student','premium','pro','annual'].includes(String(questionAllowance.plan||'free').toLowerCase());
-  const localBatches=await Promise.all(picked.map(async subject=>{
-   let query=db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,access_level,rights_status').eq('is_published',true).in('rights_status',['licensed','permission_granted','original','public_domain']).eq('verification_status','approved').eq('exam',exam).eq('subject',subject).order('year',{ascending:false}).limit(25);
-   if(requestedYear)query=query.eq('year',Number(requestedYear));
-   const result=await query;
-   if(result.error){console.warn('Local question bank lookup:',subject,result.error.message);return [];}
-   return (result.data||[]).map(q=>{
-    const optionPairs=[q.option_a,q.option_b,q.option_c,q.option_d,q.option_e]
-     .map((value,index)=>({value,index}))
-     .filter(x=>x.value!==null&&x.value!==undefined&&String(x.value).trim()!=='');
-    const originalAnswer=correctIndex(q.correct_option);
-    const answer=optionPairs.findIndex(x=>x.index===originalAnswer);
-    return {...q,options:optionPairs.map(x=>x.value),answer,source:'ORYNQIA'};
-   }).filter(q=>q.question_text&&q.answer>=0&&q.options.length>=2);
-  }));
-  valid=localBatches.flat();
-  // External historical-source previews are admin-only until redistribution rights are confirmed.
-  // Student CBT uses only questions already published in ORYNQIA after answer and rights approval.
-  if(!prescribed)alocMessage='External historical question feeds are restricted to administrators pending redistribution-rights confirmation.';
-  // Keep the free tier and offline packs strictly limited to free questions.
-  // Wounds to Wings gives free accounts a 10-question preview; Premium accounts
-  // can use the full set allowed by the database subscription policy.
-  if(!isPremium){
-   valid=valid.filter(q=>q.access_level==='free');
-   if(prescribed)valid=valid.slice(0,10);
-  }
-  const finalRemainingAllowance=questionAllowance?.unlimited?Infinity:Number(questionAllowance?.questions_remaining??10);
-  if(Number.isFinite(finalRemainingAllowance))valid=valid.slice(0,Math.max(0,finalRemainingAllowance));
-  const offlineEligible=valid.filter(q=>q.source!=='ALOC'&&q.access_level==='free'&&['original','public_domain'].includes(q.rights_status));
-  if(offlineEligible.length){
-   try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:new Date().toISOString(),questions:offlineEligible.slice(0,10)}));}catch(e){console.warn('Could not save offline question pack:',e.message);}
-  }
+  const finalRemainingAllowance=questionAllowance?.unlimited?40:Number(questionAllowance?.questions_remaining??10);
+  const {data:sessionData,error:sessionStartError}=await db.rpc('start_cbt_exam',{
+   p_exam:exam,
+   p_subjects:picked,
+   p_year:requestedYear?Number(requestedYear):null,
+   p_duration_seconds:Number($('duration').value)*60,
+   p_question_limit:Math.max(1,Math.min(40,finalRemainingAllowance))
+  });
+  if(sessionStartError)throw sessionStartError;
+  if(!sessionData?.session_id||!Array.isArray(sessionData.questions))throw new Error('The secure exam service returned an incomplete session.');
+  activeCbtSessionId=sessionData.session_id;
+  valid=sessionData.questions.map(q=>({...q,options:Array.isArray(q.options)?q.options:[],answer:null,explanation:null,source:'ORYNQIA',access_level:'server'}));
+  if(!valid.length)throw new Error('No approved questions are available for this exam and subject selection.');
+  deadlineAt=new Date(sessionData.expires_at).getTime();
+  remaining=Math.max(0,Math.ceil((deadlineAt-Date.now())/1000));
  }catch(err){
-  try{
-   const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');
-   if(Array.isArray(saved?.questions)&&saved.questions.length){
-    valid=saved.questions;offlineMode=true;isPremium=false;
-   }else throw err;
-  }catch(cacheError){setStatus('We could not load questions online, and no saved offline question pack is available for this selection. Connect to the internet and load these questions once first. '+(err.message||''),true);$('start').disabled=false;return;}
+  activeCbtSessionId=null;
+  setStatus('Secure CBT could not start: '+(err.message||'Please reconnect and try again. Offline answer-key practice is disabled until a secure offline exam pack is available.'),true);
+  $('start').disabled=false;
+  return;
  }
  if(!valid.length){setStatus(prescribed?'No eligible Wounds to Wings questions are available for this account yet.':(alocMessage?'No verified ORYNQIA questions are currently published for this selection. '+alocMessage:'No published, rights-cleared questions are available for this exam and subject combination yet.'),true);$('start').disabled=false;return;}
- questions=shuffle(valid);current=0;answers={};finished=false;remaining=Number($('duration').value)*60;deadlineAt=Date.now()+remaining*1000;examStartedAt=new Date();
+ questions=valid;current=0;answers={};finished=false;remaining=Math.max(0,Math.ceil((deadlineAt-Date.now())/1000));examStartedAt=new Date(sessionData.started_at);
  $('setup').style.display='none';$('result').style.display='none';$('examArea').style.display='grid';
  $('examTitle').textContent=exam+' · '+(prescribed?'Wounds to Wings — Literature-in-English':picked.join(', '));
  const planLabel=({free:'Free',student:'Student',premium:'Premium',pro:'Pro',annual:'Premium Annual'}[String(questionAllowance?.plan||'free').toLowerCase()]||'Free');
@@ -364,44 +346,34 @@ window.addEventListener('online',()=>{syncQueuedAttempts().then(r=>{if(r.synced|
 window.addEventListener('load',()=>{updatePendingSyncPanel();if(navigator.onLine)syncQueuedAttempts().then(r=>{if(r.synced)console.info('ORYNQIA restored '+r.synced+' offline CBT attempt(s).');updatePendingSyncPanel();})},{once:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(navigator.onLine)syncQueuedAttempts().then(updatePendingSyncPanel);else updatePendingSyncPanel();}});
 async function submitTest(){
- if(finished)return;
- finished=true;clearInterval(clock);clearActiveDraft();
- let score=0;questions.forEach((q,i)=>{if(answers[i]===q.answer)score++});
- const percent=Math.round(score/questions.length*100);
+ if(finished||!activeCbtSessionId)return;
+ finished=true;clearInterval(clock);
+ const answerPayload=questions.map((q,i)=>({question_id:q.id,selected_option:answers[i]===undefined?null:answers[i]}));
+ let serverResult;
+ try{
+  const {data,error}=await db.rpc('submit_cbt_exam',{p_session_id:activeCbtSessionId,p_answers:answerPayload});
+  if(error)throw error;
+  if(!data||!Number.isInteger(Number(data.score))||!Number.isInteger(Number(data.total)))throw new Error('The scoring service returned an invalid result.');
+  serverResult=data;
+ }catch(err){
+  finished=false;
+  setStatus('Your answers are still on this screen. The server could not submit the exam: '+(err.message||'Please retry when connected.'),true);
+  clock=setInterval(tick,1000);
+  return;
+ }
+ const attemptId=serverResult.attempt_id;
+ const {data:reviewRows,error:reviewError}=await db.from('practice_attempt_answers').select('question_id,correct_option,explanation,selected_option,is_correct').eq('attempt_id',attemptId).order('question_order',{ascending:true});
+ if(reviewError)console.warn('Answer review could not be loaded:',reviewError.message);
+ const reviewMap=new Map((reviewRows||[]).map(r=>[r.question_id,r]));
+ questions.forEach((q,i)=>{const r=reviewMap.get(q.id);if(r){q.answer=r.correct_option;q.explanation=r.explanation;q.serverCorrect=r.is_correct;}});
+ const score=Number(serverResult.score),total=Number(serverResult.total),percent=Number(serverResult.percentage??(score/Math.max(1,total)*100));
  const completedAt=new Date();
- const durationSeconds=Math.max(0,Number($('duration').value)*60-remaining);
- const item={date:completedAt.toISOString(),exam:$('exam').value,subject:activeSubjects.join(', '),score,total:questions.length,percent,practiceMode:$('practiceMode').value,durationSeconds};
+ const durationSeconds=Number(serverResult.duration_seconds||0);
+ const item={date:completedAt.toISOString(),exam:$('exam').value,subject:activeSubjects.join(', '),score,total,percent,practiceMode:$('practiceMode').value,durationSeconds,attemptId};
  let history=[];try{history=JSON.parse(localStorage.getItem('orynqiaPracticeHistory')||'[]')}catch{}
  history.unshift(item);try{localStorage.setItem('orynqiaPracticeHistory',JSON.stringify(history.slice(0,30)))}catch(e){console.warn('Could not save local practice history:',e.message)}
- let syncMessage='Your result is saved on this device. Sign in and reconnect to sync it to your account.';
- let queueEntry=null;
- try{
-  const {data:{session},error:authError}=await db.auth.getSession();
-  if(authError)throw authError;
-  const userId=session?.user?.id||null;
-  const clientAttemptId=crypto.randomUUID();
-  const attemptPayload={user_id:userId,exam:item.exam,subject:item.subject,score:item.score,total:item.total,percentage:percent,practice_mode:item.practiceMode,started_at:(examStartedAt||completedAt).toISOString(),completed_at:item.date,duration_seconds:durationSeconds,settings:{stream:$('stream').value,course:$('course').value||null,institution:$('institution').value.trim()||null,subjects:activeSubjects}};
-  const answerRows=makeAnswerRows(null,userId,questions,answers);
-  queueEntry={client_attempt_id:clientAttemptId,user_id:userId,attempt_payload:attemptPayload,answer_rows:answerRows,created_at:item.date};
-  const queue=readPendingAttempts();
-  if(queue.length>=10)throw new Error('There are already 10 practice attempts waiting to sync. Reconnect and sync them before starting another offline attempt.');
-  queue.push(queueEntry);
-  if(!writePendingAttempts(queue))throw new Error('Device storage is full; the result is visible now but could not be queued for automatic cloud sync.');
-  await updatePendingSyncPanel();
-  if(navigator.onLine&&session){
-   const result=await syncQueuedAttempts();
-   if(result.pending===0)syncMessage='Your result and full answer review have been securely synced to your ORYNQIA account.';
-   else if(result.reason)syncMessage='Saved on this device. Cloud sync is pending: '+escapeHtml(result.reason)+'. Reconnect or sign in again to retry.';
-   else syncMessage='Saved on this device. '+result.pending+' attempt(s) are waiting to sync when your connection is restored.';
-  }else if(!session)syncMessage='Saved on this device. Sign in to ORYNQIA when online to sync this attempt; it will remain queued on this device.';
-   else syncMessage='Offline attempt saved on this device. It will automatically sync when your connection returns. Your membership question allowance is checked by the server during sync.';
- }catch(err){
-  console.warn('Could not queue CBT attempt:',err);
-  syncMessage='Your score is shown below, but automatic cloud sync could not be queued: '+escapeHtml(err.message||'Device storage unavailable.');
- }
  $('examArea').style.display='none';$('result').style.display='block';
- $('result').innerHTML='<h2 style="color:var(--navy);margin-top:0">Your practice result</h2><div class="score">'+score+'/'+questions.length+'</div><p><strong>'+percent+'%</strong> · '+(percent>=70?'Good work! Keep practising.':'Keep learning. Review the explanations below.')+'</p><p class="muted small">'+escapeHtml(item.exam)+' · '+escapeHtml(item.subject)+' · '+new Date(item.date).toLocaleString()+' · '+Math.floor(durationSeconds/60)+'m '+(durationSeconds%60)+'s</p><p class="status">'+syncMessage+'</p><h3>Answer review</h3>'+questions.map((q,i)=>'<div class="review"><strong>'+(i+1)+'. '+escapeHtml(q.question_text)+'</strong><p class="'+(answers[i]===q.answer?'correct':'wrong')+'">'+(answers[i]===undefined?'Not answered':answers[i]===q.answer?'Correct':'Your answer: '+escapeHtml(q.options[answers[i]]))+' · Correct answer: '+String.fromCharCode(65+q.answer)+'. '+escapeHtml(q.options[q.answer])+'</p><div class="explanation"><strong>Explanation:</strong> '+escapeHtml(q.explanation||'No explanation has been added for this question yet.')+'</div></div>').join('')+'<button class="secondary" id="syncNow" type="button">Sync saved attempts</button> <button class="primary" id="again">Practise again</button>';
- $('syncNow').addEventListener('click',async()=>{const b=$('syncNow');b.disabled=true;b.textContent='Syncing…';const r=await syncQueuedAttempts();$('result').querySelector('.status').textContent=r.pending===0?'All saved practice attempts and answer reviews are synced.':(r.reason||'Some attempts are still waiting for a connection or account access.');b.disabled=false;b.textContent='Retry sync';});
+ $('result').innerHTML='<h2 style="color:var(--navy);margin-top:0">Your practice result</h2><div class="score">'+score+'/'+total+'</div><p><strong>'+percent+'%</strong> · '+(percent>=70?'Good work! Keep practising.':'Keep learning. Review the explanations below.')+'</p><p class="muted small">'+escapeHtml(item.exam)+' · '+escapeHtml(item.subject)+' · '+completedAt.toLocaleString()+' · '+Math.floor(durationSeconds/60)+'m '+(durationSeconds%60)+'s</p><p class="status">Your exam was scored by ORYNQIA securely and saved to your account. Duplicate submissions return the original result.</p><h3>Answer review</h3>'+questions.map((q,i)=>{const r=reviewMap.get(q.id);const correct=Number(r?.correct_option??q.answer);const selected=answers[i];return '<div class="review"><strong>'+(i+1)+'. '+escapeHtml(q.question_text)+'</strong><p class="'+(r?.is_correct?'correct':'wrong')+'">'+(selected===undefined?'Not answered':r?.is_correct?'Correct':'Your answer: '+escapeHtml(q.options[selected]??''))+' · Correct answer: '+String.fromCharCode(65+correct)+'. '+escapeHtml(q.options[correct]??'')+'</p><div class="explanation"><strong>Explanation:</strong> '+escapeHtml(q.explanation||'No explanation has been added for this question yet.')+'</div></div>';}).join('')+'<button class="primary" id="again">Practise again</button>';
  $('again').addEventListener('click',()=>location.reload());window.scrollTo(0,0);
 }
 $('stream').addEventListener('change',fillSubjects);$('course').addEventListener('change',applyCourseCombination);fillCourses();fillSubjects();
