@@ -221,9 +221,13 @@ function fillSubjects(){const choices=streams[$('stream').value];for(let n=1;n<=
 async function loadCatalogueSubjects(){
  const exam=$('exam')?.value;if(!exam)return;
  try{
-  const {data,error}=await db.from('exam_catalogue').select('subjects').eq('exam_name',exam).eq('is_active',true).maybeSingle();
-  if(error||!Array.isArray(data?.subjects)||!data.subjects.length)return;
-  const choices=[...new Set(data.subjects.map(s=>String(s||'').trim()).filter(Boolean))];
+  const {data,error}=await db.from('exam_catalogue').select('exam_name,subjects').eq('is_active',true).order('sort_order');
+  if(error||!Array.isArray(data))return;
+  const select=$('exam'),known=new Set([...select.options].map(o=>o.value));
+  data.forEach(entry=>{if(entry.exam_name&&!known.has(entry.exam_name)){const option=document.createElement('option');option.value=entry.exam_name;option.textContent=entry.exam_name;select.appendChild(option);known.add(entry.exam_name);}});
+  const catalogue=data.find(entry=>entry.exam_name===exam);
+  if(!Array.isArray(catalogue?.subjects)||!catalogue.subjects.length)return;
+  const choices=[...new Set(catalogue.subjects.map(s=>String(s||'').trim()).filter(Boolean))];
   for(let n=1;n<=4;n++){
    const el=$('subject'+n),old=el.value;
    el.innerHTML='<option value="">Choose subject</option>'+choices.map(s=>'<option>'+escapeHtml(s)+'</option>').join('');
