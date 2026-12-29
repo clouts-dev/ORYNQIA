@@ -568,3 +568,9 @@ Production security cannot guarantee that a website is impossible to hack. The t
 - Added no-store/no-cache headers for the dashboard and pricing HTML so clients do not continue serving a stale page after deployment; static brand CSS is cacheable as an immutable versioned asset.
 - Deployed the full Combo production asset set to Cloudflare Pages again, including `/_headers`. Deployment `d4ecaf17-d85b-49d5-b161-975bf8a7377e` reports production deploy stage success. Preview URL: `https://d4ecaf17.orynqia-combo.pages.dev`; custom domain remains `combo.orynqia.name.ng`.
 - Supabase log review shows the old publishable-key 401s were generated before the 11:56 UTC production deployment. No post-deployment authenticated request has yet been observed, so the API-key fix remains pending browser verification.
+
+
+### Post-deployment Combo API verification — 29 December 2026
+- After Cloudflare production deployment `d4ecaf17-d85b-49d5-b161-975bf8a7377e`, Supabase edge logs recorded the Combo browser's `get_my_question_allowance` RPC as HTTP 200 and its `product_entitlements` lookup as HTTP 200 at 11:56:46 UTC. Their preflight OPTIONS requests also returned HTTP 200.
+- The prior `UNAUTHORIZED_INVALID_API_KEY` / `bad_length` events were from requests before this production deployment. The two main membership data requests are now successfully reaching Supabase from the public Combo origin. This verifies the API-key/data-request failure path is corrected for that browser request.
+- Still not verified: the rendered card values in the user's own browser, the central auth redirect/session lifecycle, the actual membership status/allowances for all product combinations, and Paystack checkout/webhook/admin approval/expiry. No payment was initiated.
