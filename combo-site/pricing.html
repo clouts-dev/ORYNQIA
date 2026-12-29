@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Combo brings ORYNQIA Student & CBT and CLOVEN AI together. Pay once and use both with the same ORYNQIA account."><title>ORYNQIA Combo Plans | ORYNQIA</title><link rel="stylesheet" href="/assets/orynqia-brand-system.css?v=2">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Combo brings ORYNQIA Student & CBT and CLOVEN AI together. Pay once and use both with the same ORYNQIA account."><title>ORYNQIA Combo Plans | ORYNQIA</title><link rel="stylesheet" href="/assets/orynqia-brand-system.css?v=2">
 <style>
 :root{--combo-ink:#172b3e;--combo-muted:#657688;--combo-navy:#102c46;--combo-teal:#087f79;--combo-line:#dce5e9;--combo-paper:#f4f6f5;--combo-gold:#c69b50}
 *{box-sizing:border-box}
@@ -50,7 +50,7 @@ const statusBox=document.getElementById("status");
 function status(t,err=false){statusBox.textContent=t;statusBox.classList.toggle("error",err)}
 async function session(){
  const h=new URLSearchParams(location.hash.slice(1)),a=h.get("access_token"),r=h.get("refresh_token");
- if(a&&r){const {data,error}=await supabase.auth.setSession({access_token:a,refresh_token:r});if(error)throw error;history.replaceState({},document.title,location.pathname+location.search);return data.session}
+ if(a&&r){history.replaceState(null,document.title,location.pathname+location.search);const {data,error}=await supabase.auth.setSession({access_token:a,refresh_token:r});if(error)throw error;return data.session}
  const {data,error}=await supabase.auth.getSession();if(error)throw error;if(!data.session)throw new Error("Please sign in with your ORYNQIA account before purchasing.");return data.session
 }
 document.querySelectorAll("[data-plan]").forEach(btn=>btn.addEventListener("click",async()=>{
