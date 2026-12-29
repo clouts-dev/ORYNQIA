@@ -1,6 +1,7 @@
 export default {
  async fetch(request) {
   const incoming=new URL(request.url),upstream=new URL(request.url);
+  if(incoming.hostname==="orynqia.name.ng"&&incoming.pathname==="/services/pay.html")return Response.redirect("https://pay.orynqia.name.ng/"+incoming.search,301);
   if(incoming.hostname==="orynqia.name.ng"&&(incoming.pathname==="/ecosystem.html"||incoming.pathname==="/nexus.html"))return Response.redirect("https://circles.orynqia.name.ng/",301);
   if(incoming.hostname==="orynqia.name.ng"&&incoming.pathname==="/team.html")return Response.redirect("https://team.orynqia.name.ng/",301);
   if((incoming.hostname==="nexus.orynqia.name.ng"||incoming.hostname==="ecosystem.orynqia.name.ng")&&incoming.pathname==="/")return Response.redirect("https://circles.orynqia.name.ng/",301);
@@ -65,7 +66,7 @@ export default {
    "creative.orynqia.name.ng":"/services/creative.html","business.orynqia.name.ng":"/business-centre.html",
    "news.orynqia.name.ng":"/services/news.html","support.orynqia.name.ng":"/support.html",
    "admin.orynqia.name.ng":"/admin.html","clovenai.orynqia.name.ng":"/cloven-home.html",
-   "pay.orynqia.name.ng":"/services/airtime.html","scholarships.orynqia.name.ng":"/scholarships.html",
+   "pay.orynqia.name.ng":"/pay-site/index.html","scholarships.orynqia.name.ng":"/scholarships.html",
    "scholarship.orynqia.name.ng":"/scholarships.html","textbooks.orynqia.name.ng":"/textbooks.html",
    "tutors.orynqia.name.ng":"/tutor-dashboard.html","courier.orynqia.name.ng":"/courier-dashboard.html",
    "social.orynqia.name.ng":"/community.html","student-connect.orynqia.name.ng":"/student-connect.html",
