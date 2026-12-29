@@ -132,7 +132,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(24,184,200,.35)!i
 </main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1la2l1cXVoYm5vcndpZ2lqc3FhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODM4NDAsImV4cCI6MjExMzI1OTg0MH0.uUconxsaHy7cOiaz65AmBRKjFM5TCHt22XsLHoqjuVc',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 async function acceptCentralSession(){let payload=null;try{payload=JSON.parse(sessionStorage.getItem('orynqia_auth_handoff')||'null');sessionStorage.removeItem('orynqia_auth_handoff')}catch{}if(!payload){const params=new URLSearchParams(location.hash.slice(1));const access=params.get('access_token'),refresh=params.get('refresh_token');if(access&&refresh)payload={access_token:access,refresh_token:refresh}}if(!payload?.access_token||!payload?.refresh_token)return null;history.replaceState(null,document.title,location.pathname+location.search);const {data,error}=await db.auth.setSession(payload);if(error)throw error;return data.session;}
 
 const $=id=>document.getElementById(id);const initialExam=new URLSearchParams(location.search).get('exam');if(initialExam&&[...$('exam').options].some(o=>o.value===initialExam||o.textContent===initialExam))$('exam').value=initialExam;
@@ -244,11 +244,15 @@ async function loadQuestions(){
   remaining=Math.max(0,Math.ceil((deadlineAt-Date.now())/1000));
  }catch(err){
   activeCbtSessionId=null;
-  setStatus('Secure CBT could not start: '+(err.message||'Please reconnect and try again. Offline answer-key practice is disabled until a secure offline exam pack is available.'),true);
+  const detail=String(err?.message||'Please reconnect and try again.');
+  const noQuestions=/No published, approved and accessible questions match this selection|No approved questions are available/i.test(detail);
+  setStatus(noQuestions
+   ? 'CBT is temporarily unavailable for this selection. The question bank currently has no questions that have completed verification and publication approval. Your exam setup and account are working; please choose another selection or visit the Question Bank to see currently available material. We will not expose unreviewed questions.'
+   : 'Secure CBT could not start: '+detail+'. Please retry or contact ORYNQIA support if this continues.',true);
   $('start').disabled=false;
   return;
  }
- if(!valid.length){setStatus(prescribed?'No eligible Wounds to Wings questions are available for this account yet.':(alocMessage?'No verified ORYNQIA questions are currently published for this selection. '+alocMessage:'No published, rights-cleared questions are available for this exam and subject combination yet.'),true);$('start').disabled=false;return;}
+ if(!valid.length){setStatus('No approved questions are currently available for this selection. Your account and CBT setup were checked successfully, but the question bank has no published questions matching these subjects, exam and year. Try a different selection or visit the Question Bank. Unreviewed questions are intentionally not served.',true);$('start').disabled=false;return;}
  questions=valid;current=0;answers={};finished=false;remaining=Math.max(0,Math.ceil((deadlineAt-Date.now())/1000));examStartedAt=new Date(sessionData.started_at);
  $('setup').style.display='none';$('result').style.display='none';$('examArea').style.display='grid';
  $('examTitle').textContent=exam+' · '+(prescribed?'Wounds to Wings — Literature-in-English':picked.join(', '));
