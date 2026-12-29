@@ -235,23 +235,9 @@ async function loadQuestions(){
    }).filter(q=>q.question_text&&q.answer>=0&&q.options.length>=2);
   }));
   valid=localBatches.flat();
-  // ALOC historical questions are fetched server-side; its API key never reaches the browser.
-  // Do not persist ALOC content in the permanent offline question pack.
-  if(!prescribed){
-   const alocResults=await Promise.all(picked.map(async subject=>{
-    const {data,error}=await db.functions.invoke('aloc-questions',{body:{exam,subject,year:requestedYear||undefined,limit:15}});
-    if(error){alocMessage=error.message||'ALOC request failed';console.warn('ALOC question feed:',subject,alocMessage);return [];}
-    if(data?.error){alocMessage=data.message||data.error;console.warn('ALOC question feed:',subject,alocMessage);return [];}
-    return (data?.questions||[]).map(q=>{
-     const optionPairs=[q.option_a,q.option_b,q.option_c,q.option_d,q.option_e]
-      .map((value,index)=>({value,index})).filter(x=>x.value!==null&&x.value!==undefined&&String(x.value).trim()!=='');
-     const answer=optionPairs.findIndex(x=>x.index===correctIndex(q.correct_option));
-     return {...q,id:'aloc:'+String(q.id||crypto.randomUUID()),options:optionPairs.map(x=>x.value),answer,source:'ALOC',access_level:'free',rights_status:'licensed'};
-    }).filter(q=>q.question_text&&q.answer>=0&&q.options.length>=2);
-   }));
-   const seen=new Set(valid.map(q=>(String(q.question_text).trim().toLowerCase())));
-   for(const batch of alocResults)for(const q of batch){const key=String(q.question_text).trim().toLowerCase();if(!seen.has(key)){valid.push(q);seen.add(key);}}
-  }
+  // External historical-source previews are admin-only until redistribution rights are confirmed.
+  // Student CBT uses only questions already published in ORYNQIA after answer and rights approval.
+  if(!prescribed)alocMessage='External historical question feeds are restricted to administrators pending redistribution-rights confirmation.';
   // Keep the free tier and offline packs strictly limited to free questions.
   // Wounds to Wings gives free accounts a 10-question preview; Premium accounts
   // can use the full set allowed by the database subscription policy.
@@ -273,7 +259,7 @@ async function loadQuestions(){
    }else throw err;
   }catch(cacheError){setStatus('We could not load questions online, and no saved offline question pack is available for this selection. Connect to the internet and load these questions once first. '+(err.message||''),true);$('start').disabled=false;return;}
  }
- if(!valid.length){setStatus(prescribed?'No eligible Wounds to Wings questions are available for this account yet.':(alocMessage?'ALOC could not provide questions: '+alocMessage:'No published, rights-cleared questions are available for this exam and subject combination yet.'),true);$('start').disabled=false;return;}
+ if(!valid.length){setStatus(prescribed?'No eligible Wounds to Wings questions are available for this account yet.':(alocMessage?'No verified ORYNQIA questions are currently published for this selection. '+alocMessage:'No published, rights-cleared questions are available for this exam and subject combination yet.'),true);$('start').disabled=false;return;}
  questions=shuffle(valid);current=0;answers={};finished=false;remaining=Number($('duration').value)*60;deadlineAt=Date.now()+remaining*1000;examStartedAt=new Date();
  $('setup').style.display='none';$('result').style.display='none';$('examArea').style.display='grid';
  $('examTitle').textContent=exam+' · '+(prescribed?'Wounds to Wings — Literature-in-English':picked.join(', '));
