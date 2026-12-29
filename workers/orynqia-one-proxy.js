@@ -102,11 +102,12 @@ export default {
     if(/<style\b/i.test(html))html=html.replace(/<style\b/i,sharedStyle+"<style");
     else html=html.replace(/<\/head>/i,sharedStyle+"</head>");
    }
-   if(!html.includes("wallet-activation.js"))html=html.replace(/<\/body>/i,'<script type="module" src="/wallet-activation.js?v=1"></script></body>');
+   // Do not inject wallet or membership redirects into unrelated ORYNQIA services.
    const h=new Headers(originResponse.headers);h.delete("content-length");h.delete("content-encoding");
    response=new Response(html,{status:originResponse.status,statusText:originResponse.statusText,headers:h});
   }else response=new Response(originResponse.body,originResponse);
   const loc=response.headers.get("Location");if(loc){try{const u=new URL(loc,upstream);if(u.hostname==="orynqia.onrender.com"){u.hostname=incoming.hostname;u.protocol="https:";response.headers.set("Location",u.toString())}}catch{}}
+  if(incoming.hostname==="students.orynqia.name.ng"&&response.headers.get("content-type")?.includes("text/html")){const h=new Headers(response.headers);h.set("Cache-Control","no-store, no-cache, must-revalidate, max-age=0");h.set("Pragma","no-cache");h.set("Referrer-Policy","no-referrer");response=new Response(response.body,{status:response.status,statusText:response.statusText,headers:h});}
   response.headers.set("X-ORYNQIA-Proxy","Cloudflare Worker");return response;
  }
 };
