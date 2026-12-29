@@ -233,6 +233,7 @@ async function loadCatalogueSubjects(){
 }
 function selectedSubjects(){return [1,2,3,4].map(n=>$('subject'+n).value).filter(Boolean)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function raceTimeout(promise,ms,message){return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error(message)),ms);promise.then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});});}
 function setStatus(message,error=false){
  const el=$('status');el.textContent=message;el.classList.toggle('error',error);
  if(error&&message.includes('Official scored CBT is temporarily unavailable')){
@@ -284,7 +285,8 @@ async function loadQuestions(){
   const finalRemainingAllowance=questionAllowance?.unlimited?40:Number(questionAllowance?.questions_remaining??10);
   let startedSession=null,sessionStartError=null;
   if(aiMode){
-   const response=await db.functions.invoke('ai-generated-cbt',{body:{exam,subjects:picked,target_year:Number(requestedYear||2027),duration_seconds:Number($('duration').value)*60,question_count:Math.max(1,Math.min(40,finalRemainingAllowance))}});
+   setStatus('Membership confirmed. Generating original AI exam-style questions… This may take a short moment.');
+   const response=await raceTimeout(db.functions.invoke('ai-generated-cbt',{body:{exam,subjects:picked,target_year:Number(requestedYear||2027),duration_seconds:Number($('duration').value)*60,question_count:Math.max(1,Math.min(40,finalRemainingAllowance))}}),90000,'AI question generation took too long to respond. Your exam has not started. Please retry; if it happens again, contact ORYNQIA support.');
    startedSession=response.data;sessionStartError=response.error;
    if(sessionStartError){let message=sessionStartError.message||'AI practice could not start.';try{const detail=await sessionStartError.context?.json();if(detail?.error)message=detail.error;}catch{}throw new Error(message);}
   }else{
