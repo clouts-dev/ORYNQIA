@@ -237,7 +237,8 @@ async function loadQuestions(){
   valid=sessionData.questions.map(q=>({...q,options:Array.isArray(q.options)?q.options:[],answer:null,explanation:null,source:'ORYNQIA',access_level:'server'}));
   if(!valid.length)throw new Error('No approved questions are available for this exam and subject selection.');
   const allowanceRefresh=await db.rpc('get_my_question_allowance');
-  if(!allowanceRefresh.error&&allowanceRefresh.data)questionAllowance=allowanceRefresh.data;
+  const allowanceRefreshUnavailable=Boolean(allowanceRefresh.error||!allowanceRefresh.data);
+  if(!allowanceRefreshUnavailable)questionAllowance=allowanceRefresh.data;
   deadlineAt=new Date(sessionData.expires_at).getTime();
   remaining=Math.max(0,Math.ceil((deadlineAt-Date.now())/1000));
  }catch(err){
@@ -251,7 +252,7 @@ async function loadQuestions(){
  $('setup').style.display='none';$('result').style.display='none';$('examArea').style.display='grid';
  $('examTitle').textContent=exam+' · '+(prescribed?'Wounds to Wings — Literature-in-English':picked.join(', '));
  const planLabel=({free:'Free',student:'Student',premium:'Premium',pro:'Pro',annual:'Premium Annual'}[String(questionAllowance?.plan||'free').toLowerCase()]||'Free');
- const allowanceNote=questionAllowance?.unlimited?'Premium Annual membership · Unlimited question allowance':(planLabel+' membership · '+String(questionAllowance?.questions_remaining??valid.length)+' questions remaining this period');
+ const allowanceNote=allowanceRefreshUnavailable?(planLabel+' membership · '+String(sessionData.question_count||valid.length)+' questions reserved for this test; latest balance refresh unavailable'):questionAllowance?.unlimited?'Premium Annual membership · Unlimited question allowance':(planLabel+' membership · '+String(questionAllowance?.questions_remaining??valid.length)+' questions remaining this period');
  setStatus('Secure exam session created. The answer key stays on the server and your result will be calculated when you submit. · '+allowanceNote);
  render();updateTimer();clock=setInterval(tick,1000);window.scrollTo(0,0);$('start').disabled=false;saveActiveDraft();
 }
