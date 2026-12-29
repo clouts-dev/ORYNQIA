@@ -1167,7 +1167,7 @@ logoutButton.addEventListener('click',async()=>{
   logoutButton.disabled=true;
   logoutButton.textContent='Signing out…';
   try{
-    document.cookie='orynqia_logout_at='+Date.now()+';domain=.orynqia.name.ng;path=/;max-age=31536000;secure;samesite=lax';
+    document.cookie='orynqia_logout_at='+Math.floor(Date.now()/1000)+';domain=.orynqia.name.ng;path=/;max-age=31536000;secure;samesite=lax';
     const {error}=await sb.auth.signOut({scope:'global'});
     if(error)throw error;
     location.replace('https://one.orynqia.name.ng/auth.html?mode=login&signed_out=1');
