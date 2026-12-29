@@ -1,0 +1,14 @@
+/* ORYNQIA shared header mark — lightweight, independent of page layout. */
+:where(header,.top,.topbar,.topbar-inner,.nav,.navbar,.site-header) a.brand:not(:has(img,svg)),
+:where(header,.top,.topbar,.topbar-inner,.nav,.navbar,.site-header) a.logo:not(:has(img,svg)){
+ display:inline-flex;align-items:center;gap:9px;
+}
+:where(header,.top,.topbar,.topbar-inner,.nav,.navbar,.site-header) a.brand:not(:has(img,svg))::before,
+:where(header,.top,.topbar,.topbar-inner,.nav,.navbar,.site-header) a.logo:not(:has(img,svg))::before{
+ content:"";display:inline-block;flex:0 0 34px;width:34px;height:34px;
+ background:url("/orynqia-logo.svg") center/contain no-repeat;
+}
+@media(max-width:600px){
+ :where(header,.top,.topbar,.topbar-inner,.nav,.navbar,.site-header) a.brand:not(:has(img,svg))::before,
+ :where(header,.top,.topbar,.topbar-inner,.nav,.navbar,.site-header) a.logo:not(:has(img,svg))::before{width:30px;height:30px;flex-basis:30px}
+}
