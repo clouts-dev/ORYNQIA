@@ -57,8 +57,30 @@ body.has-student-shell{padding-top:68px!important;background:#050817!important;c
 </div>
 </main>
 <script type="module">
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+async function loadSupabaseSDK(){
+ const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm','https://esm.sh/@supabase/supabase-js@2'];
+ let lastError;
+ for(const source of sources){
+  let timer;
+  try{
+   const sdk=await Promise.race([import(source),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('The secure results library timed out.')),12000)})]);
+   clearTimeout(timer);
+   if(typeof sdk.createClient!=='function')throw new Error('The results library did not initialise correctly.');
+   return sdk;
+  }catch(error){clearTimeout(timer);lastError=error;console.warn('ORYNQIA results SDK source unavailable:',source,error?.message||error)}
+ }
+ throw lastError||new Error('The secure results library is unavailable.');
+}
+let db;
+try{
+ const sdk=await loadSupabaseSDK();
+ db=sdk.createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+}catch(error){
+ console.error('ORYNQIA results initialisation failed:',error);
+ $('attemptList').textContent='The secure results service could not start. Please check your connection and refresh this page.';
+ $('insightSummary').textContent='Learning insights are unavailable until the secure results service reconnects.';
+ throw error;
+}
 async function acceptCentralSession(client){const p=new URLSearchParams(location.hash.slice(1));const access=p.get('access_token'),refresh=p.get('refresh_token');if(!access||!refresh)return null;history.replaceState(null,document.title,location.pathname+location.search);const {data,error}=await client.auth.setSession({access_token:access,refresh_token:refresh});if(error)throw error;return data.session;}
 
 const $=id=>document.getElementById(id);
@@ -66,8 +88,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const date=s=>s?new Date(s).toLocaleString():'Date unavailable';
 let attempts=[],activeUserId=null,reviewRequest=0;
 async function init(){
-  await acceptCentralSession(db);
  try{
+  await acceptCentralSession(db);
   $('attemptList').textContent='Connecting securely to your saved results…';
   const sessionResult=await Promise.race([
    db.auth.getSession(),
