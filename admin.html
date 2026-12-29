@@ -759,7 +759,10 @@ async function loadCoverage(){
  });
  const duplicateCandidateRows=[...fingerprints.values()].reduce((sum,count)=>sum+(count>1?count:0),0);
  const duplicateCandidateGroups=[...fingerprints.values()].filter(count=>count>1).length;
- const awaitingContent=rows.filter(x=>!x.is_published&&x.verification_status==='unverified').length;\n const awaitingAnswer=rows.filter(x=>!x.is_published&&x.verification_status==='content_checked').length;\n const awaitingApproval=rows.filter(x=>!x.is_published&&x.verification_status==='answer_checked').length;\n const qualityCards=[['Awaiting content check',awaitingContent],['Awaiting answer check',awaitingAnswer],['Awaiting final approval',awaitingApproval],['Unpublished review backlog',reviewBacklog],['Not yet approved',notApproved],['Missing/short explanation',missingExplanation],['Short question text',shortQuestionText],['Missing source name',missingSource],['Rights evidence gaps',missingRightsEvidence],['Invalid answer key',invalidAnswerKey],['Fewer than 2 options',missingOptions],['Reviewer evidence gaps',missingReviewerEvidence],['Duplicate wording candidates',duplicateCandidateRows]];
+ const awaitingContent=rows.filter(x=>!x.is_published&&x.verification_status==='unverified').length;
+ const awaitingAnswer=rows.filter(x=>!x.is_published&&x.verification_status==='content_checked').length;
+ const awaitingApproval=rows.filter(x=>!x.is_published&&x.verification_status==='answer_checked').length;
+ const qualityCards=[['Awaiting content check',awaitingContent],['Awaiting answer check',awaitingAnswer],['Awaiting final approval',awaitingApproval],['Unpublished review backlog',reviewBacklog],['Not yet approved',notApproved],['Missing/short explanation',missingExplanation],['Short question text',shortQuestionText],['Missing source name',missingSource],['Rights evidence gaps',missingRightsEvidence],['Invalid answer key',invalidAnswerKey],['Fewer than 2 options',missingOptions],['Reviewer evidence gaps',missingReviewerEvidence],['Duplicate wording candidates',duplicateCandidateRows]];
  const qualityHtml='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0">'+qualityCards.map(([label,count])=>'<div class="metric"><span class="muted">'+label+'</span><b>'+count+'</b></div>').join('')+'</div>';
  const subjectGroups=new Map();
  rows.forEach(q=>{
