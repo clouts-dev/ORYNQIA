@@ -247,12 +247,12 @@ async function loadQuestions(){
   const detail=String(err?.message||'Please reconnect and try again.');
   const noQuestions=/No published, approved and accessible questions match this selection|No approved questions are available/i.test(detail);
   setStatus(noQuestions
-   ? 'CBT is temporarily unavailable for this selection. The question bank currently has no questions that have completed verification and publication approval. Your exam setup and account are working; please choose another selection or visit the Question Bank to see currently available material. We will not expose unreviewed questions.'
+   ? 'CBT is not available yet: the live question bank has no approved and published questions. This is a bank-wide review status, not a problem with your chosen subjects. We are keeping unreviewed questions out of student tests. Please return after a matching verified set has been published.'
    : 'Secure CBT could not start: '+detail+'. Please retry or contact ORYNQIA support if this continues.',true);
   $('start').disabled=false;
   return;
  }
- if(!valid.length){setStatus('No approved questions are currently available for this selection. Your account and CBT setup were checked successfully, but the question bank has no published questions matching these subjects, exam and year. Try a different selection or visit the Question Bank. Unreviewed questions are intentionally not served.',true);$('start').disabled=false;return;}
+ if(!valid.length){setStatus('No approved questions were returned for this selection. The secure service did not start an exam or consume your question allowance. Try again after a matching verified question set has been published. Unreviewed questions are intentionally not served.',true);$('start').disabled=false;return;}
  questions=valid;current=0;answers={};finished=false;remaining=Math.max(0,Math.ceil((deadlineAt-Date.now())/1000));examStartedAt=new Date(sessionData.started_at);
  $('setup').style.display='none';$('result').style.display='none';$('examArea').style.display='grid';
  $('examTitle').textContent=exam+' · '+(prescribed?'Wounds to Wings — Literature-in-English':picked.join(', '));
