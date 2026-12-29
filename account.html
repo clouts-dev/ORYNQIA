@@ -55,8 +55,10 @@ main{width:min(960px,calc(100% - 32px));margin:34px auto 60px}.intro{margin-bott
 <section class="panel" style="grid-column:1/-1"><h2>Your account data</h2><p class="muted">Download a copy of your ORYNQIA profile and basic account details. This export does not include payment credentials or other users’ data.</p><button class="secondary" id="exportData" type="button">Download my profile data</button></section>
 </div></main><footer>© <span id="year"></span> ORYNQIA · One account across connected services.</footer>
 <script src="./assets/nigeria-location-data.js" defer></script><script type="module">
-import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+async function loadSupabaseSDK(){const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm','https://esm.sh/@supabase/supabase-js@2'];let lastError;for(const source of sources){let timer;try{const sdk=await Promise.race([import(source),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Account service library timed out.')),12000)})]);clearTimeout(timer);if(typeof sdk.createClient!=='function')throw new Error('Account service library unavailable.');return sdk}catch(error){clearTimeout(timer);lastError=error;console.warn('ORYNQIA account SDK source unavailable:',source,error?.message||error)}}throw lastError||new Error('Account service library unavailable.')}
+let sdk;try{sdk=await loadSupabaseSDK()}catch(error){console.error('ORYNQIA account SDK initialization failed:',error);const el=document.getElementById('message');if(el){el.textContent='The secure account service could not be loaded. Check your connection and refresh this page.';el.className='message error';el.style.display='block'}const buttons=[document.getElementById('saveBtn'),document.getElementById('savePreferences'),document.getElementById('passwordBtn')];buttons.forEach(b=>{if(b)b.disabled=true});}
+if(sdk){const db=sdk.createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}});
+
 async function acceptCentralSession(client){const p=new URLSearchParams(location.hash.slice(1));const access=p.get('access_token'),refresh=p.get('refresh_token');if(!access||!refresh)return null;history.replaceState(null,document.title,location.pathname+location.search);const {data,error}=await client.auth.setSession({access_token:access,refresh_token:refresh});if(error)throw error;return data.session;}
 
 const $=id=>document.getElementById(id);let user=null;
@@ -88,4 +90,5 @@ $('exportData').addEventListener('click',async()=>{try{const{data,error}=await d
 db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')location.replace('./auth.html?mode=login');if(event==='USER_UPDATED'&&session?.user){user=session.user;$('emailState').textContent=user.email_confirmed_at?'Email verified':'Email not yet verified';$('resendVerify').style.display=user.email_confirmed_at?'none':'inline-block'}});
 $('year').textContent=new Date().getFullYear();
 try{await loadProfile();await loadServiceAccess();await loadPreferences()}catch(e){message(e.message||'Unable to load your profile.','error')}
+}
 </script></body></html>
