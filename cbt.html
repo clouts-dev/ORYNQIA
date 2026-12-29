@@ -119,7 +119,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(24,184,200,.35)!i
  <button class="secondary start" id="resumeDraft" type="button" style="display:none;margin-top:10px">Resume saved practice</button>
 <div class="status" id="status" role="status">Choose your academic stream and intended course. ORYNQIA will suggest a practice combination.</div>
 <p class="muted small" id="comboNote">Important: subject combinations can vary by institution. Confirm your exact course and institution requirements with <a href="https://eligibility.jamb.gov.ng/" target="_blank" rel="noopener" style="color:#1769aa;text-decoration:underline">JAMB IBASS</a> before registration.</p>
-<p class="muted small">Choose a year to narrow your question search. Your practice result is saved on this device and synced to your student account when you are signed in.</p>
+<p class="muted small">Choose a year to narrow your question search. Your answers are scored and saved securely when you submit. If your connection drops, keep this page open and retry submission when you are online.</p>
 </section>
 <section class="sync-panel" id="syncQueuePanel" aria-live="polite"><div><strong>Practice sync status</strong><p id="syncQueueStatus">Checking saved attempts…</p></div><button id="syncQueueButton" type="button">Sync now</button></section>
 <section class="exam-layout" id="examArea">
@@ -300,43 +300,60 @@ async function updatePendingSyncPanel(){
  if(!navigator.onLine){label.textContent=queue.length+' attempt(s) are saved on this device and waiting for an internet connection.';return;}
  try{const {data,error}=await db.auth.getSession();if(error)throw error;if(!data.session){label.textContent=queue.length+' attempt(s) are saved on this device. Sign in to sync them to your account.';button.disabled=true;return;}}
  catch(e){label.textContent=queue.length+' attempt(s) are waiting. Account status could not be checked; try again shortly.';button.disabled=true;return;}
- label.textContent=queue.length+' attempt(s) are waiting to sync to your ORYNQIA account. Keep this browser data until syncing completes.';
+ const blocked=queue.find(entry=>entry.blocked&&entry.last_error);label.textContent=blocked?'A saved attempt is waiting because the membership allowance was reached: '+blocked.last_error+'. Your saved data has been kept.':queue.length+' older attempt(s) are waiting for secure server-side verification and sync.';
 }
 $('syncQueueButton').addEventListener('click',async()=>{const b=$('syncQueueButton');b.disabled=true;b.textContent='Syncing…';const r=await syncQueuedAttempts();await updatePendingSyncPanel();$('syncQueueStatus').textContent=r.pending===0?'All saved attempts and answer reviews are synced.':(r.reason||r.pending+' attempt(s) are still waiting to sync.');b.textContent='Retry sync';b.disabled=!navigator.onLine||r.pending===0;});
+let pendingSyncPromise=null;
 async function syncQueuedAttempts(){
- if(!navigator.onLine)return {synced:0,pending:readPendingAttempts().length};
- const queue=readPendingAttempts();if(!queue.length)return {synced:0,pending:0};
- let session;
- try{const {data,error}=await db.auth.getSession();if(error)throw error;session=data.session;if(!session)return {synced:0,pending:queue.length,reason:'Sign in to sync saved attempts.'};}
- catch(e){return {synced:0,pending:queue.length,reason:e.message||'Account service unavailable.'}}
- let synced=0;const remaining=[];
- for(const entry of queue){
-  try{
-   if(entry.user_id&&entry.user_id!==session.user.id){remaining.push(entry);continue;}
-   if(!entry.attempt_payload||!Array.isArray(entry.answer_rows)||!entry.client_attempt_id)throw new Error('This saved attempt is incomplete and cannot be synced safely.');
-   const answerPayload=entry.answer_rows.map(row=>({question_id:row.question_id,selected_option:row.selected_option===undefined?null:row.selected_option}));
-   const attemptPayload=entry.attempt_payload;
-   const {data:syncResult,error:syncError}=await db.rpc('sync_offline_cbt_attempt',{
-    p_client_attempt_id:entry.client_attempt_id,
-    p_exam:attemptPayload.exam,
-    p_subject:attemptPayload.subject,
-    p_practice_mode:attemptPayload.practice_mode||'practice',
-    p_started_at:attemptPayload.started_at||new Date().toISOString(),
-    p_duration_seconds:Number(attemptPayload.duration_seconds||0),
-    p_answers:answerPayload
-   });
-   if(syncError)throw syncError;
-   if(!syncResult?.attempt_id)throw new Error('The secure offline-sync service did not confirm the saved attempt.');
-   synced++;
-  }catch(e){
-   entry.last_error=String(e?.message||e||'Sync failed');
-   entry.blocked=entry.last_error.includes('QUESTION_ALLOWANCE_EXCEEDED')||entry.last_error.includes('QUESTION_ALLOWANCE_EXHAUSTED');
-   remaining.push(entry);
+ if(pendingSyncPromise)return pendingSyncPromise;
+ pendingSyncPromise=(async()=>{
+  if(!navigator.onLine)return {synced:0,pending:readPendingAttempts().length,reason:'Device is offline.'};
+  const queue=readPendingAttempts();if(!queue.length)return {synced:0,pending:0};
+  let session;
+  try{const {data,error}=await db.auth.getSession();if(error)throw error;session=data.session;if(!session)return {synced:0,pending:queue.length,reason:'Sign in to sync saved attempts.'};}
+  catch(e){return {synced:0,pending:queue.length,reason:e.message||'Account service unavailable.'}}
+  let synced=0;const remaining=[];const snapshotIds=new Set(queue.map(entry=>entry.client_attempt_id));
+  for(const entry of queue){
+   try{
+    if(entry.user_id&&entry.user_id!==session.user.id){remaining.push(entry);continue;}
+    if(!entry.attempt_payload||!Array.isArray(entry.answer_rows)||!entry.client_attempt_id)throw new Error('This saved attempt is incomplete and cannot be synced safely.');
+    const payload=entry.attempt_payload;
+    const answers=entry.answer_rows.map(row=>{
+     if(!row.question_id)throw new Error('This older saved attempt has no verified question ID and cannot be securely synced.');
+     const selected=row.selected_option===null||row.selected_option===undefined?null:Number(row.selected_option);
+     if(selected!==null&&(!Number.isInteger(selected)||selected<0||selected>4))throw new Error('This saved attempt contains an invalid answer selection.');
+     return {question_id:row.question_id,selected_option:selected};
+    });
+    const {data,error}=await db.rpc('sync_offline_cbt_attempt',{
+     p_client_attempt_id:entry.client_attempt_id,
+     p_exam:payload.exam,
+     p_subject:payload.subject,
+     p_practice_mode:payload.practice_mode||'timed',
+     p_started_at:payload.started_at||entry.created_at,
+     p_duration_seconds:Math.max(0,Math.min(14400,Number(payload.duration_seconds)||0)),
+     p_answers:answers
+    });
+    if(error)throw error;
+    if(!data?.attempt_id||!Number.isInteger(Number(data.total)))throw new Error('The secure sync service returned an incomplete result.');
+    synced++;
+   }catch(e){
+    entry.last_error=String(e?.message||e||'Sync failed');
+    entry.blocked=entry.last_error.includes('QUESTION_ALLOWANCE_EXHAUSTED');
+    remaining.push(entry);
+   }
   }
- }
- writePendingAttempts(remaining);
- await updatePendingSyncPanel();
- return {synced,pending:remaining.length,reason:remaining[0]?.last_error||''};
+  const latestQueue=readPendingAttempts();
+  const entriesAddedDuringSync=latestQueue.filter(entry=>!snapshotIds.has(entry.client_attempt_id));
+  const finalQueue=[...remaining,...entriesAddedDuringSync];
+  writePendingAttempts(finalQueue);
+  await updatePendingSyncPanel();
+  if(synced){
+   const allowanceRefresh=await db.rpc('get_my_question_allowance');
+   if(allowanceRefresh.error)console.warn('Could not refresh membership after offline sync:',allowanceRefresh.error.message);
+  }
+  return {synced,pending:finalQueue.length,reason:remaining[0]?.last_error||''};
+ })();
+ try{return await pendingSyncPromise;}finally{pendingSyncPromise=null;}
 }
 window.addEventListener('online',()=>{syncQueuedAttempts().then(r=>{if(r.synced||r.pending){console.info('ORYNQIA CBT sync:',r);}updatePendingSyncPanel();})});
 window.addEventListener('load',()=>{updatePendingSyncPanel();if(navigator.onLine)syncQueuedAttempts().then(r=>{if(r.synced)console.info('ORYNQIA restored '+r.synced+' offline CBT attempt(s).');updatePendingSyncPanel();})},{once:true});
