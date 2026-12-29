@@ -533,5 +533,5 @@ $('start').addEventListener('click',loadQuestions);$('prev').addEventListener('c
 document.getElementById('studentSearchForm')?.addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('studentSearchInput').value.trim();location.href='./question-bank.html'+(q?'?q='+encodeURIComponent(q):'')});
 document.getElementById('studentLogout')?.addEventListener('click',async()=>{await db.auth.signOut();location.href='./auth.html'});
 </script>
-<script src="./assets/orynqia-experience.js" defer></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(e=>console.warn('ORYNQIA offline support unavailable:',e)));}</script>
+<script src="./assets/orynqia-experience.js?v=20261229-account-nav" defer></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(e=>console.warn('ORYNQIA offline support unavailable:',e)));}</script>
 <script>document.getElementById('studentSearchForm')?.addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('studentSearchInput').value.trim();location.href='./question-bank.html'+(q?'?q='+encodeURIComponent(q):'')});</script></body></html>
