@@ -61,7 +61,11 @@ if(params.get('view')==='dashboard'){
  document.querySelector('footer').style.display='none';
  document.querySelector('header').style.display='flex';
  document.getElementById('dashboard').classList.add('show');
+ // The customer dashboard must not show public login/signup actions.
  document.querySelector('.links').style.display='none';
+ const publicActions=document.querySelector('.actions');
+ if(publicActions)publicActions.style.display='none';
+ document.body.classList.add('pay-dashboard-mode');
 }
 </script>
 <script type="module">
