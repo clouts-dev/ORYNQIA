@@ -15,7 +15,7 @@
 a{color:#a9caff;text-decoration:none}a:hover{color:#fff}.shell{max-width:1180px;margin:auto;padding:26px 24px 54px}
 header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:8px 0 28px;border-bottom:1px solid #ffffff18}
 .brand{display:flex;align-items:center;gap:12px;color:#fff;font-weight:850;letter-spacing:.02em}.brand img{width:38px;height:38px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.18em;font-weight:700}
-.nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-size:13px;color:#c5d3e7}
+.nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-size:13px;color:#c5d3e7}.nav a[href*="mode=logout"]{display:inline-flex;align-items:center;justify-content:center;padding:8px 13px;border:1px solid #e16b78;background:linear-gradient(135deg,#b83245,#8f2035);color:#fff;border-radius:9px;font-weight:800;box-shadow:0 5px 14px #8f203533}.nav a[href*="mode=logout"]:hover{background:linear-gradient(135deg,#d04457,#a5283d);color:#fff;transform:translateY(-1px)}
 main{padding-top:34px}.eyebrow{color:#8cb8ff;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:850}
 h1{font-size:clamp(30px,5vw,44px);line-height:1.1;letter-spacing:-.04em;margin:8px 0 12px}.intro{max-width:720px;color:#b3c3d9;margin:0 0 28px}
 .status{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #d5b76c55;background:#e7c77812;color:#f1d995;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.04em}
@@ -106,8 +106,11 @@ let sb;
 async function loadActivation(){
  const card=el('activation-card'),button=el('activation-request'),status=el('activation-status'),copy=el('activation-copy');
  card.classList.remove('hidden');
+ const {data:{session},error:sessionError}=await sb.auth.getSession();
+ if(sessionError)throw sessionError;
+ if(!session){status.textContent='Sign in to check your activation status.';button.disabled=false;button.textContent='Sign in to continue';return;}
  const {data,error}=await sb.functions.invoke('wallet-activation',{body:{action:'status'}});
- if(error)throw new Error(error.message||'Activation status could not be loaded.');
+ if(error){let detail=error.message||'Activation status could not be loaded.';try{const payload=await error.context?.json?.();if(payload?.error)detail=payload.error;}catch{}throw new Error(detail);}
  const request=data?.request;
  if(!request){status.textContent='No activation request submitted.';button.disabled=false;button.textContent='Request activation review';return;}
  if(request.status==='pending_review'){status.textContent='Request submitted · awaiting review';button.disabled=true;button.textContent='Review requested';copy.textContent='Your onboarding review request is in the queue. No payment service is enabled.';}
@@ -115,7 +118,7 @@ async function loadActivation(){
  else if(request.status==='needs_information'){status.textContent='Additional information is required. Contact ORYNQIA Support.';button.disabled=false;button.textContent='Resubmit activation review';}
  else {status.textContent='Previous request was not approved. Contact ORYNQIA Support.';button.disabled=false;button.textContent='Request another review';}
 }
-el('activation-request').addEventListener('click',async()=>{const b=el('activation-request'),s=el('activation-status');b.disabled=true;b.textContent='Submitting…';try{const {data,error}=await sb.functions.invoke('wallet-activation',{body:{action:'request'}});if(error)throw new Error(error.message||'Activation request failed.');s.textContent=data?.notice||'Activation review request submitted.';await loadActivation();}catch(e){s.textContent=e.message||'Could not submit request.';b.disabled=false;b.textContent='Try again';}});
+el('activation-request').addEventListener('click',async()=>{const b=el('activation-request'),s=el('activation-status');b.disabled=true;b.textContent='Checking sign-in…';try{const {data:{session},error:sessionError}=await sb.auth.getSession();if(sessionError)throw sessionError;if(!session){s.textContent='Your session has expired. Sign in again to submit a review.';el('signin').classList.remove('hidden');el('signin-link').focus();b.disabled=false;b.textContent='Sign in to continue';return;}b.textContent='Submitting…';const {data,error}=await sb.functions.invoke('wallet-activation',{body:{action:'request'}});if(error){let detail=error.message||'Activation request failed.';try{const payload=await error.context?.json?.();if(payload?.error)detail=payload.error;}catch{}throw new Error(detail);}s.textContent=data?.notice||'Activation review request submitted.';await loadActivation();}catch(e){console.error('Wallet activation request failed:',e);s.textContent=e.message||'Could not submit request. Please sign in again and retry.';b.disabled=false;b.textContent='Try again';}});
 async function start(){
  try{
   const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
