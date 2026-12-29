@@ -408,7 +408,7 @@ async function loadQuestionReview(){
  const year=Number($('questionReviewYear').value)||null;
  const status=$('questionReviewStatus').value;
  let query=db.from('exam_questions').select('id,exam,year,subject,topic,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,source_name,source_url,rights_status,access_level,is_published,verification_status,verification_notes', {count:'exact'}).or('is_published.eq.false,verification_status.neq.approved').order('created_at',{ascending:false}).range(questionReviewPage*questionReviewPageSize,(questionReviewPage+1)*questionReviewPageSize-1);
- const safeLike=value=>value.replace(/[%,()_*]/g,' ').replace(/\\s+/g,' ').trim();
+ const safeLike=value=>value.replace(/[%,()_*]/g,' ').replace(/\s+/g,' ').trim();
  if(exam)query=query.ilike('exam','%'+safeLike(exam)+'%');
  if(subject)query=query.ilike('subject','%'+safeLike(subject)+'%');
  if(search)query=query.ilike('question_text','%'+safeLike(search)+'%');
