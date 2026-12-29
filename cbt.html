@@ -186,9 +186,10 @@ function selectedSubjects(){return [1,2,3,4].map(n=>$('subject'+n).value).filter
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function setStatus(message,error=false){
  const el=$('status');el.textContent=message;el.classList.toggle('error',error);
- if(error&&message.includes('bank-wide review status')){
-  const link=document.createElement('a');link.href='https://orynqia.name.ng/exam-preparation.html';link.textContent='Explore exam-preparation guides';link.style.cssText='display:inline-block;margin:8px 0 0;color:inherit;font-weight:800;text-decoration:underline';
-  el.append(document.createElement('br'),link);
+ if(error&&message.includes('Official scored CBT is temporarily unavailable')){
+  const tutor=document.createElement('a');tutor.href='https://clovenai-dashboard.orynqia.name.ng/';tutor.textContent='Open CLOVEN AI learning workspace →';tutor.style.cssText='display:inline-block;margin:10px 14px 0 0;padding:10px 14px;border-radius:9px;background:#176fff;color:#fff;font-weight:850;text-decoration:none';
+  const guides=document.createElement('a');guides.href='https://orynqia.name.ng/exam-preparation.html';guides.textContent='Explore exam-preparation guides';guides.style.cssText='display:inline-block;margin:10px 0 0;color:inherit;font-weight:800;text-decoration:underline';
+  el.append(document.createElement('br'),tutor,guides);
  }
 }
 function correctIndex(value){const s=String(value??'').trim().toUpperCase();if(['A','B','C','D','E'].includes(s))return s.charCodeAt(0)-65;const n=Number(s);return Number.isInteger(n)&&n>=0&&n<=4?n:-1;}
@@ -253,7 +254,7 @@ async function loadQuestions(){
   const detail=String(err?.message||'Please reconnect and try again.');
   const noQuestions=/No published, approved and accessible questions match this selection|No approved questions are available/i.test(detail);
   setStatus(noQuestions
-   ? 'CBT is not open yet. All 290 question records in the live bank are still unverified and unpublished, so no approved question set is available for any selection. This is a bank-wide review status, not a problem with your account or chosen subjects. We will only open a test after its questions, answers, explanations and reuse rights have been checked and an administrator approves publication. No test has started and no question allowance has been used. While review continues, use the exam-preparation guides below.'
+   ? 'Official scored CBT is temporarily unavailable because the live question bank is still under academic, answer-key and reuse-rights review. This is a bank-wide review status, not a problem with your account or chosen subjects. No test has started and no question allowance has been used. You can continue learning now with CLOVEN AI: ask it to teach a subject, explain a topic, solve a question step by step or generate clearly labelled AI practice. AI-generated practice is not an official past question and does not count as a scored CBT attempt.'
    : 'Secure CBT could not start: '+detail+'. Please retry or contact ORYNQIA support if this continues.',true);
   $('start').disabled=false;
   return;
