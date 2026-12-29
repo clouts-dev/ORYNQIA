@@ -227,7 +227,14 @@ async function loadCatalogueSubjects(){
   data.forEach(entry=>{if(entry.exam_name&&!known.has(entry.exam_name)){const option=document.createElement('option');option.value=entry.exam_name;option.textContent=entry.exam_name;select.appendChild(option);known.add(entry.exam_name);}});
   const catalogue=data.find(entry=>entry.exam_name===exam);
   if(!Array.isArray(catalogue?.subjects)||!catalogue.subjects.length)return;
-  const choices=[...new Set(catalogue.subjects.map(s=>String(s||'').trim()).filter(Boolean))];
+  let choices=[...new Set(catalogue.subjects.map(s=>String(s||'').trim()).filter(Boolean))];
+  const academicExams=new Set(['JAMB UTME','WAEC','NECO','NABTEB','GCE','WAEC GCE','NECO GCE','Post-UTME','Common Entrance','BECE','Junior WAEC','NCEE','IJMB','JUPEB']);
+  if(academicExams.has(exam)){
+   const normal=value=>{const v=String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();return ({'english language':'use of english','financial accounting':'accounting','christian religious studies':'crs','islamic religious studies':'irs'})[v]||v;};
+   const streamChoices=streams[$('stream').value]||streams.General;
+   const filtered=choices.filter(subject=>streamChoices.some(choice=>normal(choice)===normal(subject)));
+   if(filtered.length)choices=filtered;
+  }
   for(let n=1;n<=4;n++){
    const el=$('subject'+n),old=el.value;
    el.innerHTML='<option value="">Choose subject</option>'+choices.map(s=>'<option>'+escapeHtml(s)+'</option>').join('');
