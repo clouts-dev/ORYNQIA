@@ -132,6 +132,18 @@ body.has-student-shell main>p.small{max-width:1000px;padding:14px 16px;border-le
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="primary" id="searchBtn">Find questions</button><a class="secondary" href="./cbt.html" style="display:inline-block">Open free CBT practice</a></div><div id="archiveCoverage" class="status" style="margin-top:12px">Checking 2010–2026 year coverage…</div>
 <div class="status" style="margin-top:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><strong>Need a clearer explanation or deeper research?</strong><br><small>Use the selected exam, year, stream and subjects as context in your ORYNQIA AI tools.</small></span><span style="display:flex;gap:8px;flex-wrap:wrap"><a id="qbankClovenLink" class="secondary" href="https://clovenai-dashboard.orynqia.name.ng/" style="font-weight:850">Study with CLOVEN AI ↗</a><a id="qbankAtlasLink" class="secondary" href="https://atlas-dashboard.orynqia.name.ng/" style="font-weight:850">Research with Atlas AI ↗</a></span></div>
 </section>
+<section class="panel" id="aiQuestionBank" style="margin-top:16px;border:1px solid #5a4bb5;background:radial-gradient(circle at 90% 10%,#3a3474 0,transparent 38%),linear-gradient(125deg,#111b3b,#10172e)">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap">
+  <div style="max-width:760px">
+   <div class="meta" style="color:#b9aaff">ORYNQIA AI QUESTION BANK</div>
+   <h2 style="margin:7px 0;color:#fff">Generate fresh practice questions for your exam</h2>
+   <p style="margin:0;color:#c7d0eb;line-height:1.7">Create a personalised set for the selected examination, academic stream and subjects. AI questions include four answer options, a correct answer and an explanation, and can be practised in timed CBT mode.</p>
+   <p style="margin:9px 0 0;color:#aebce0;font-size:12px">These are original AI-generated practice questions, not official past papers, leaked questions or guaranteed predictions. Your membership question allowance applies.</p>
+  </div>
+  <a id="generateAiQuestionBank" href="./cbt.html?ai=1" style="display:inline-flex;align-items:center;justify-content:center;padding:13px 17px;border-radius:11px;background:#7359df;border:1px solid #a18cff;color:#fff;text-decoration:none;font-weight:900;white-space:nowrap">Generate AI questions ↗</a>
+ </div>
+ <div id="aiQuestionBankContext" class="small" style="margin-top:12px;color:#aebce0">Choose an exam, stream and one or more subjects above to personalise your AI practice set.</div>
+</section>
 <section class="panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h2 style="margin:0;color:var(--navy)">Question bank</h2><span id="count" class="small">Loading…</span></div><div id="status" class="status" role="status" style="margin-top:10px">Connecting to the ORYNQIA question bank…</div><div id="results"></div><div class="pagination hidden" id="pagination"><button class="secondary" id="prev">Previous</button><span id="pageLabel" class="small"></span><button class="secondary" id="next">Next</button></div></section>
 <p class="small">ORYNQIA Original Practice questions are independently written study material, not official examination questions. Historical past-paper questions are added only when their source and usage rights have been checked. Availability varies by examination, subject and year.</p>
 <section class="content-section"><h2>How to search the ORYNQIA question bank</h2><p>Choose an examination, year, subject and (where available) topic to narrow the question list. If you are revising several subjects, work through one subject at a time and record topics where you repeatedly make mistakes.</p><h2>Understand the question sources</h2><p>ORYNQIA distinguishes independently written practice questions from historical examination questions. Original practice sets are not official past papers. Historical material is published only after its source and permitted use have been checked. A year or subject may remain unavailable while verification is in progress.</p><h2>Make practice useful</h2><ol><li>Answer the question before revealing its explanation.</li><li>Review why the correct option is right and why your choice was incorrect.</li><li>Write down the underlying topic and revise it.</li><li>Return to similar questions later to check that you have improved.</li></ol><p>Use the free CBT practice area to practise under timed conditions when a suitable question set is available.</p></section>
@@ -325,6 +337,15 @@ async function initialiseQuestionFilters(){
   await loadPdfCatalogue();
  }catch(error){console.error('Question filters could not be initialised:',error);$('status').textContent='The examination filters could not be loaded. Please refresh the page and try again.';}
 }
+function refreshAiQuestionBankLink(){
+ const exam=$('exam')?.value||'JAMB UTME',year=$('year')?.value||'2027',stream=$('stream')?.value||'General';
+ const subjects=[1,2,3,4].map(n=>$('subject'+n)?.value).filter(Boolean);
+ const params=new URLSearchParams({ai:'1',exam,year,stream,subjects:subjects.join(',')});
+ const link=document.getElementById('generateAiQuestionBank');
+ const context=document.getElementById('aiQuestionBankContext');
+ if(link)link.href='./cbt.html?'+params.toString();
+ if(context)context.textContent='Ready: '+exam+' · '+stream+' stream · '+(subjects.join(', ')||'choose at least one subject')+' · target year '+year+'.';
+}
 function refreshQbankAiLinks(){
  const exam=$('exam')?.value||'the selected examination',year=$('year')?.value||'all available years',stream=$('stream')?.value||'General';
  const subjects=[1,2,3,4].map(n=>$('subject'+n)?.value).filter(Boolean),topic=$('search')?.value?.trim()||'the examination syllabus';
@@ -333,12 +354,12 @@ function refreshQbankAiLinks(){
  if(c)c.href='https://clovenai-dashboard.orynqia.name.ng/?mode=exam_prep&source=question-bank&prompt='+encodeURIComponent(prompt);
  if(a)a.href='https://atlas-dashboard.orynqia.name.ng/?q='+encodeURIComponent('Find reliable syllabus guidance, official resources and revision material for '+exam+' ('+year+'), '+stream+' stream, subject(s): '+subjects.join(', ')+'. Focus on '+topic+'.');
 }
-['exam','year','stream','subject1','subject2','subject3','subject4','search'].forEach(id=>$(id)?.addEventListener('change',refreshQbankAiLinks));
+['exam','year','stream','subject1','subject2','subject3','subject4','search'].forEach(id=>$(id)?.addEventListener('change',()=>{refreshQbankAiLinks();refreshAiQuestionBankLink();}));
 $('search')?.addEventListener('input',refreshQbankAiLinks);
-refreshQbankAiLinks();
+refreshQbankAiLinks();refreshAiQuestionBankLink();
 initialiseQuestionFilters();
-$('stream').addEventListener('change',()=>{fillSubjects();page=0;});
-$('exam').addEventListener('change',()=>{page=0;$('year').value='';fillSubjects();loadYears();loadPdfCatalogue();});
+$('stream').addEventListener('change',()=>{fillSubjects();page=0;refreshAiQuestionBankLink();});
+$('exam').addEventListener('change',()=>{page=0;$('year').value='';fillSubjects();loadYears();loadPdfCatalogue();refreshAiQuestionBankLink();});
 $('searchBtn').addEventListener('click',()=>{page=0;load();});
 $('search').addEventListener('keydown',e=>{if(e.key==='Enter'){page=0;load();}});
 for(let n=1;n<=4;n++)$('subject'+n).addEventListener('change',()=>{page=0;if(n===1)loadPdfCatalogue();});
