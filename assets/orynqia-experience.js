@@ -132,7 +132,7 @@ function initAccountNavigation(){
  const projectUrl='https://mekiuquhbnorwigijsqa.supabase.co';
  const anonKey='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1la2l1cXVoYm5vcndpZ2lqc2FhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODM4NDAsImV4cCI6MjExMzI1OTg0MH0.uUconxsaHy7cOiaz65AmBRKjFM5TCHt22XsLHoqjuVc';
  const logoutUrl='https://one.orynqia.name.ng/auth.html?mode=logout';
- const style=document.createElement('style');style.textContent='.oq-account-actions{display:grid;gap:5px;margin:12px 8px 8px;padding-top:10px;border-top:1px solid #8b9bb522}.oq-account-actions a,.oq-account-actions button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:9px 12px;border:0;border-radius:9px;background:transparent;color:inherit;font:750 12px/1.3 inherit;text-align:left;text-decoration:none;cursor:pointer}.oq-account-actions a:hover,.oq-account-actions button:hover{background:#8b9bb522}.oq-account-actions .oq-signout{color:#c45a63}.oq-account-actions .oq-account-icon{width:20px;text-align:center;flex:none}';document.head.appendChild(style);
+ const style=document.createElement('style');style.textContent='.oq-account-actions{display:grid;gap:5px;margin:12px 8px 8px;padding-top:10px;border-top:1px solid #8b9bb522}.oq-account-actions a,.oq-account-actions button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:9px 12px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:12px;line-height:1.3;font-weight:750;text-align:left;text-decoration:none;cursor:pointer}.oq-account-actions.oq-account-actions-inline{display:flex;align-items:center;gap:6px;margin:0;padding:0;border:0;flex-wrap:wrap}.oq-account-actions.oq-account-actions-inline a,.oq-account-actions.oq-account-actions-inline button{width:auto;min-height:34px;padding:7px 10px}.oq-account-actions a:hover,.oq-account-actions button:hover{background:#8b9bb522}.oq-account-actions .oq-signout{color:#c45a63}.oq-account-actions .oq-account-icon{width:20px;text-align:center;flex:none}';document.head.appendChild(style);
  const cookieValue=(name)=>{const m=document.cookie.match(new RegExp('(?:^|; )'+name+'=([^;]*)'));return m?Number(decodeURIComponent(m[1])):0};
  const decodeIat=(token)=>{try{const part=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return Number(JSON.parse(atob(part)).iat||0)*1000}catch{return 0}};
  const nav=()=>document.querySelector('.admin-nav,.student-sidebar nav,aside.side,aside.sidebar,nav.side-nav,.sidebar nav,nav[aria-label*="navigation" i]');
@@ -152,10 +152,11 @@ function initAccountNavigation(){
    return;
   }
   const side=nav();
-  if(side&&!side.querySelector('.oq-account-actions')){
-   const actions=document.createElement('div');actions.className='oq-account-actions';
+  const container=side||document.querySelector('header .top-actions,header .shell-actions,header .navlinks,header .links,header nav');
+  if(container&&!container.querySelector('.oq-account-actions')){
+   const actions=document.createElement('div');actions.className='oq-account-actions'+(side?'':' oq-account-actions-inline');
    actions.innerHTML='<a href="https://orynqia.name.ng/account.html"><span class="oq-account-icon" aria-hidden="true">♙</span><span>My account</span></a><button type="button" class="oq-signout" data-oq-signout><span class="oq-account-icon" aria-hidden="true">↪</span><span>Sign out</span></button>';
-   side.appendChild(actions);
+   container.appendChild(actions);
    actions.querySelector('[data-oq-signout]').addEventListener('click',()=>location.assign(logoutUrl));
   }
  }).catch(e=>console.warn('ORYNQIA account navigation unavailable:',e?.message||e));
