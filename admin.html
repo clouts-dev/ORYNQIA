@@ -612,7 +612,7 @@ $('questionAuditRefresh')?.addEventListener('click',loadQuestionAudit);
 async function loadCoverage(){
  let rows=[],from=0;
  while(true){
-  const r=await db.from('exam_questions').select('exam,year,source_name,source_url,rights_status,is_published,verification_status,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,verified_by,verified_at').order('exam').order('year').range(from,from+999);
+  const r=await db.from('exam_questions').select('exam,year,subject,source_name,source_url,rights_status,is_published,verification_status,question_text,option_a,option_b,option_c,option_d,option_e,correct_option,explanation,verified_by,verified_at').order('exam').order('year').range(from,from+999);
   if(r.error){$('coverage').textContent='Could not load complete question coverage: '+r.error.message;return;}
   rows=rows.concat(r.data||[]);
   if(!r.data||r.data.length<1000)break;
@@ -627,7 +627,7 @@ async function loadCoverage(){
   return q.verification_status==='approved'
    && cleared.includes(q.rights_status)
    && !!String(q.source_name||'').trim()
-   && (q.rights_status==='original'||!!String(q.source_url||'').trim())
+   && (q.rights_status==='original'||/^https?:\/\//i.test(String(q.source_url||'')))
    && !!String(q.question_text||'').trim()
    && !!String(q.explanation||'').trim()
    && ['A','B','C','D','E'].includes(key)
@@ -657,12 +657,39 @@ async function loadCoverage(){
  const missingSource=rows.filter(x=>!String(x.source_name||'').trim()).length;
  const missingRightsEvidence=rows.filter(x=>!cleared.includes(x.rights_status)||(x.rights_status!=='original'&&!/^https?:\/\//i.test(String(x.source_url||'')))).length;
  const invalidAnswerKey=rows.filter(x=>{const key=String(x.correct_option||'').toUpperCase();return !['A','B','C','D','E'].includes(key)||!String(x['option_'+key.toLowerCase()]||'').trim();}).length;
+ const missingOptions=rows.filter(x=>['option_a','option_b','option_c','option_d','option_e'].filter(k=>String(x[k]||'').trim()).length<2).length;
+ const missingReviewerEvidence=rows.filter(x=>['answer_checked','approved'].includes(x.verification_status)&&(!x.verified_by||!x.verified_at||!String(x.verification_notes||'').trim())).length;
  const reviewBacklog=rows.filter(x=>!x.is_published&&x.verification_status!=='approved').length;
- const qualityCards=[['Awaiting approval',notApproved],['Missing explanation',missingExplanation],['Missing source name',missingSource],['Rights evidence gaps',missingRightsEvidence],['Invalid answer key',invalidAnswerKey],['Unpublished review backlog',reviewBacklog]];
+ const fingerprints=new Map();
+ rows.forEach(q=>{
+  const normalized=String(q.question_text||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
+  if(!normalized)return;
+  const key=[q.exam,q.year,q.subject,normalized].join('|');
+  fingerprints.set(key,(fingerprints.get(key)||0)+1);
+ });
+ const duplicateCandidateRows=[...fingerprints.values()].reduce((sum,count)=>sum+(count>1?count:0),0);
+ const duplicateCandidateGroups=[...fingerprints.values()].filter(count=>count>1).length;
+ const qualityCards=[['Awaiting approval',notApproved],['Missing explanation',missingExplanation],['Missing source name',missingSource],['Rights evidence gaps',missingRightsEvidence],['Invalid answer key',invalidAnswerKey],['Fewer than 2 options',missingOptions],['Reviewer evidence gaps',missingReviewerEvidence],['Duplicate wording candidates',duplicateCandidateRows]];
  const qualityHtml='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0">'+qualityCards.map(([label,count])=>'<div class="metric"><span class="muted">'+label+'</span><b>'+count+'</b></div>').join('')+'</div>';
- $('coverage').innerHTML=qualityHtml+'<p><b>Question-bank coverage across all examinations</b></p><p>'+rows.length+' total records · '+historicalTotal+' dated 2010–2026 · '+historicalPublished+' historical records published · '+totalReady+' pass the complete student-ready quality check · '+rightsCleared+' have a recognised reuse-rights status.</p><p><b>Publication safety:</b> '+unsafePublished+' currently published record(s) fail one or more quality checks. The database publication guard should prevent new records in this state.</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:1050px"><thead><tr><th align="left">Exam</th><th>2010–2026 records</th><th>Published</th><th>Student-ready</th><th>Unsafe published</th><th>Years represented</th><th>Missing years</th><th>Outside range</th><th align="left">Verification status (all years)</th></tr></thead><tbody>'+body+'</tbody></table></div><p class="muted">A year with records does not prove that a full paper is present. A source label does not prove permission. Student-ready counts require approved verification, cleared reuse rights, a source, complete question/answer/explanation fields and reviewer evidence.</p>';
+ const subjectGroups=new Map();
+ rows.forEach(q=>{
+  const exam=String(q.exam||'Unspecified exam'),subject=String(q.subject||'Unspecified subject'),key=exam+'|'+subject;
+  if(!subjectGroups.has(key))subjectGroups.set(key,{exam,subject,rows:[]});
+  subjectGroups.get(key).rows.push(q);
+ });
+ const subjectRows=[...subjectGroups.values()].map(g=>{
+  const historical=g.rows.filter(q=>Number(q.year)>=2010&&Number(q.year)<=2026);
+  const yearsSeen=[...new Set(historical.map(q=>Number(q.year)))].sort((a,b)=>a-b);
+  const approved=g.rows.filter(ready).length;
+  const rightsGaps=g.rows.filter(q=>!cleared.includes(q.rights_status)||(q.rights_status!=='original'&&!/^https?:\/\//i.test(String(q.source_url||'')))).length;
+  const pending=g.rows.filter(q=>!q.is_published&&q.verification_status!=='approved').length;
+  const duplicateKeys=new Set();
+  g.rows.forEach(q=>{const normalized=String(q.question_text||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');if(normalized)duplicateKeys.add([q.year,normalized].join('|'));});
+  return {...g,count:g.rows.length,historical:historical.length,years:yearsSeen.length,approved,rightsGaps,pending};
+ }).sort((a,b)=>b.pending-a.pending||a.exam.localeCompare(b.exam)||a.subject.localeCompare(b.subject));
+ const subjectHtml=subjectRows.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:850px"><thead><tr><th align="left">Examination</th><th align="left">Subject</th><th>Total</th><th>2010–2026</th><th>Years represented</th><th>Student-ready</th><th>Pending review</th><th>Rights gaps</th></tr></thead><tbody>'+subjectRows.map(g=>'<tr><td>'+esc(g.exam)+'</td><td>'+esc(g.subject)+'</td><td>'+g.count+'</td><td>'+g.historical+'</td><td>'+g.years+'/17</td><td>'+g.approved+'</td><td>'+g.pending+'</td><td>'+g.rightsGaps+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No subject-level question records yet.</p>';
+ $('coverage').innerHTML=qualityHtml+'<p><b>Question-bank coverage across all examinations</b></p><p>'+rows.length+' total records · '+historicalTotal+' dated 2010–2026 · '+historicalPublished+' historical records published · '+totalReady+' pass the complete student-ready quality check · '+rightsCleared+' have a recognised reuse-rights status.</p><p><b>Duplicate review:</b> '+duplicateCandidateGroups+' normalized wording group(s) contain '+duplicateCandidateRows+' potentially repeated record(s). These are review candidates, not automatic deletions; similar questions can be legitimate when independently sourced or intentionally repeated across exam sets.</p><p><b>Publication safety:</b> '+unsafePublished+' currently published record(s) fail one or more quality checks. The database publication guard should prevent new records in this state.</p><h3>Subject-level coverage and review workload</h3><p class="muted">'+subjectRows.length+' exam/subject combinations. Sorted with the largest pending review queues first.</p>'+subjectHtml+'<h3 style="margin-top:22px">Examination-level year coverage</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:1050px"><thead><tr><th align="left">Exam</th><th>2010–2026 records</th><th>Published</th><th>Student-ready</th><th>Unsafe published</th><th>Years represented</th><th>Missing years</th><th>Outside range</th><th align="left">Verification status (all years)</th></tr></thead><tbody>'+body+'</tbody></table></div><p class="muted">A year with records does not prove that a full paper is present. A source label does not prove permission. Student-ready counts require approved verification, cleared reuse rights, a source, complete question/answer/explanation fields and reviewer evidence. Duplicate candidates require human review before any record is changed.</p>';
 }
-
 
 let selectedSupportTicket=null;
 async function loadSupportDesk(){const f=$('supportFilter').value;let q=db.from('support_tickets').select('*').order('updated_at',{ascending:false}).limit(150);if(f!=='all')q=q.eq('status',f);const {data,error}=await q;if(error){$('supportTicketList').textContent='Could not load tickets: '+error.message;return}$('supportCount').textContent=(data||[]).length+' ticket(s)';if(!data?.length){$('supportTicketList').innerHTML='<p class="empty">No support tickets in this view.</p>';$('supportConversation').innerHTML='<p class="empty">No ticket selected.</p>';return}const ids=[...new Set(data.map(x=>x.user_id))];const profiles=await db.from('profiles').select('id,full_name,username').in('id',ids);const pm=new Map((profiles.data||[]).map(p=>[p.id,p]));$('supportTicketList').innerHTML=data.map(t=>{const p=pm.get(t.user_id)||{};return '<button type="button" data-support-ticket="'+t.id+'" style="display:block;width:100%;text-align:left;background:'+(selectedSupportTicket===t.id?'#153568':'#08142c')+';border:1px solid #203d6c;border-radius:10px;color:#edf4ff;padding:12px;margin:6px 0;cursor:pointer"><b>#'+t.ticket_number+' · '+esc(t.subject)+'</b><div class="muted">'+esc(p.full_name||p.username||t.user_id.slice(0,8))+' · '+esc(t.category)+'</div><div class="muted">'+esc(t.status.replaceAll('_',' '))+' · '+new Date(t.updated_at).toLocaleString()+'</div></button>'}).join('');document.querySelectorAll('[data-support-ticket]').forEach(b=>b.onclick=()=>openSupportTicket(b.dataset.supportTicket))}
