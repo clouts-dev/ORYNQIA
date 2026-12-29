@@ -102,7 +102,21 @@ function showTransactions(rows){
   return '<tr><td class="ref">'+ref+'</td><td>'+purpose+'</td><td>'+date+'</td><td>'+money(row.amount_kobo)+'</td><td><span class="pill '+cls+'">'+status+'</span></td></tr>';
  }).join('');
 }
-let sb;\nasync function loadActivation(){\n const card=el('activation-card'),button=el('activation-request'),status=el('activation-status'),copy=el('activation-copy');\n card.classList.remove('hidden');\n const {data,error}=await sb.functions.invoke('wallet-activation',{body:{action:'status'}});\n if(error)throw new Error(error.message||'Activation status could not be loaded.');\n const request=data?.request;\n if(!request){status.textContent='No activation request submitted.';button.disabled=false;button.textContent='Request activation review';return;}\n if(request.status==='pending_review'){status.textContent='Request submitted · awaiting review';button.disabled=true;button.textContent='Review requested';copy.textContent='Your onboarding review request is in the queue. No payment service is enabled.';}\n else if(request.status==='cleared_for_partner_activation'){status.textContent='Review completed · partner approval still required';button.disabled=true;button.textContent='Review completed';copy.textContent='Your onboarding review is complete. Financial features remain paused until licensed-partner approval.';}\n else if(request.status==='needs_information'){status.textContent='Additional information is required. Contact ORYNQIA Support.';button.disabled=false;button.textContent='Resubmit activation review';}\n else {status.textContent='Previous request was not approved. Contact ORYNQIA Support.';button.disabled=false;button.textContent='Request another review';}\n}\nel('activation-request').addEventListener('click',async()=>{const b=el('activation-request'),s=el('activation-status');b.disabled=true;b.textContent='Submitting…';try{const {data,error}=await sb.functions.invoke('wallet-activation',{body:{action:'request'}});if(error)throw new Error(error.message||'Activation request failed.');s.textContent=data?.notice||'Activation review request submitted.';await loadActivation();}catch(e){s.textContent=e.message||'Could not submit request.';b.disabled=false;b.textContent='Try again';}});\nasync function start(){
+let sb;
+async function loadActivation(){
+ const card=el('activation-card'),button=el('activation-request'),status=el('activation-status'),copy=el('activation-copy');
+ card.classList.remove('hidden');
+ const {data,error}=await sb.functions.invoke('wallet-activation',{body:{action:'status'}});
+ if(error)throw new Error(error.message||'Activation status could not be loaded.');
+ const request=data?.request;
+ if(!request){status.textContent='No activation request submitted.';button.disabled=false;button.textContent='Request activation review';return;}
+ if(request.status==='pending_review'){status.textContent='Request submitted · awaiting review';button.disabled=true;button.textContent='Review requested';copy.textContent='Your onboarding review request is in the queue. No payment service is enabled.';}
+ else if(request.status==='cleared_for_partner_activation'){status.textContent='Review completed · partner approval still required';button.disabled=true;button.textContent='Review completed';copy.textContent='Your onboarding review is complete. Financial features remain paused until licensed-partner approval.';}
+ else if(request.status==='needs_information'){status.textContent='Additional information is required. Contact ORYNQIA Support.';button.disabled=false;button.textContent='Resubmit activation review';}
+ else {status.textContent='Previous request was not approved. Contact ORYNQIA Support.';button.disabled=false;button.textContent='Request another review';}
+}
+el('activation-request').addEventListener('click',async()=>{const b=el('activation-request'),s=el('activation-status');b.disabled=true;b.textContent='Submitting…';try{const {data,error}=await sb.functions.invoke('wallet-activation',{body:{action:'request'}});if(error)throw new Error(error.message||'Activation request failed.');s.textContent=data?.notice||'Activation review request submitted.';await loadActivation();}catch(e){s.textContent=e.message||'Could not submit request.';b.disabled=false;b.textContent='Try again';}});
+async function start(){
  try{
   const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
   sb=createClient(PROJECT_URL,PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
@@ -120,7 +134,8 @@ let sb;\nasync function loadActivation(){\n const card=el('activation-card'),but
   const {data:{session},error:authError}=await sb.auth.getSession();
   if(authError)throw authError;
   if(!session){el('wallet-status').textContent='Sign-in required';el('signin').classList.remove('hidden');el('balance-caption').textContent='Your private wallet account will appear after sign-in.';el('tx-body').innerHTML='<tr><td colspan="5" class="empty">Sign in to view your transaction history.</td></tr>';return}
-  await loadActivation();\n  const userId=session.user.id;
+  await loadActivation();
+  const userId=session.user.id;
   const [accountResult,txResult]=await Promise.all([
    sb.from('wallet_accounts').select('balance_kobo,activation_status,updated_at').eq('user_id',userId).maybeSingle(),
    sb.from('wallet_transactions').select('reference,amount_kobo,currency,status,purpose,created_at,verified_at').eq('user_id',userId).order('created_at',{ascending:false}).limit(25)
