@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><script>(function(){try{var p=new URLSearchParams(location.hash.slice(1)),a=p.get('access_token'),r=p.get('refresh_token');if(a&&r){sessionStorage.setItem('orynqia_auth_handoff',JSON.stringify({access_token:a,refresh_token:r}));history.replaceState(null,document.title,location.pathname+location.search)}}catch(e){}})();</script>
 <script>(function(){if(location.hostname==='dashboard.orynqia.name.ng'){const path=location.pathname==='/'||location.pathname==='/index.html'?'/dashboard.html':location.pathname;location.replace('https://students.orynqia.name.ng'+path+location.search+location.hash);}})();</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050817">
 <title>Student Dashboard | ORYNQIA</title><link rel="icon" href="./favicon.svg">
@@ -417,7 +417,7 @@ async function init(){
  const supabaseSdk=await loadSupabaseSdk();
  const {createClient}=supabaseSdk;
  db=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
- const handoff=new URLSearchParams(location.hash.slice(1));const handoffAccess=handoff.get('access_token'),handoffRefresh=handoff.get('refresh_token');if(handoffAccess&&handoffRefresh){history.replaceState(null,document.title,location.pathname+location.search);const accepted=await db.auth.setSession({access_token:handoffAccess,refresh_token:handoffRefresh});if(accepted.error)throw accepted.error;}
+ let handoffPayload=null;try{handoffPayload=JSON.parse(sessionStorage.getItem('orynqia_auth_handoff')||'null');sessionStorage.removeItem('orynqia_auth_handoff')}catch{}if(!handoffPayload){const hp=new URLSearchParams(location.hash.slice(1));const ha=hp.get('access_token'),hr=hp.get('refresh_token');if(ha&&hr)handoffPayload={access_token:ha,refresh_token:hr}}if(handoffPayload?.access_token&&handoffPayload?.refresh_token){history.replaceState(null,document.title,location.pathname+location.search);const accepted=await db.auth.setSession(handoffPayload);if(accepted.error)throw accepted.error;}
  const auth=await timed(db.auth.getSession(),'Checking your sign-in',12000);
  user=auth.data?.session?.user;if(!user){location.href='https://one.orynqia.name.ng/auth.html?mode=login&return=https%3A%2F%2Fstudents.orynqia.name.ng%2Fdashboard.html';return}
  const referralCode=new URLSearchParams(location.search).get('ref');if(referralCode){try{const linked=await timed(db.functions.invoke('attach-referral',{body:{referral_code:referralCode}}),'Applying referral code',7000);if(linked.error)console.warn('Referral attribution:',linked.error.message);else{const clean=new URL(location.href);clean.searchParams.delete('ref');history.replaceState({},'',clean.href)}}catch(e){console.warn('Referral attribution skipped:',e.message)}}
