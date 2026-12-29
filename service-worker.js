@@ -86,8 +86,8 @@ self.addEventListener('fetch',event=>{
  // Never cache authenticated, transactional, or query-specific navigations.
  // These pages may render account, payment, profile, or membership information.
  if(request.mode==='navigate'){
-  const privatePath=/^\\/(?:account|dashboard|ecosystem-dashboard|payment-history|payment-receipt|payment-success|payment-return|admin)(?:\\.html|\\/|$)/i.test(url.pathname)
-    || url.pathname.startsWith('/services/pay');
+  const privatePaths=['/account.html','/dashboard.html','/ecosystem-dashboard.html','/payment-history.html','/payment-receipt.html','/payment-success.html','/payment-return.html','/admin.html'];
+  const privatePath=privatePaths.includes(url.pathname)||url.pathname.startsWith('/services/pay');
   if(privatePath||url.search){
    event.respondWith(fetch(request,{cache:'no-store'}).catch(()=>fetch('/offline.html',{cache:'no-store'}).catch(()=>Response.error())));
    return;
