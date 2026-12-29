@@ -286,7 +286,7 @@ async function loadQuestions(){
   let startedSession=null,sessionStartError=null;
   if(aiMode){
    setStatus('Membership confirmed. Generating original AI exam-style questions… This may take a short moment.');
-   const response=await raceTimeout(db.functions.invoke('ai-generated-cbt',{body:{exam,subjects:picked,target_year:Number(requestedYear||2027),duration_seconds:Number($('duration').value)*60,question_count:Math.max(1,Math.min(40,finalRemainingAllowance))}}),180000,'AI question generation took too long to respond. Your exam has not started. Please retry; if it happens again, contact ORYNQIA support.');
+   const response=await raceTimeout(db.functions.invoke('ai-generated-cbt',{body:{exam,subjects:picked,academic_stream:$('stream').value||'General',target_year:Number(requestedYear||2027),duration_seconds:Number($('duration').value)*60,question_count:Math.max(1,Math.min(40,finalRemainingAllowance))}}),180000,'AI question generation took too long to respond. Your exam has not started. Please retry; if it happens again, contact ORYNQIA support.');
    startedSession=response.data;sessionStartError=response.error;
    if(sessionStartError){let message=sessionStartError.message||'AI practice could not start.';try{const detail=await sessionStartError.context?.json();if(detail?.error)message=detail.error;}catch{}throw new Error(message);}
   }else{
@@ -518,7 +518,21 @@ async function submitTest(){
  }).join('')+'<button class="primary" id="again">Practise again</button>';
  $('again').addEventListener('click',()=>location.reload());window.scrollTo(0,0);
 }
-$('stream').addEventListener('change',fillSubjects);$('course').addEventListener('change',applyCourseCombination);$('exam').addEventListener('change',()=>{fillSubjects();loadCatalogueSubjects();});fillCourses();fillSubjects();loadCatalogueSubjects();
+$('stream').addEventListener('change',fillSubjects);$('course').addEventListener('change',applyCourseCombination);$('exam').addEventListener('change',()=>{fillSubjects();loadCatalogueSubjects();});fillCourses();fillSubjects();
+async function applyQuestionBankPreset(){
+ const params=new URLSearchParams(location.search);
+ if(params.get('ai')!=='1')return;
+ const stream=params.get('stream');
+ if(['Science','Art','Commercial','General'].includes(stream))$('stream').value=stream;
+ await loadCatalogueSubjects();
+ const year=params.get('year');if(year&&/^20\\d{2}$/.test(year)&&[...$('questionYear').options].some(o=>o.value===year))$('questionYear').value=year;
+ const subjects=(params.get('subjects')||'').split(',').map(x=>x.trim()).filter(Boolean);
+ for(let n=1;n<=4;n++){const el=$('subject'+n);const match=subjects.find(x=>x.toLowerCase()===x.trim().toLowerCase()&&[...el.options].some(o=>o.value.toLowerCase()===x.toLowerCase()));if(match)el.value=match;}
+ $('practiceMode').value=subjects.length>1?'ai_general':'ai_single';
+ $('practiceMode').dispatchEvent(new Event('change'));
+ setStatus('Your AI question-bank selection is ready. Check the examination, stream and subjects, then start to generate a fresh original practice set.');
+}
+applyQuestionBankPreset().catch(error=>console.warn('AI question-bank preset could not be loaded:',error));
 $('practiceMode').addEventListener('change',()=>{const mode=$('practiceMode').value;const prescribed=mode==='wounds',aiMode=mode==='ai_general'||mode==='ai_single',single=mode==='single'||mode==='ai_single';$('generalFields').style.display=prescribed?'none':'contents';$('aiPracticeNote').hidden=!aiMode;const yearLabel=document.querySelector('label[for="questionYear"]');if(yearLabel)yearLabel.textContent=aiMode?'Target practice year':'Examination year';if(prescribed){$('exam').value='JAMB UTME';$('exam').disabled=true;setStatus('Wounds to Wings is the prescribed JAMB UTME 2027 Literature-in-English text. This dedicated practice mode is specifically for the 2027 examination, not 2026.');}else{$('exam').disabled=false;for(let n=2;n<=4;n++)$('subject'+n+'Field').style.display=single?'none':'block';if(single){fillSubjects();if(!$('subject1').value)$('subject1').value=streams[$('stream').value][0];}setStatus(aiMode?'AI-generated practice creates fresh, original exam-style questions for your selected subjects. These are not official past questions or guaranteed predictions.':'Choose your subjects and year. Published-question modes use the reviewed ORYNQIA question bank.');}});
 function refreshAiStudyLinks(){
  const exam=$('exam')?.value||'your examination',year=$('questionYear')?.value||'the selected year',stream=$('stream')?.value||'General',course=$('course')?.value||'not specified';
