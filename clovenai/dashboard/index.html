@@ -958,6 +958,7 @@ chatForm.addEventListener('submit',async(event)=>{
    const usagePlan=data.membership==='free'?'Free':data.membership==='premium'?'Premium active':data.membership.includes('basic')?'CLOVEN Basic':data.membership.includes('plus')?'CLOVEN Plus':data.membership.includes('max')?'CLOVEN Max':'CLOVEN member';
    usageBadge.textContent=usagePlan+' · '+Number(data.messagesRemaining).toLocaleString()+' left this month';
   }
+  refreshClovenPlanStatus();
   chatFine.textContent='Response ready.';
  }catch(err){
   thinking.remove();
