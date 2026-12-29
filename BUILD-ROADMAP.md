@@ -397,3 +397,35 @@ Do not mark any next-phase item complete until its database, access policies, UI
 - When browser notifications are unsupported or denied, an in-page reminder notice remains available. Permission is requested only after the student presses the explicit enable button.
 - This is not background push delivery. Service-worker push subscriptions, VAPID keys, a secure delivery worker and server-side scheduling are not yet configured; no background notification capability is claimed.
 - Verified in Supabase: RLS enabled, four owner-only policies present, authenticated table privileges available, and anonymous table privileges revoked. GitHub Actions validation passed for the Study Plan update, and Render deployment `dep-dcpp5jmu5ums738jdimg` reported `live`. Real-account/device testing remains outstanding; the subsequent repository-head deployment was still building at the last check.
+
+
+## Phase 1 — ecosystem audit and Combo design implementation — 29 December 2026
+
+### Repository baseline
+- Confirmed the repository default branch is main and reviewed the current Combo dashboard, pricing page, central authentication flow, shared brand stylesheet and latest GitHub Actions runs.
+- The latest baseline validation and Pages build for commit 92113905b10ba3c5418d555131f3530046016790 both completed successfully.
+- The Combo dashboard and pricing page were reviewed before changes. Existing Supabase membership reads, Paystack checkout invocation, plan identifiers, displayed prices, allowance copy, and sign-in entry points were retained during this visual pass.
+
+### Delivered in this phase
+- Replaced the Combo dashboard's generic card styling with a distinct premium membership presentation: dark navy editorial hero, warm neutral canvas, restrained teal accents, clear service panels, explicit access states and responsive layouts.
+- Rebuilt the Combo pricing presentation with a considered four-plan comparison, clearer hierarchy, readable allowance lists, restrained featured-plan treatment and responsive plan cards.
+- Added DESIGN-SYSTEM.md to define ecosystem-wide standards for professional commercial layouts, product-specific identities, accessibility, responsive behaviour, truthful content and safe preservation of backend logic.
+
+### Commits
+- Combo dashboard: b776345ecba1009e2b244c503905cead4c6ebe7d
+- Combo pricing: 03f04f4ca8c8e8558c724622c6ddc571834abbe5
+- Ecosystem design standards: recorded in the commit immediately preceding this roadmap update.
+
+### Verification status
+- GitHub Pages build and deployment runs were queued for the two Combo commits at the time of this record; do not claim those visual changes are live until the runs complete successfully.
+- The latest baseline code-validation workflow passed before the Combo visual commits. A fresh validation run for the new commits is still required.
+- A live browser session and authenticated Combo account were not available for end-to-end testing in this pass. Paystack test checkout, webhook confirmation, admin approval, membership activation/expiry, separate allowances and logout/login must still be tested.
+- Central authentication currently transfers the Supabase access and refresh tokens in the destination URL fragment for cross-subdomain handoff. The central portal explicitly rejects the legacy wallet origin, but the handoff mechanism itself requires a reviewed server-mediated, single-use exchange before it can be considered token-free. Do not make an untested client-only change that strands existing sessions.
+- The current Combo pages call the existing initialize-payment Supabase function and rely on the configured project publishable key. No secret key was added to client code and no live charge was attempted.
+
+### Remaining Phase 1 work
+1. Inspect every auth entry point, callback, allowed return origin and service redirect. Remove legacy wallet destinations at their source and design a secure one-time cross-subdomain session exchange.
+2. Trace Combo payment initialization, Paystack callback, webhook verification, admin approval, entitlement activation, expiry and renewal against the live schema and function configuration.
+3. Run real authenticated tests with the user's approval and test-mode payment credentials; do not use live money.
+4. Inventory all ecosystem subdomains, pages, assets and links; identify missing headers/logos, broken routes, stale URLs and inconsistent design.
+5. Confirm all deployments and run desktop/mobile, accessibility, security and workflow smoke tests before closing Phase 1.
