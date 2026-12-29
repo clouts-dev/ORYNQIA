@@ -105,8 +105,8 @@ async function loadHistory(){
   history.innerHTML=rows.map(t=>'<div class="txrow"><div class="txmain"><strong>'+esc((t.service_id||'Payment').toUpperCase())+' · '+esc(t.phone||'')+'</strong><small>'+esc(t.request_id)+' · '+esc(new Date(t.created_at).toLocaleString('en-NG'))+'</small></div><div class="txright"><strong>'+money(t.amount_kobo)+'</strong><span class="txstatus '+esc(t.provider_status)+'">'+esc(t.provider_status)+'</span></div></div>').join('');
 }
 loadHistory();
+}
 </script>
-<script src="/assets/orynqia-experience.js" defer>}
-</script>
+<script src="/assets/orynqia-experience.js" defer></script>
 </body>
 </html>
