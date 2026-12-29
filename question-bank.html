@@ -207,7 +207,7 @@ async function initialiseQuestionFilters(){
    for(let i=0;i<Math.min(4,matched.length);i++)$('subject'+(i+1)).value=matched[i];
   }
   await loadYears();
-  if(initialYear&&/^20\\d{2}$/.test(initialYear)&&[...$('year').options].some(o=>o.value===initialYear))$('year').value=initialYear;
+  if(initialYear&&/^20\d{2}$/.test(initialYear)&&[...$('year').options].some(o=>o.value===initialYear))$('year').value=initialYear;
   if(initialQuery)$('search').value=initialQuery;
   if(initialExam||initialSubject||initialYear||initialQuery){page=0;await load();}
   else $('status').textContent='Choose an examination and at least one subject, then click Find questions. You can add up to three more subjects.';
