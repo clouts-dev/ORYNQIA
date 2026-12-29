@@ -55,7 +55,7 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
-          const files = ['auth.html','account.html','payment-history.html','payment-success.html','pricing.html','services/pay.html','clovenai/membership.html'];
+          const files = ['auth.html','account.html','payment-history.html','payment-return.html','payment-success.html','pricing.html','services/pay.html','clovenai/membership.html'];
           for (const file of files) {
             const html = fs.readFileSync(file, 'utf8');
             if (!html.includes('https://esm.sh/@supabase/supabase-js@2')) throw new Error(file + ': missing SDK fallback');
