@@ -175,7 +175,14 @@ async function load(){
  $('pageLabel').textContent='Page '+(page+1)+' of '+Math.ceil(total/pageSize);
  $('prev').disabled=page===0;$('next').disabled=(page+1)*pageSize>=total;
 }
-async function initialiseQuestionFilters(){await loadCatalogueExams();fillSubjects();await loadYears();}
+async function initialiseQuestionFilters(){
+ try{
+  await loadCatalogueExams();fillSubjects();await loadYears();
+  const initialSearch=new URLSearchParams(location.search).get('q');
+  if(initialSearch){$('search').value=initialSearch;page=0;await load();}
+  else $('status').textContent='Choose an examination and at least one subject, then click Find questions. You can add up to three more subjects.';
+ }catch(error){console.error('Question filters could not be initialised:',error);$('status').textContent='The examination filters could not be loaded. Please refresh the page and try again.';}
+}
 initialiseQuestionFilters();
 $('stream').addEventListener('change',()=>{fillSubjects();page=0;});
 $('exam').addEventListener('change',()=>{page=0;$('year').value='';fillSubjects();loadYears();});
@@ -187,7 +194,6 @@ $('prev').addEventListener('click',()=>{if(page>0){page--;load();}});
 $('next').addEventListener('click',()=>{page++;load();});
 document.getElementById('studentSearchForm')?.addEventListener('submit',e=>{e.preventDefault();const term=document.getElementById('studentSearchInput').value.trim();location.href='./question-bank.html'+(term?'?q='+encodeURIComponent(term):'');});
 document.getElementById('studentLogout')?.addEventListener('click',async()=>{await db.auth.signOut();location.href='./auth.html';});
-const initialSearch=new URLSearchParams(location.search).get('q');if(initialSearch){$('search').value=initialSearch;page=0;load();}
-$('status').textContent='Choose an examination and at least one subject, then click Find questions. You can add up to three more subjects.';
+
 </script><script src="./assets/orynqia-experience.js" defer></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(e=>console.warn('ORYNQIA offline support unavailable:',e)));}</script>
 <script>document.getElementById('studentSearchForm')?.addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('studentSearchInput').value.trim();location.href='./question-bank.html'+(q?'?q='+encodeURIComponent(q):'')});</script></body></html>
