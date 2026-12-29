@@ -203,7 +203,7 @@ async function loadQuestions(){
  const exam=$('exam').value;
  const requestedYear=prescribed?'2027':$('questionYear').value;
  const cacheKey=offlineQuestionCacheKey(exam,picked,mode,requestedYear);
- let valid=[],offlineMode=false,alocMessage='';
+ let valid=[],offlineMode=false,alocMessage='',sessionData=null;
  try{
   if(!navigator.onLine)throw new Error('Device is offline.');
   await acceptCentralSession();
@@ -222,7 +222,7 @@ async function loadQuestions(){
   if(initialRemainingAllowance<=0){setStatus('You have used your '+String(questionAllowance.plan||'Free')+' membership question allowance. Upgrade your plan or wait for your allowance to renew.',true);$('start').disabled=false;return;}
   isPremium=['student','premium','pro','annual'].includes(String(questionAllowance.plan||'free').toLowerCase());
   const finalRemainingAllowance=questionAllowance?.unlimited?40:Number(questionAllowance?.questions_remaining??10);
-  const {data:sessionData,error:sessionStartError}=await db.rpc('start_cbt_exam',{
+  const {data:startedSession,error:sessionStartError}=await db.rpc('start_cbt_exam',{
    p_exam:exam,
    p_subjects:picked,
    p_year:requestedYear?Number(requestedYear):null,
@@ -230,6 +230,7 @@ async function loadQuestions(){
    p_question_limit:Math.max(1,Math.min(40,finalRemainingAllowance))
   });
   if(sessionStartError)throw sessionStartError;
+  sessionData=startedSession;
   if(!sessionData?.session_id||!Array.isArray(sessionData.questions))throw new Error('The secure exam service returned an incomplete session.');
   activeCbtSessionId=sessionData.session_id;
   valid=sessionData.questions.map(q=>({...q,options:Array.isArray(q.options)?q.options:[],answer:null,explanation:null,source:'ORYNQIA',access_level:'server'}));
@@ -248,8 +249,7 @@ async function loadQuestions(){
  $('examTitle').textContent=exam+' · '+(prescribed?'Wounds to Wings — Literature-in-English':picked.join(', '));
  const planLabel=({free:'Free',student:'Student',premium:'Premium',pro:'Pro',annual:'Premium Annual'}[String(questionAllowance?.plan||'free').toLowerCase()]||'Free');
  const allowanceNote=questionAllowance?.unlimited?'Premium Annual membership · Unlimited question allowance':(planLabel+' membership · '+String(questionAllowance?.questions_remaining??valid.length)+' questions remaining this period');
- if(offlineMode)setStatus('Offline practice is active. These free original/public-domain questions were saved on this device. Your score is saved locally; cloud syncing requires you to reconnect. · '+allowanceNote);
- else setStatus((prescribed?(isPremium?'Premium access: all available Wounds to Wings questions loaded.':'Free access: your available Wounds to Wings preview questions are loaded.'):(valid.some(q=>q.source==='ALOC')?'Questions loaded from ORYNQIA and the licensed ALOC historical archive.':'Questions loaded from ORYNQIA question bank.'))+' · '+allowanceNote);
+ setStatus('Secure exam session created. The answer key stays on the server and your result will be calculated when you submit. · '+allowanceNote);
  render();updateTimer();clock=setInterval(tick,1000);window.scrollTo(0,0);$('start').disabled=false;saveActiveDraft();
 }
 function render(){const q=questions[current];$('progress').textContent='Question '+(current+1)+' of '+questions.length+' · '+q.subject+' · '+q.year;$('question').innerHTML='<div class="qtext">'+(current+1)+'. '+escapeHtml(q.question_text)+'</div>'+q.options.map((v,i)=>'<label class="option"><input type="radio" name="answer" value="'+i+'" '+(answers[current]===i?'checked':'')+'><span><b>'+String.fromCharCode(65+i)+'.</b> '+escapeHtml(v)+'</span></label>').join('');document.querySelectorAll('input[name="answer"]').forEach(el=>el.addEventListener('change',e=>{answers[current]=Number(e.target.value);nav();saveActiveDraft()}));$('prev').disabled=current===0;$('next').textContent=current===questions.length-1?'Review answers':'Next →';nav();saveActiveDraft();}
