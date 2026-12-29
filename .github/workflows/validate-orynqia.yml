@@ -55,6 +55,9 @@ jobs:
           }
           console.log('Validated ' + checked + ' inline JavaScript blocks.');
           NODE
+          node --check ./service-worker.js
+          node --check ./session-timeout.js
+          node --check ./assets/orynqia-experience.js
       - name: Verify central account resilience and payment key consistency
         run: |
           node --input-type=module <<'NODE'
