@@ -31,7 +31,7 @@
 <section class="wrap section"><div class="band"><div><h2>Build your next opportunity with ORYNQIA.</h2><p>Join the wider ecosystem while Concord's full marketplace experience is in development.</p></div><a class="btn mint" href="https://one.orynqia.name.ng/auth.html?mode=signup&return=https%3A%2F%2Fconcord.orynqia.name.ng%2F">Create your account ↗</a></div></section></main>
 <footer class="foot"><div class="wrap footrow"><small>© <span id="year"></span> Concord · Part of the ORYNQIA ecosystem.</small><small><a href="https://orynqia.name.ng/">ORYNQIA</a> · <a href="https://circles.orynqia.name.ng/">Circles</a> · <a href="https://upreneur.orynqia.name.ng/">Upreneur</a></small></div></footer><script>document.getElementById('year').textContent=new Date().getFullYear()</script><script type="module">
 import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const db=createClient("https://mekiuquhbnorwigijsqa.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1la2l1cXVoYm5vcndpZ2lqc2FhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODM4NDAsImV4cCI6MjExMzI1OTg0MH0.uUconxsaHy7cOiaz65AmBRKjFM5TCHt22XsLHoqjuVc");
+const db=createClient("https://mekiuquhbnorwigijsqa.supabase.co","sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF");
 const $=id=>document.getElementById(id),exam=$('concordExam'),year=$('concordYear'),stream=$('concordStream'),subject=$('concordSubject'),course=$('concordCourse');
 const fallback=['JAMB UTME','WAEC','NECO','NABTEB','GCE','WAEC GCE','NECO GCE','Post-UTME','SAT','ACT','IELTS','TOEFL','GRE','GMAT'];
 let catalogue=[];
