@@ -35,6 +35,13 @@ body.has-student-shell{padding-top:68px!important;background:#050817!important;c
  <div class="stat"><strong id="bestScore">—</strong><span>Best score</span></div>
  <div class="stat"><strong id="questionsDone">—</strong><span>Questions attempted</span></div>
 </section>
+<section class="panel" id="learningInsights" style="margin:0 0 16px">
+ <h2>Learning insights</h2>
+ <p class="muted" style="margin:0 0 14px">Evidence from your saved answer records. Subject insights appear when detailed answers are available; this page does not guess topics that were not recorded.</p>
+ <div id="insightSummary" class="empty">Calculating your learning insights…</div>
+ <div id="subjectInsights" style="display:grid;gap:12px"></div>
+ <div id="weeklyInsights" style="margin-top:16px"></div>
+</section>
 <div class="layout">
  <section class="panel"><h2>Recent attempts</h2><div id="attemptList" class="loading">Loading your results…</div></section>
  <section class="panel" id="reviewPanel"><h2>Answer review</h2><div id="reviewContent" class="empty">Choose an attempt to see your answers, correct options and explanations.</div></section>
@@ -65,7 +72,33 @@ async function init(){
   if(!attempts.length){$('attemptList').innerHTML='<div class="empty">No saved attempts yet. Complete a CBT while signed in and your results will appear here.</div>';return;}
   $('attemptList').innerHTML=attempts.map(a=>'<article class="attempt"><div class="attempt-top"><strong>'+esc(a.exam)+' · '+esc(a.subject||'Practice')+'</strong><span class="pct">'+Math.round(Number(a.percentage??(a.total?100*a.score/a.total:0)))+'%</span></div><p>'+esc(date(a.completed_at||a.created_at))+' · '+Number(a.score||0)+'/'+Number(a.total||0)+' correct'+(a.duration_seconds!=null?' · '+Math.floor(a.duration_seconds/60)+'m '+(a.duration_seconds%60)+'s':'')+'</p><p><span class="pill">'+esc(a.practice_mode||'CBT')+'</span></p><button type="button" data-attempt="'+esc(a.id)+'">Review answers</button></article>').join('');
   document.querySelectorAll('[data-attempt]').forEach(b=>b.addEventListener('click',()=>loadReview(b.dataset.attempt)));
+  await loadLearningInsights(user.id);
  }catch(e){$('attemptList').innerHTML='<div class="empty">Could not load your results: '+esc(e.message||'Please refresh and try again.')+'</div>';}
+}
+async function loadLearningInsights(userId){
+ const summary=$('insightSummary'),subjects=$('subjectInsights'),weekly=$('weeklyInsights');
+ try{
+  const ids=attempts.map(a=>a.id).filter(Boolean);
+  if(!ids.length){summary.textContent='Complete a practice test to unlock your personal learning insights.';return;}
+  const {data,error}=await db.from('practice_attempt_answers').select('attempt_id,subject,is_correct,created_at').eq('user_id',userId).in('attempt_id',ids).limit(5000);
+  if(error)throw error;
+  const rows=data||[];
+  if(!rows.length){summary.textContent='Your scores are saved, but detailed answer records are not yet available for these attempts. New CBT sessions will provide subject-level insights.';return;}
+  const bySubject=new Map();
+  for(const r of rows){
+   const name=String(r.subject||'Uncategorised').trim()||'Uncategorised';
+   const s=bySubject.get(name)||{total:0,correct:0};
+   s.total++;if(r.is_correct===true)s.correct++;bySubject.set(name,s);
+  }
+  const ranked=[...bySubject.entries()].map(([name,s])=>({name,...s,pct:Math.round(100*s.correct/Math.max(1,s.total))})).sort((a,b)=>a.pct-b.pct||b.total-a.total);
+  const answered=rows.length,correct=rows.filter(r=>r.is_correct===true).length,accuracy=Math.round(100*correct/Math.max(1,answered));
+  const lowest=ranked.find(s=>s.total>=3)||ranked[0];
+  summary.innerHTML='<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><div><strong style="font-size:1.8rem;color:#83baff">'+accuracy+'%</strong><div class="muted">Accuracy across '+answered+' saved answers</div></div><div><strong style="font-size:1.8rem;color:#83baff">'+ranked.length+'</strong><div class="muted">Subjects with recorded answers</div></div><div><strong style="font-size:1.8rem;color:#83baff">'+correct+'</strong><div class="muted">Correct answers</div></div></div>'+(lowest?'<p class="muted" style="margin:12px 0 0">Suggested focus: <b style="color:#fff">'+esc(lowest.name)+'</b> ('+lowest.pct+'% from '+lowest.total+' recorded answers). '+(lowest.total<3?'Practise more questions before treating this as a reliable weakness.':'Review explanations and practise this subject again.')+'</p>':'');
+  subjects.innerHTML=ranked.map(s=>'<div style="padding:12px;border:1px solid #263657;border-radius:11px;background:#101d37"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(s.name)+'</b><span class="pct">'+s.pct+'% · '+s.correct+'/'+s.total+'</span></div><div style="height:8px;background:#263657;border-radius:20px;overflow:hidden;margin-top:9px"><div style="height:100%;width:'+s.pct+'%;background:'+(s.pct<50?'#ff9098':s.pct<70?'#f4c56a':'#72e5b2')+'"></div></div></div>').join('');
+  const days=[];const today=new Date();today.setHours(0,0,0,0);
+  for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);const key=d.toLocaleDateString();const n=attempts.filter(a=>{const dt=new Date(a.completed_at||a.created_at);return !Number.isNaN(dt.getTime())&&dt.toLocaleDateString()===key}).length;days.push({label:d.toLocaleDateString(undefined,{weekday:'short'}),n});}
+  weekly.innerHTML='<h3 style="font-size:1rem;margin:0 0 10px">Practice consistency · last 7 days</h3><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px">'+days.map(d=>'<div style="text-align:center;padding:9px 3px;background:#101d37;border:1px solid #263657;border-radius:9px"><b style="display:block;color:#83baff;font-size:1.1rem">'+d.n+'</b><small class="muted">'+d.label+'</small></div>').join('')+'</div><p class="muted" style="font-size:.8rem;margin:9px 0 0">Counts completed sessions, not time spent studying.</p>';
+ }catch(e){summary.textContent='Learning insights could not be calculated right now. Your saved attempts are still available below. '+(e.message||'');}
 }
 async function loadReview(id){
  const attempt=attempts.find(a=>a.id===id);if(!attempt)return;
