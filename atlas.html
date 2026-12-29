@@ -63,4 +63,5 @@ function openAiMode(){const q=input.value.trim();location.assign('https://atlas-
 form.addEventListener('submit',e=>{e.preventDefault();search(input.value)});document.getElementById('aiMode').addEventListener('click',openAiMode);document.querySelectorAll('[data-query]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.query;search(input.value)}));
 const params=new URLSearchParams(location.search);if(params.get('q')){input.value=params.get('q');search(input.value)}
 </script>
+<script src="/assets/orynqia-experience.js" defer></script>
 </body></html>
