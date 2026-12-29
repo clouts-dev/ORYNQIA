@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#08152d">
+<title>Wallet Operations · ORYNQIA Admin</title>
+<link rel="icon" href="https://orynqia.name.ng/favicon.svg">
+<style>
+:root{color-scheme:dark;--bg:#071329;--panel:#10213e;--panel2:#142947;--line:#263d5e;--text:#f4f7fc;--muted:#9aacc5;--blue:#3678e8;--teal:#28b7a7;--gold:#e7c778;--red:#ff9b9b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 0%,#183b66 0,transparent 34%),linear-gradient(150deg,#071329,#0b1b34 58%,#0c2340);color:var(--text);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:#a9caff;text-decoration:none}.shell{max-width:1280px;margin:auto;padding:24px 22px 52px}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:8px 0 22px;border-bottom:1px solid #ffffff18;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;font-weight:850}.brand img{width:36px;height:36px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em}
+nav{display:flex;gap:15px;flex-wrap:wrap;font-size:12px}
+main{padding-top:28px}.eyebrow{color:#8cb8ff;font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:850}
+h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.04em;line-height:1.1;margin:8px 0}.intro{color:#b3c3d9;max-width:760px;margin:0 0 18px}
+.banner{border:1px solid #d5b76c55;background:#4a3b1b40;color:#f1d995;border-radius:13px;padding:13px 16px;font-size:12px;margin:18px 0}.banner strong{color:#fff0bf}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0}.btn,select,input{border:1px solid #45658e;background:#142947;color:#edf5ff;border-radius:9px;padding:10px 13px;font:inherit;font-size:12px}.btn{font-weight:800;cursor:pointer}.btn.primary{background:linear-gradient(110deg,#3678e8,#2360bd);border-color:#3678e8}.btn:disabled{opacity:.5;cursor:wait}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.card{border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#132847ed,#0e1f39ed);box-shadow:0 12px 34px #0002}.metric{padding:17px}.metric span{display:block;color:var(--muted);font-size:11px}.metric b{display:block;font-size:25px;letter-spacing:-.03em;margin-top:5px}.metric small{color:#8fa5c2;font-size:10px}
+.section{margin-top:25px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:11px}.section-head h2{font-size:18px;margin:0}.muted{color:var(--muted);font-size:11px}
+.table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse;min-width:820px}.table th{text-align:left;color:#8fa5c2;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:13px 14px;border-bottom:1px solid var(--line);white-space:nowrap}.table td{padding:13px 14px;border-bottom:1px solid #ffffff0c;color:#d9e4f3;font-size:11px;vertical-align:top}.table tr:last-child td{border-bottom:0}
+.pill{display:inline-flex;padding:3px 8px;border-radius:99px;font-size:9px;font-weight:850;background:#ffffff10;color:#b9c7d9}.verified,.active{background:#1c9b7d22;color:#6fe0c1}.pending,.in_review{background:#d4a43a20;color:#f0cf7e}.failed,.rejected,.error{background:#e05e5e20;color:#ff9b9b}
+.ref{font-family:ui-monospace,monospace;color:#a9caff}.empty{text-align:center;padding:28px;color:var(--muted)}.errorbox{color:#ffaaaa;border:1px solid #e05e5e55;background:#e05e5e12;border-radius:12px;padding:14px;margin:16px 0}.hidden{display:none!important}.foot{margin-top:26px;color:#7f94b0;font-size:10px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.shell{padding:16px 13px 40px}.grid{grid-template-columns:1fr 1fr}.metric b{font-size:20px}.section-head{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body><div class="shell">
+<header><a class="brand" href="https://orynqia.name.ng/"><img src="https://orynqia.name.ng/favicon.svg" alt=""><span>ORYNQIA<small>FINANCIAL OPERATIONS</small></span></a>
+<nav><a href="https://orynqia.name.ng/admin.html">Main Admin</a><a href="https://wallet.orynqia.name.ng/">Wallet Preview</a><a href="https://one.orynqia.name.ng/auth.html?mode=logout">Log out</a></nav></header>
+<main><div class="eyebrow">Restricted administrator workspace</div><h1>Wallet operations</h1>
+<p class="intro">Read-only oversight of wallet accounts, Paystack dedicated-account records and internal ledger activity. This workspace does not approve, credit, debit, reverse or transfer funds.</p>
+<div class="banner"><strong>Read-only control room.</strong> Real-money funding, withdrawals and transfers remain disabled. Amounts shown are recorded database values, not proof of safeguarded customer funds or partner settlement.</div>
+<div id="auth-state" class="card empty">Checking administrator session…</div>
+<div id="error" class="errorbox hidden" role="alert"></div>
+<div id="workspace" class="hidden">
+<div class="toolbar"><button id="refresh" class="btn primary">Refresh snapshot</button><label class="muted" for="filter">Transaction status</label><select id="filter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="verified">Verified</option><option value="failed">Failed</option><option value="reversed">Reversed</option><option value="disputed">Disputed</option></select><span id="updated" class="muted"></span></div>
+<div class="grid">
+<div class="card metric"><span>Wallet account records</span><b id="m-accounts">—</b><small>Latest 200 records</small></div>
+<div class="card metric"><span>Recorded wallet balance</span><b id="m-balance">—</b><small>Sum of returned account balances</small></div>
+<div class="card metric"><span>Wallet transactions</span><b id="m-wtx">—</b><small>Latest 100 records</small></div>
+<div class="card metric"><span>Dedicated account records</span><b id="m-dva">—</b><small>Latest 100 records</small></div>
+<div class="card metric"><span>Dedicated-account transfers</span><b id="m-dvatx">—</b><small>Latest 100 records</small></div>
+<div class="card metric"><span>Internal ledger entries</span><b id="m-ledger">—</b><small>Latest 100 records</small></div>
+<div class="card metric"><span>Pending wallet transactions</span><b id="m-pending">—</b><small>From returned wallet records</small></div>
+<div class="card metric"><span>Failed wallet transactions</span><b id="m-failed">—</b><small>From returned wallet records</small></div>
+</div>
+<section class="section"><div class="section-head"><h2>Transaction activity</h2><span id="tx-count" class="muted"></span></div><div class="card table-wrap"><table class="table"><thead><tr><th>Source</th><th>Reference</th><th>Customer ID</th><th>Description</th><th>Provider</th><th>Amount</th><th>Status</th><th>Recorded</th></tr></thead><tbody id="tx-body"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody></table></div></section>
+<section class="section"><div class="section-head"><h2>Dedicated account registry</h2><span class="muted">Account numbers are masked</span></div><div class="card table-wrap"><table class="table"><thead><tr><th>Customer ID</th><th>Account name</th><th>Bank</th><th>Account</th><th>Status</th><th>Updated</th></tr></thead><tbody id="dva-body"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div></section>
+<section class="section"><div class="section-head"><h2>Wallet account registry</h2><span class="muted">Latest records only</span></div><div class="card table-wrap"><table class="table"><thead><tr><th>Customer ID</th><th>Recorded balance</th><th>Activation status</th><th>Updated</th></tr></thead><tbody id="account-body"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div></section>
+</div></main><div class="foot">ORYNQIA · Internal financial operations · Every displayed record is read-only.</div></div>
+<script type="module">
+const URL='https://mekiuquhbnorwigijsqa.supabase.co',KEY='sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF';
+const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2}).format((Number(n)||0)/100);
+const safe=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const date=v=>v?new Date(v).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'}):'—';
+let sb,rows=[];
+function showError(msg){$('error').textContent=msg;$('error').classList.remove('hidden')}
+function renderRows(){
+ const f=$('filter').value,filtered=rows.filter(r=>f==='all'||String(r.status).toLowerCase()===f);
+ $('tx-count').textContent=filtered.length+' displayed · '+rows.length+' loaded';
+ $('tx-body').innerHTML=filtered.length?filtered.map(r=>'<tr><td>'+safe(r.stream)+'</td><td class="ref">'+safe(r.reference)+'</td><td class="ref">'+safe(r.user_id)+'</td><td>'+safe(r.description)+'</td><td>'+safe(r.provider)+'</td><td>'+money(r.amount_kobo)+'</td><td><span class="pill '+safe(String(r.status||'unknown').toLowerCase())+'">'+safe(r.status)+'</span></td><td>'+date(r.created_at)+'</td></tr>').join(''):'<tr><td colspan="8" class="empty">No matching records in the returned snapshot.</td></tr>';
+}
+async function load(){
+ $('refresh').disabled=true;$('refresh').textContent='Refreshing…';$('error').classList.add('hidden');
+ try{
+  const {data:{session},error:se}=await sb.auth.getSession();if(se||!session)throw new Error('Sign in with your ORYNQIA administrator account.');
+  const {data,error}=await sb.functions.invoke('wallet-operations',{body:{action:'snapshot'}});
+  if(error)throw new Error(error.message||'Unable to load operations snapshot.');
+  if(data?.error)throw new Error(data.error);
+  const s=data.summary||{};
+  $('m-accounts').textContent=s.wallet_accounts??0;$('m-balance').textContent=money(s.recorded_balance_kobo);
+  $('m-wtx').textContent=s.wallet_transactions??0;$('m-dva').textContent=s.dedicated_accounts??0;
+  $('m-dvatx').textContent=s.dedicated_account_transactions??0;$('m-ledger').textContent=s.business_ledger_entries??0;
+  $('m-pending').textContent=s.wallet_statuses?.pending??0;$('m-failed').textContent=s.wallet_statuses?.failed??0;
+  rows=data.transactions||[];renderRows();
+  const accounts=data.accounts||[];$('account-body').innerHTML=accounts.length?accounts.map(a=>'<tr><td class="ref">'+safe(a.user_id)+'</td><td>'+money(a.balance_kobo)+'</td><td><span class="pill '+safe(a.activation_status)+'">'+safe(a.activation_status)+'</span></td><td>'+date(a.updated_at)+'</td></tr>').join(''):'<tr><td colspan="4" class="empty">No wallet account records found.</td></tr>';
+  const dvas=data.dedicated_accounts||[];$('dva-body').innerHTML=dvas.length?dvas.map(a=>'<tr><td class="ref">'+safe(a.user_id)+'</td><td>'+safe(a.account_name)+'</td><td>'+safe(a.bank_name)+'</td><td class="ref">'+safe(a.account_number_masked)+'</td><td><span class="pill '+safe(a.status)+'">'+safe(a.status)+'</span></td><td>'+date(a.updated_at)+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">No dedicated account records found.</td></tr>';
+  $('updated').textContent='Snapshot: '+date(data.generated_at);$('auth-state').classList.add('hidden');$('workspace').classList.remove('hidden');
+ }catch(e){showError(e.message||'Wallet operations could not be loaded.');$('auth-state').textContent='Access could not be established. Please sign in again or contact the system administrator.'}
+ finally{$('refresh').disabled=false;$('refresh').textContent='Refresh snapshot'}
+}
+async function start(){
+ try{
+  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  sb=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  const p=new URLSearchParams(location.hash.startsWith('#')?location.hash.slice(1):'');
+  if(p.get('access_token')&&p.get('refresh_token')){const {error}=await sb.auth.setSession({access_token:p.get('access_token'),refresh_token:p.get('refresh_token')});if(error)throw error;history.replaceState(null,document.title,location.pathname+location.search)}
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){$('auth-state').innerHTML='Sign in with an administrator account to continue. <p><a class="btn primary" href="https://one.orynqia.name.ng/auth.html?mode=login&return='+encodeURIComponent(location.origin+location.pathname)+'">Sign in with ORYNQIA ONE</a></p>';return}
+  await load();
+ }catch(e){showError(e.message||'Unable to initialise secure session.')}
+}
+$('refresh').addEventListener('click',load);$('filter').addEventListener('change',renderRows);start();
+</script></body></html>
