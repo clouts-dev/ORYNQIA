@@ -65,4 +65,5 @@ $('tierForm').addEventListener('submit',async e=>{e.preventDefault();$('tierBtn'
 $('verifyForm').addEventListener('submit',async e=>{e.preventDefault();if(!$('consent').checked){status('verifyStatus','Please confirm your consent first.');return}$('requestVerify').disabled=true;try{const r=await call('submit_verification',{verification_type:$('verificationType').value,consent:true});status('verifyStatus',r.message,true);await load()}catch(e){status('verifyStatus',e.message)}finally{$('requestVerify').disabled=false}});
 load().catch(e=>{console.error(e);$('verificationList').textContent=e.message||'Could not load Business Centre.'});
 </script><script type="module" src="/session-timeout.js"></script>
+<script src="/assets/orynqia-experience.js" defer></script>
 </body></html>
