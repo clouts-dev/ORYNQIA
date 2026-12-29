@@ -794,8 +794,13 @@ async function renderSavedExplanations(){
  if(session?.user?.id){
   list.textContent='Loading saved explanations…';
   const {data,error}=await sb.from('cloven_saved_items').select('id,title,content,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(100);
-  if(!error&&Array.isArray(data))items=data.map(item=>({id:item.id,title:item.title,text:item.content,savedAt:item.created_at,remote:true}));
-  else{
+  if(!error&&Array.isArray(data)){
+   const remoteItems=data.map(item=>({id:item.id,title:item.title,text:item.content,savedAt:item.created_at,remote:true}));
+   let localItems=[];try{localItems=JSON.parse(localStorage.getItem('cloven-saved-'+session.user.id)||'[]').map(item=>({...item,remote:false}));}catch{}
+   const remoteContent=new Set(remoteItems.map(item=>item.text));
+   const localOnly=localItems.filter(item=>item.text&&!remoteContent.has(item.text));
+   items=[...remoteItems,...localOnly].slice(0,100);
+  }else{
    console.error('[CLOVEN AI] Could not load cloud-saved explanations:',error);
    const key='cloven-saved-'+session.user.id;
    try{items=JSON.parse(localStorage.getItem(key)||'[]').map(item=>({...item,remote:false}));}catch{items=[];}
@@ -818,6 +823,9 @@ async function renderSavedExplanations(){
    if(item.remote&&session?.user?.id){
     const {error}=await sb.from('cloven_saved_items').delete().eq('id',item.id).eq('user_id',session.user.id);
     if(error){del.disabled=false;chatFine.textContent='Could not delete this saved item. Please try again.';return;}
+    const backupKey='cloven-saved-'+session.user.id;let backup=[];
+    try{backup=JSON.parse(localStorage.getItem(backupKey)||'[]');}catch{}
+    localStorage.setItem(backupKey,JSON.stringify(backup.filter(saved=>saved.text!==item.text)));
    }else{
     const key='cloven-saved-'+(session?.user?.id||'guest');let local=[];
     try{local=JSON.parse(localStorage.getItem(key)||'[]');}catch{}
