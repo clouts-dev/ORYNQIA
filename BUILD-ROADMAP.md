@@ -671,3 +671,31 @@ Production security cannot guarantee that a website is impossible to hack. The t
 
 #### Acceptance gate
 - Do not mark a service production-ready until its correct production host is known, latest code is deployed, key routes and links pass, mobile and accessibility checks pass, real account permissions work, payment workflows (if any) pass in test mode, no critical console/network errors remain, and backup/rollback/monitoring are in place.
+
+
+## Question-review pipeline investigation and admin/CBT updates — 29 December 2026, 12:16 UTC
+
+### Production database findings
+- Supabase project `mekiuquhbnorwigijsqa` is healthy and contains 290 `exam_questions` rows.
+- All 290 have `rights_status='original'`, but all 290 remain `verification_status='unverified'`; none are published, approved or currently CBT-eligible. Question source staging contains 0 rows and review assignments contain 0 rows. Question review audit contains 0 events, because no review transitions have been completed since the audit trigger was installed.
+- Distribution: JAMB UTME 136; GCE 46; WAEC 26; NECO 26; NABTEB 26; Post-UTME 26; SAT 2; TOEFL 2. All 290 are unverified.
+- 240 of 290 records are labelled with a year beyond the current calendar year 2026 (2027). These must be clearly treated as ORYNQIA-created practice sets for that target year, not represented as official 2027 past questions. Only 50 records are dated 2026. Do not relabel these as official historical examination papers.
+- The live database currently has one administrator account. Review assignments therefore cannot yet provide independent multi-person sign-off until additional trusted subject reviewers are granted the admin/reviewer role. Do not bypass this limitation or invent second reviewers.
+- The 290 existing items are not human-verified merely because their rights_status is original. The first 12 GCE Accounting examples inspected had plausible short MCQs and explanations, but this sample does not validate the entire bank or independently confirm all answer keys.
+
+### Existing workflow confirmed
+- Existing database quality triggers require adequate question wording, at least two non-empty options, a populated explanation, correct answer pointing to a populated option, reviewer identity/timestamp/notes for answer checks and approvals, source name, cleared rights and publication guardrails.
+- Existing admin page already includes a paginated review queue, correction editor that resets the review stages, assignment controls, three review stages (content checked → answer checked → approved/published), import preview and audit history.
+- Existing CBT server RPC correctly filters to published, approved, rights-cleared questions and protects answer keys server-side. The current no-question response is caused by zero eligible records, not evidence of an authentication or exam-selection failure.
+
+### Changes committed
+- `admin.html` commit `39aaa70ecc0aaab7dad242bb842f1ce61d08443b`: renamed and clarified the review panel; added live count tiles for total, unverified, content-checked, answer-checked, approved, published and CBT-eligible records; labelled ORYNQIA original practice items as not official past-paper questions and explicitly instructs reviewers to check syllabus fit, factual accuracy and answers; corrected stale ALOC admin copy that incorrectly claimed student CBT was already available.
+- `cbt.html` commit `d09deedbf41d7f264a9a39d5255ac287a4a2e300`: corrected the empty-bank message to state that the blocker is bank-wide and not caused by the user's subject selection; states that no exam is started and allowance is not consumed if no questions are returned.
+- Render production service accepted both commits; first deployment was building and second queued at 12:15 UTC. GitHub Actions deploy workflow run 136 was queued; validation run 161 was pending at this checkpoint. Verify completion before calling changes live.
+
+### Required next steps
+1. Complete a structured question-by-question review of all 290 records, checking syllabus alignment, exam/year label, ambiguity, option quality, answer key and explanation against trusted subject references. Do not bulk-approve.
+2. Obtain trusted subject reviewers for independent answer-key verification and establish reviewer permissions before claiming a multi-reviewer process.
+3. Confirm year metadata and keep future-year ORYNQIA practice distinct from official past papers. Historical question imports need provenance and verified rights evidence.
+4. Complete a small, human-reviewed pilot batch in one subject first. Test the admin workflow and audit trail, then test the published pilot through the student Question Bank and secure CBT RPC using a real test account.
+5. Only after that pilot passes, expand subject by subject and exam by exam. Do not remove the CBT publication gate or expose answer keys.
