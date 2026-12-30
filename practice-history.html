@@ -93,7 +93,16 @@ try{
  $('insightSummary').textContent='Learning insights are unavailable until the secure results service reconnects.';
  throw error;
 }
-async function acceptCentralSession(client){const p=new URLSearchParams(location.hash.slice(1));const access=p.get('access_token'),refresh=p.get('refresh_token');if(!access||!refresh)return null;history.replaceState(null,document.title,location.pathname+location.search);const {data,error}=await client.auth.setSession({access_token:access,refresh_token:refresh});if(error)throw error;return data.session;}
+async function acceptCentralSession(client){
+ let payload=null;
+ try{payload=JSON.parse(sessionStorage.getItem('orynqia_auth_handoff')||'null');sessionStorage.removeItem('orynqia_auth_handoff');}catch{}
+ if(!payload){const p=new URLSearchParams(location.hash.slice(1));const access=p.get('access_token'),refresh=p.get('refresh_token');if(access&&refresh)payload={access_token:access,refresh_token:refresh};}
+ if(!payload?.access_token||!payload?.refresh_token)return null;
+ history.replaceState(null,document.title,location.pathname+location.search);
+ const {data,error}=await client.auth.setSession(payload);
+ if(error)throw error;
+ return data.session;
+}
 
 const date=s=>s?new Date(s).toLocaleString():'Date unavailable';
 let attempts=[],activeUserId=null,reviewRequest=0;
