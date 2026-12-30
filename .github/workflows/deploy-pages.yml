@@ -15,6 +15,9 @@ on:
       - "classroom-question.html"
       - "classroom-saved.html"
       - "classroom-lesson.html"
+      - "classroom-lessons.html"
+      - "classroom-subject-verb-agreement.html"
+      - "classroom-reading-comprehension.html"
       - "learn.html"
       - "sitemap.xml"
       - "sitemap-index.xml"
@@ -41,7 +44,7 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import fs from "node:fs";
-          const pages = ["classroom.html", "classroom-topic.html", "classroom-question.html", "classroom-saved.html", "classroom-lesson.html"];
+          const pages = ["classroom.html", "classroom-topic.html", "classroom-question.html", "classroom-saved.html", "classroom-lesson.html", "classroom-lessons.html", "classroom-subject-verb-agreement.html", "classroom-reading-comprehension.html"];
           for (const page of pages) {
             if (!fs.existsSync(page)) throw new Error("Missing classroom page: " + page);
             const html = fs.readFileSync(page, "utf8");
