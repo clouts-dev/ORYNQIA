@@ -18,6 +18,9 @@ on:
       - "classroom-lessons.html"
       - "classroom-subject-verb-agreement.html"
       - "classroom-reading-comprehension.html"
+      - "classroom-atomic-structure.html"
+      - "classroom-cell-structure.html"
+      - "classroom-linear-equations.html"
       - "learn.html"
       - "sitemap.xml"
       - "sitemap-index.xml"
@@ -44,7 +47,7 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import fs from "node:fs";
-          const pages = ["classroom.html", "classroom-topic.html", "classroom-question.html", "classroom-saved.html", "classroom-lesson.html", "classroom-lessons.html", "classroom-subject-verb-agreement.html", "classroom-reading-comprehension.html"];
+          const pages = ["classroom.html", "classroom-topic.html", "classroom-question.html", "classroom-saved.html", "classroom-lesson.html", "classroom-lessons.html", "classroom-subject-verb-agreement.html", "classroom-reading-comprehension.html", "classroom-linear-equations.html", "classroom-cell-structure.html", "classroom-atomic-structure.html"];
           for (const page of pages) {
             if (!fs.existsSync(page)) throw new Error("Missing classroom page: " + page);
             const html = fs.readFileSync(page, "utf8");
