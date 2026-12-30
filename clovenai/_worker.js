@@ -5,9 +5,11 @@ export default {
     const asset = (path) => env.ASSETS.fetch(new Request(new URL(path, url), request));
 
     // Public CLOVEN AI homepage.
+    // Serve the canonical index directly. home.html is a legacy noindex redirect
+    // and must never be used as the root document.
     if (host === "clovenai.orynqia.name.ng") {
-      if (url.pathname === "/" || url.pathname === "/index.html") return asset("/home.html");
-      if (url.pathname === "/favicon.svg") return asset("/assets/cloven-ai-logo.svg");
+      if (url.pathname === "/" || url.pathname === "/index.html") return asset("/index.html");
+      if (url.pathname === "/favicon.svg") return asset("/assets/cloven-ai-logo-v2.svg");
       return env.ASSETS.fetch(request);
     }
 
