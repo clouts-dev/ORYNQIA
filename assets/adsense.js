@@ -2,12 +2,12 @@
 (() => {
   "use strict";
   const config = window.ORYNQIA_ADSENSE || {};
-  if (config.enabled !== true || !/^ca-pub-\\d{16}$/.test(config.clientId || "")) return;
+  if (config.enabled !== true || !/^ca-pub-\d{16}$/.test(config.clientId || "")) return;
 
   const placements = Array.from(document.querySelectorAll("[data-orynqia-ad-slot]"));
   const ready = placements.filter((node) => {
     const key = node.getAttribute("data-orynqia-ad-slot");
-    return key && /^\\d{6,20}$/.test(String((config.slots || {})[key] || ""));
+    return key && /^\d{6,20}$/.test(String((config.slots || {})[key] || ""));
   });
   if (!ready.length) return;
 
