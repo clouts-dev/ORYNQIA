@@ -1410,7 +1410,7 @@ function renderProjects(){
    activeProjectId=activeProjectId===item.id?null:item.id;updateActiveProjectNote();
    if(activeConversation&&activeProjectId){const {error}=await sb.from('cloven_conversations').update({project_id:activeProjectId}).eq('id',activeConversation).eq('user_id',session.user.id);if(error)chatFine.textContent='Could not attach this conversation to the project.';}
    else if(activeConversation&&!activeProjectId){const {error}=await sb.from('cloven_conversations').update({project_id:null}).eq('id',activeConversation).eq('user_id',session.user.id);if(error)chatFine.textContent='Could not remove the project from this conversation.';}
-   chatFine.textContent=activeProjectId?'Project selected for your next messages.':'Project selection cleared.';
+   chatFine.textContent=activeProjectId?'Project selected for your next messages.':'Project selection cleared.';await loadProjectFiles();
   });
   const edit=document.createElement('button');edit.type='button';edit.className='tool-button alt';edit.textContent='Instructions';
   edit.addEventListener('click',async()=>{
@@ -1426,6 +1426,57 @@ function renderProjects(){
  });
  updateActiveProjectNote();
 }
+const projectFileInput=document.getElementById('projectFileInput');
+const projectFileStatus=document.getElementById('projectFileStatus');
+const projectFileList=document.getElementById('projectFileList');
+async function loadProjectFiles(){
+ if(!session||!projectFileList)return;
+ projectFileList.replaceChildren();
+ if(!activeProjectId){projectFileStatus.textContent='Select a project to view or upload its files.';return;}
+ projectFileStatus.textContent='Loading project files…';
+ const {data,error}=await sb.from('cloven_project_files').select('id,file_name,mime_type,file_size,storage_path,created_at').eq('user_id',session.user.id).eq('project_id',activeProjectId).order('created_at',{ascending:false}).limit(100);
+ if(error){projectFileStatus.textContent='Could not load project files. Please try again.';return;}
+ projectFileStatus.textContent=data?.length?data.length+' file(s) stored in this project.':'No files uploaded to this project yet.';
+ (data||[]).forEach(file=>{
+  const row=document.createElement('div');row.className='project-file-row';
+  const info=document.createElement('div');const name=document.createElement('strong');name.textContent=file.file_name;
+  const meta=document.createElement('small');meta.textContent=(file.file_size/1024).toFixed(0)+' KB · '+new Date(file.created_at).toLocaleDateString();
+  info.append(name,meta);
+  const actions=document.createElement('div');actions.className='project-file-actions';
+  const open=document.createElement('button');open.type='button';open.className='tool-button alt';open.textContent='Open';
+  open.addEventListener('click',async()=>{const {data,error}=await sb.storage.from('cloven-project-files').createSignedUrl(file.storage_path,60);if(error||!data?.signedUrl){projectFileStatus.textContent='Could not create a secure file link.';return;}window.open(data.signedUrl,'_blank','noopener,noreferrer');});
+  const remove=document.createElement('button');remove.type='button';remove.className='tool-button alt';remove.textContent='Delete';
+  remove.addEventListener('click',async()=>{if(!confirm('Delete '+file.file_name+' from this project?'))return;remove.disabled=true;const {error:dbError}=await sb.from('cloven_project_files').delete().eq('id',file.id).eq('user_id',session.user.id);if(dbError){remove.disabled=false;projectFileStatus.textContent='Could not remove the file record.';return;}const {error:storageError}=await sb.storage.from('cloven-project-files').remove([file.storage_path]);if(storageError)console.warn('[CLOVEN AI] File metadata removed but storage cleanup failed:',storageError.message);await loadProjectFiles();});
+  actions.append(open,remove);row.append(info,actions);projectFileList.append(row);
+ });
+}
+document.getElementById('uploadProjectFile')?.addEventListener('click',async()=>{
+ const file=projectFileInput?.files?.[0];
+ if(!session){projectFileStatus.textContent='Sign in to upload project files.';return;}
+ if(!activeProjectId){projectFileStatus.textContent='Select a project first.';return;}
+ if(!file){projectFileStatus.textContent='Choose a supported document first.';return;}
+ if(file.size>10*1024*1024){projectFileStatus.textContent='Each file must be 10 MB or smaller.';return;}
+ const allowed=/\.(pdf|txt|md|csv|json)$/i.test(file.name);
+ if(!allowed){projectFileStatus.textContent='Supported files: PDF, TXT, Markdown, CSV and JSON.';return;}
+ const button=document.getElementById('uploadProjectFile');button.disabled=true;projectFileStatus.textContent='Uploading securely…';
+ try{
+  let extracted='';
+  if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){
+   const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
+   pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+   const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;const pages=[];
+   for(let n=1;n<=Math.min(pdf.numPages,40);n++){const page=await pdf.getPage(n);const content=await page.getTextContent();pages.push(content.items.map(x=>x.str||'').join(' '));}
+   extracted=pages.join('\n\n').slice(0,24000);
+  }else extracted=(await file.text()).slice(0,24000);
+  const path=session.user.id+'/'+activeProjectId+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  const {error:uploadError}=await sb.storage.from('cloven-project-files').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
+  if(uploadError)throw uploadError;
+  const {error:recordError}=await sb.from('cloven_project_files').insert({user_id:session.user.id,project_id:activeProjectId,file_name:file.name,mime_type:file.type||'application/octet-stream',file_size:file.size,storage_path:path,extracted_text:extracted});
+  if(recordError){await sb.storage.from('cloven-project-files').remove([path]);throw recordError;}
+  projectFileInput.value='';await loadProjectFiles();projectFileStatus.textContent='✓ '+file.name+' is saved privately in this project.';
+ }catch(error){projectFileStatus.textContent='Upload failed: '+(error?.message||'Please try again.');}
+ finally{button.disabled=false;}
+});
 document.getElementById('projectCreate')?.addEventListener('click',async()=>{
  if(!session){chatFine.textContent='Sign in to save projects to your account.';return;}
  const input=document.getElementById('projectName'),name=input.value.trim();if(!name)return;
@@ -1435,7 +1486,7 @@ document.getElementById('projectCreate')?.addEventListener('click',async()=>{
  if(error){chatFine.textContent='Project could not be saved: '+error.message;return;}
  input.value='';clovenProjects.unshift(data);activeProjectId=data.id;renderProjects();chatFine.textContent='Project created and synced to your ORYNQIA account.';
 });
-if(session)loadProjects();
+if(session){loadProjects();loadProjectFiles();}
 
 let clovenMemoryEnabled=false;
 async function loadClovenPreferences(){
