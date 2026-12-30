@@ -664,9 +664,22 @@ function clovenSafeNotificationUrl(value){
 async function loadClovenNotifications(){
  if(!clovenNotifyList)return;
  if(!session){clovenNotifyList.textContent='Sign in to view your notifications.';clovenNotifySummary.textContent='Sign in required';clovenNotifyMarkAll.disabled=true;clovenNotifyBadge.hidden=true;return;}
- const {data,error}=await sb.from('cloven_notifications').select('id,title,body,category,action_url,read_at,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(30);
- if(error){clovenNotifyList.textContent='Notifications are temporarily unavailable. Please try again.';return;}
- clovenNotificationRows=data||[];
+ const [personalResult,announcementResult]=await Promise.all([
+  sb.from('cloven_notifications').select('id,title,body,category,action_url,read_at,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(30),
+  sb.from('dashboard_announcements').select('id,dashboard_code,title,body,category,action_url,author_name,author_email,created_at').eq('active',true).order('created_at',{ascending:false}).limit(100)
+ ]);
+ if(personalResult.error||announcementResult.error){clovenNotifyList.textContent='Notifications are temporarily unavailable. Please try again.';return;}
+ const announcements=(announcementResult.data||[]).filter(n=>n.dashboard_code==='*'||n.dashboard_code==='cloven');
+ const announcementIds=announcements.map(n=>n.id);
+ let readMap=new Map();
+ if(announcementIds.length){
+  const {data:reads,error:readError}=await sb.from('dashboard_announcement_reads').select('announcement_id,read_at').eq('user_id',session.user.id).in('announcement_id',announcementIds);
+  if(readError){clovenNotifyList.textContent='We could not load announcement read status. Please retry.';return;}
+  readMap=new Map((reads||[]).map(r=>[r.announcement_id,r.read_at]));
+ }
+ const personal=(personalResult.data||[]).map(n=>({...n,kind:'personal',author_name:'ORYNQIA'}));
+ const broadcast=announcements.map(n=>({...n,kind:'announcement',read_at:readMap.get(n.id)||null}));
+ clovenNotificationRows=[...personal,...broadcast].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,60);
  const unread=clovenNotificationRows.filter(n=>!n.read_at).length;
  clovenNotifyBadge.textContent=unread>99?'99+':String(unread);
  clovenNotifyBadge.hidden=unread===0;
@@ -677,11 +690,19 @@ async function loadClovenNotifications(){
  for(const n of clovenNotificationRows){
   const item=document.createElement('button');item.type='button';item.className='cloven-notice-item'+(n.read_at?'':' unread');
   const title=document.createElement('strong');title.textContent=n.title;
-  const body=document.createElement('span');body.textContent=n.body;
-  const date=document.createElement('small');date.textContent=new Date(n.created_at).toLocaleString();
+  const body=document.createElement('span');body.textContent=n.body;body.style.whiteSpace='pre-line';
+  const date=document.createElement('small');date.textContent=(n.kind==='announcement'?(n.author_name||'ORYNQIA Admin')+' · ':'')+new Date(n.created_at).toLocaleString();
   item.append(title,body,date);
   item.addEventListener('click',async()=>{
-   if(!n.read_at){const {error:updateError}=await sb.from('cloven_notifications').update({read_at:new Date().toISOString()}).eq('id',n.id).eq('user_id',session.user.id);if(!updateError)n.read_at=new Date().toISOString();}
+   if(!n.read_at){
+    let updateError=null;
+    if(n.kind==='announcement'){
+     const result=await sb.from('dashboard_announcement_reads').upsert({user_id:session.user.id,announcement_id:n.id,read_at:new Date().toISOString()},{onConflict:'user_id,announcement_id'});updateError=result.error;
+    }else{
+     const result=await sb.from('cloven_notifications').update({read_at:new Date().toISOString()}).eq('id',n.id).eq('user_id',session.user.id);updateError=result.error;
+    }
+    if(!updateError)n.read_at=new Date().toISOString();
+   }
    const target=clovenSafeNotificationUrl(n.action_url);if(target)location.assign(target);else await loadClovenNotifications();
   });
   clovenNotifyList.append(item);
@@ -692,8 +713,13 @@ clovenNotifyButton?.addEventListener('click',async()=>{
 });
 clovenNotifyMarkAll?.addEventListener('click',async()=>{
  if(!session)return;
- const {error}=await sb.from('cloven_notifications').update({read_at:new Date().toISOString()}).eq('user_id',session.user.id).is('read_at',null);
+ const now=new Date().toISOString();
+ const {error}=await sb.from('cloven_notifications').update({read_at:now}).eq('user_id',session.user.id).is('read_at',null);
  if(error){clovenNotifySummary.textContent='Could not mark notifications as read. Try again.';return;}
+ const {data:announcements,error:announcementError}=await sb.from('dashboard_announcements').select('id').eq('active',true).or('dashboard_code.eq.*,dashboard_code.eq.cloven');
+ if(announcementError){clovenNotifySummary.textContent='Personal notifications read; could not update admin announcements.';await loadClovenNotifications();return;}
+ const ids=(announcements||[]).map(a=>({user_id:session.user.id,announcement_id:a.id,read_at:now}));
+ if(ids.length){const {error:readError}=await sb.from('dashboard_announcement_reads').upsert(ids,{onConflict:'user_id,announcement_id'});if(readError){clovenNotifySummary.textContent='Some admin announcements could not be marked read.';await loadClovenNotifications();return;}}
  await loadClovenNotifications();
 });
 document.addEventListener('click',event=>{if(clovenNotifyPanel&&!clovenNotifyPanel.hidden&&!clovenNotifyPanel.contains(event.target)&&!clovenNotifyButton?.contains(event.target)){clovenNotifyPanel.hidden=true;clovenNotifyButton?.setAttribute('aria-expanded','false');}});
