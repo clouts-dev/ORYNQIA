@@ -66,33 +66,43 @@ body.has-student-shell{padding-top:68px!important;background:#050817!important;c
  <section class="panel" id="reviewPanel"><h2>Answer review</h2><div id="reviewContent" class="empty">Choose an attempt to see your answers, correct options and explanations.</div></section>
 </div>
 </main>
-<script type="module">
+<script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function loadSupabaseSDK(){
- const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm','https://esm.sh/@supabase/supabase-js@2'];
+ if(window.supabase&&typeof window.supabase.createClient==='function')return window.supabase;
+ const sources=[
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
+  'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
+ ];
  let lastError;
  for(const source of sources){
-  let timer;
   try{
-   const sdk=await Promise.race([import(source),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('The secure results library timed out.')),12000)})]);
-   clearTimeout(timer);
-   if(typeof sdk.createClient!=='function')throw new Error('The results library did not initialise correctly.');
-   return sdk;
-  }catch(error){clearTimeout(timer);lastError=error;console.warn('ORYNQIA results SDK source unavailable:',source,error?.message||error)}
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    const timer=setTimeout(()=>{script.remove();reject(new Error('Secure results library timed out.'));},10000);
+    script.src=source;script.async=true;
+    script.onload=()=>{clearTimeout(timer);if(window.supabase&&typeof window.supabase.createClient==='function')resolve();else reject(new Error('Secure results library did not expose its client.'));};
+    script.onerror=()=>{clearTimeout(timer);script.remove();reject(new Error('Secure results library could not be downloaded.'));};
+    document.head.appendChild(script);
+   });
+   return window.supabase;
+  }catch(error){lastError=error;console.warn('ORYNQIA results SDK source unavailable:',source,error?.message||error);}
  }
  throw lastError||new Error('The secure results library is unavailable.');
 }
 let db;
-try{
- const sdk=await loadSupabaseSDK();
- db=sdk.createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-}catch(error){
- console.error('ORYNQIA results initialisation failed:',error);
- $('attemptList').textContent='The secure results service could not start. Please check your connection and refresh this page.';
- $('insightSummary').textContent='Learning insights are unavailable until the secure results service reconnects.';
- throw error;
-}
+async function bootResults(){
+ try{
+  const sdk=await loadSupabaseSDK();
+  db=sdk.createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+ }catch(error){
+  console.error('ORYNQIA results initialisation failed:',error);
+  $('attemptList').innerHTML='<div class="empty">The secure results service could not connect. <button type="button" id="retryResults">Retry loading results</button></div>';
+  $('insightSummary').textContent='Learning insights are temporarily unavailable. Your saved attempts have not been changed.';
+  $('retryResults')?.addEventListener('click',()=>location.reload());
+  return;
+ }
 async function acceptCentralSession(client){
  let payload=null;
  try{payload=JSON.parse(sessionStorage.getItem('orynqia_auth_handoff')||'null');sessionStorage.removeItem('orynqia_auth_handoff');}catch{}
@@ -137,7 +147,7 @@ async function init(){
   ]);
   if(sessionResult.error)throw sessionResult.error;
   const user=sessionResult.data?.session?.user;
-  if(!user){location.href='./auth.html?next='+encodeURIComponent('practice-history.html');return;}
+  if(!user){const returnUrl=location.origin+location.pathname+location.search;location.replace('https://one.orynqia.name.ng/auth.html?return='+encodeURIComponent(returnUrl));return;}
   activeUserId=user.id;
   $('attemptList').textContent='Loading your saved attempts…';
   const resultQuery=await Promise.race([
@@ -158,7 +168,7 @@ async function init(){
    renderAttemptList();
   }));
   await loadLearningInsights(user.id);
- }catch(e){$('attemptList').innerHTML='<div class="empty">Could not load your results: '+esc(e.message||'Please refresh and try again.')+'</div>';}
+ }catch(e){$('attemptList').innerHTML='<div class="empty">Could not load your results: '+esc(e.message||'Please refresh and try again.')+' <button type="button" id="retryResults">Retry loading results</button></div>'; $('totalAttempts').textContent='—';$('averageScore').textContent='—';$('bestScore').textContent='—';$('questionsDone').textContent='—';$('insightSummary').textContent='Learning insights are temporarily unavailable. Your saved attempts have not been changed.';$('retryResults')?.addEventListener('click',()=>location.reload());}
 }
 async function loadLearningInsights(userId){
  const summary=$('insightSummary'),subjects=$('subjectInsights'),weekly=$('weeklyInsights');
@@ -253,6 +263,8 @@ async function loadReview(id){
 }
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();location.href='./auth.html';});
 init();
+}
+bootResults();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(e=>console.warn('ORYNQIA offline support unavailable:',e)));}</script>
 <script>document.getElementById('studentSearchForm')?.addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('studentSearchInput').value.trim();location.href='./question-bank.html'+(q?'?q='+encodeURIComponent(q):'')});</script><script src="./assets/orynqia-experience.js" defer></script></body></html>
