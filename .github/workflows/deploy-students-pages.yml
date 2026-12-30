@@ -19,6 +19,7 @@ on:
       - "media/**"
       - "fonts/**"
       - "scripts/build-students-site.sh"
+      - ".gitignore"
       - ".github/workflows/deploy-students-pages.yml"
   workflow_dispatch:
 
@@ -35,10 +36,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "22"
 
