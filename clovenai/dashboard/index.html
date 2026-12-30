@@ -9,6 +9,7 @@
 <meta property="og:url" content="https://clovenai-dashboard.orynqia.name.ng/"><meta property="og:image" content="https://clovenai.orynqia.name.ng/assets/cloven-ai-banner.svg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://clovenai.orynqia.name.ng/assets/cloven-ai-banner.svg">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://orynqia.name.ng/#organization","name":"ORYNQIA","url":"https://orynqia.name.ng/"},{"@type":"SoftwareApplication","@id":"https://clovenai.orynqia.name.ng/#software","name":"CLOVEN AI","applicationCategory":"EducationalApplication","operatingSystem":"Web","description":"An AI-powered academic assistant for Nigerian students, with exam preparation support, topic explanations, study planning and learning tools.","url":"https://clovenai.orynqia.name.ng/","publisher":{"@id":"https://orynqia.name.ng/#organization"},"offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"NGN","url":"https://clovenai.orynqia.name.ng/pricing.html"},{"@type":"Offer","name":"Plus Monthly","price":"2999","priceCurrency":"NGN","url":"https://clovenai.orynqia.name.ng/pricing.html"},{"@type":"Offer","name":"Max Monthly","price":"5999","priceCurrency":"NGN","url":"https://clovenai.orynqia.name.ng/pricing.html"}]},{"@type":"WebPage","@id":"https://clovenai-dashboard.orynqia.name.ng/#webpage","url":"https://clovenai-dashboard.orynqia.name.ng/","name":"CLOVEN AI Workspace","isPartOf":{"@id":"https://orynqia.name.ng/#website"},"about":{"@id":"https://clovenai.orynqia.name.ng/#software"},"relatedLink":["https://orynqia.name.ng/","https://orynqia.name.ng/ecosystem.html","https://orynqia.name.ng/blueoncetech/","https://clovenai.orynqia.name.ng/pricing.html"]}]}</script>
 <link rel="canonical" href="https://clovenai-dashboard.orynqia.name.ng/">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <link rel="icon" type="image/svg+xml" href="https://clovenai.orynqia.name.ng/assets/cloven-ai-logo-v2.svg">
 <title>CLOVEN AI | AI Academic Assistant for JAMB, WAEC & NECO</title>
 <style>
@@ -31,6 +32,15 @@
 .assistant-message pre{overflow-x:auto;background:#102c42;color:#f4fbfc;padding:14px;border-radius:10px;white-space:pre}
 .assistant-message pre code{background:transparent;padding:0;color:inherit}
 .assistant-message a{color:#087d79;text-decoration:underline}
+.assistant-message .katex-display{overflow-x:auto;overflow-y:hidden;padding:10px 2px;margin:1em 0;text-align:center}
+.assistant-message .katex{font-size:1.08em}
+.assistant-message .katex-display>.katex{white-space:normal}
+.assistant-message .katex-error{color:#b42318;background:#fff1f0;padding:2px 4px;border-radius:4px}
+.project-file-area{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:13px;background:#f9fcfc}
+.project-file-list{display:grid;gap:8px;margin-top:10px}
+.project-file-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:.76rem}
+.project-file-row small{display:block;color:var(--muted);margin-top:3px}
+.project-file-actions{display:flex;gap:6px;flex-wrap:wrap}
 @media(max-width:760px){.assistant-message table{font-size:.75rem}.assistant-message th,.assistant-message td{padding:7px 8px}}
 @media(max-width:760px){.top{height:62px;padding:0 12px}.top-actions a{font-size:.68rem;padding:8px}.layout{display:block;margin:12px auto;padding:0 10px}.side{display:block}.workspace{min-height:calc(100vh - 88px)}.head{padding:12px}.body{padding:25px 15px}.welcome h1{font-size:1.55rem}.grid,.prompts{grid-template-columns:1fr}.composer{padding:12px}.status{font-size:.6rem}}
 
@@ -562,7 +572,14 @@ body.theme-light .assistant-message th{background:#e2edff!important;color:#12345
 <h2>My projects</h2><p>Projects are saved to your ORYNQIA account and sync when you sign in on another device. Create one for a subject, assignment, business idea or research task, then select it before chatting to keep the work together.</p>
 <div class="tool-row"><input class="tool-input" id="projectName" maxlength="100" placeholder="e.g. JAMB 2027 Chemistry revision"><button class="tool-button" id="projectCreate" type="button">＋ Create project</button></div>
 <div id="activeProjectNote" class="fine" style="margin:10px 0">No project selected. New chats will stay in your general workspace.</div>
-<div id="projectList" class="tool-list" style="margin-top:14px"></div></section>
+<div id="projectList" class="tool-list" style="margin-top:14px"></div>
+<div class="project-file-area">
+<strong>📁 Files in selected project</strong>
+<p style="margin:6px 0;color:var(--muted);font-size:.74rem">Upload PDF, TXT, Markdown, CSV or JSON documents (up to 10 MB each). Files are private to your account and stay with this project.</p>
+<div class="tool-row"><input id="projectFileInput" type="file" accept=".pdf,.txt,.md,.csv,.json,application/pdf,text/plain,text/markdown,text/csv,application/json" class="tool-input" style="padding:8px"><button id="uploadProjectFile" class="tool-button" type="button">Upload to project</button></div>
+<div id="projectFileStatus" class="fine" aria-live="polite">Select a project before uploading files.</div>
+<div id="projectFileList" class="project-file-list"></div>
+</div></section>
 <section class="tool-panel" id="panel-preferences">
 <h2>Custom instructions & long-term memory</h2>
 <p>Tell CLOVEN how you want answers written. These instructions apply to future chats on your account.</p>
@@ -584,7 +601,10 @@ body.theme-light .assistant-message th{background:#e2edff!important;color:#12345
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import MarkdownIt from 'https://cdn.jsdelivr.net/npm/markdown-it@14.1.0/+esm';
+import texmath from 'https://esm.sh/markdown-it-texmath@1.0.0';
+import katex from 'https://esm.sh/katex@0.16.11';
 const md = new MarkdownIt({html:false,linkify:true,breaks:true,typographer:true});
+md.use(texmath,{engine:katex,delimiters:'brackets',throwOnError:false});
 md.renderer.rules.link_open = (tokens, idx, options, env, self) => { tokens[idx].attrSet('target','_blank'); tokens[idx].attrSet('rel','noopener noreferrer'); return self.renderToken(tokens,idx,options); };
 const sb=createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 // Complete the central ORYNQIA token handoff before checking the session.
