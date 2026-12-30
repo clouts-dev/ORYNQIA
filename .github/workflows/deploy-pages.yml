@@ -30,6 +30,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate-classroom-pages:
+    name: Validate ORYNQIA classroom pages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate classroom HTML and JavaScript
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const pages = ["classroom.html", "classroom-topic.html", "classroom-question.html", "classroom-saved.html"];
+          for (const page of pages) {
+            if (!fs.existsSync(page)) throw new Error("Missing classroom page: " + page);
+            const html = fs.readFileSync(page, "utf8");
+            if (!html.includes("<!doctype html>")) throw new Error("Missing HTML doctype: " + page);
+            const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+              .filter(match => !/\\bsrc=/i.test(match[1]) && !/\\btype=["'](?:application\\/ld\\+json|application\\/json|text\\/template)["']/i.test(match[1]))
+              .map(match => match[2]).filter(source => source.trim());
+            if (!scripts.length) throw new Error("No inline script found: " + page);
+            scripts.forEach((source, index) => fs.writeFileSync("/tmp/orynqia-" + page.replace(/[^a-z0-9]/gi, "-") + "-" + index + ".mjs", source));
+          }
+          console.log("Classroom HTML and inline scripts extracted successfully.");
+          NODE
+          for file in /tmp/orynqia-classroom-*.mjs; do node --check "$file"; done
+
   deploy-orynqia-blog:
     name: Deploy ORYNQIA blog
     runs-on: ubuntu-latest
