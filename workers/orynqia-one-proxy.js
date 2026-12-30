@@ -3,9 +3,9 @@ export default {
   const incoming=new URL(request.url),upstream=new URL(request.url);
   if(incoming.hostname==="orynqia.name.ng"&&incoming.pathname==="/services/pay.html")return Response.redirect("https://pay.orynqia.name.ng/"+incoming.search,301);
   if(incoming.hostname==="orynqia.name.ng"&&(incoming.pathname==="/ecosystem.html"||incoming.pathname==="/nexus.html"))return Response.redirect("https://circles.orynqia.name.ng/",301);
-  if(incoming.hostname==="orynqia.name.ng"&&incoming.pathname==="/team.html")return Response.redirect("https://team.orynqia.name.ng/",301);
+  if(incoming.hostname==="orynqia.name.ng"&&incoming.pathname==="/team.html")return Response.redirect("https://orynqia.name.ng/",301);
   if((incoming.hostname==="nexus.orynqia.name.ng"||incoming.hostname==="ecosystem.orynqia.name.ng")&&incoming.pathname==="/")return Response.redirect("https://circles.orynqia.name.ng/",301);
-  if(incoming.hostname==="school.orynqia.name.ng"&&incoming.pathname==="/team.html")return Response.redirect("https://team.orynqia.name.ng/",301);
+  if(incoming.hostname==="school.orynqia.name.ng"&&incoming.pathname==="/team.html")return Response.redirect("https://orynqia.name.ng/",301);
   if(incoming.hostname==="scholarship.orynqia.name.ng"&&incoming.pathname==="/")return Response.redirect("https://scholarships.orynqia.name.ng/",301);
   if(incoming.hostname!=="one.orynqia.name.ng"&&incoming.pathname==="/auth.html"){
    const target=new URL("https://one.orynqia.name.ng/auth.html");
