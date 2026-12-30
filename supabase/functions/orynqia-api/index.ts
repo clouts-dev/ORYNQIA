@@ -98,17 +98,23 @@ Deno.serve(async (req: Request) => {
         .select("plan_code,monthly_request_limit,status,current_period_start,current_period_end")
         .eq("project_id",key.project_id).in("status",["trial","active"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
       const limit = subscription?.monthly_request_limit ?? 1000;
-      const { count } = await admin.from("orynqia_developer_usage").select("id",{count:"exact",head:true})
-        .eq("project_id",key.project_id).gte("occurred_at",subscription?.current_period_start || new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString());
-      if ((count || 0) >= limit) return reply({error:"MONTHLY_QUOTA_EXCEEDED",limit,used:count || 0},429);
-      const now = new Date().toISOString();
-      await admin.from("orynqia_developer_api_keys").update({last_used_at:now}).eq("id",key.id);
+      const periodStart = subscription?.current_period_start || new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString();
       const service = path === "/v1/games" ? "games" : "platform";
       const operation = path === "/v1/games" ? "list_games" : "ping";
-      const { error: usageError } = await admin.from("orynqia_developer_usage").insert({
-        project_id:key.project_id,api_key_id:key.id,service,operation,units:1,request_id:requestId,status_code:200,billable:(subscription?.plan_code || "free") !== "free"
+      const { data: usageResult, error: usageError } = await admin.rpc("reserve_orynqia_developer_usage", {
+        p_project_id:key.project_id,
+        p_api_key_id:key.id,
+        p_service:service,
+        p_operation:operation,
+        p_request_id:requestId,
+        p_limit:limit,
+        p_period_start:periodStart,
+        p_billable:(subscription?.plan_code || "free") !== "free"
       });
       if (usageError) return reply({error:"USAGE_METERING_FAILED"},503);
+      if (!usageResult?.accepted) return reply({error:"MONTHLY_QUOTA_EXCEEDED",limit,used:usageResult?.used ?? limit},429);
+      const now = new Date().toISOString();
+      await admin.from("orynqia_developer_api_keys").update({last_used_at:now}).eq("id",key.id);
       if (path === "/v1/health") return reply({ok:true,project_id:key.project_id,environment:key.environment,request_id:requestId});
       const { data: games, error: gamesError } = await admin.from("orynqia_game_catalog").select("game_key,title,description,category,access_tier,is_published").eq("is_published",true).order("sort_order");
       if (gamesError) return reply({error:"GAMES_SERVICE_UNAVAILABLE"},503);
