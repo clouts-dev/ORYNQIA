@@ -508,7 +508,7 @@ body.theme-light .assistant-message th{background:#e2edff!important;color:#12345
 <div class="side-title">LEARNING CENTRES</div>
 <button class="side-link" data-panel="dictionary"><span class="ico">📖</span>Dictionary & English</button>
 <button class="side-link" data-panel="exams"><span class="ico">🎯</span>Examination centre</button>
-<button class="side-link" data-panel="projects"><span class="ico">🗂️</span>My projects</button>
+<button class="side-link" data-panel="projects"><span class="ico">🗂️</span>My projects</button><button class="side-link" data-panel="preferences"><span class="ico">⚙️</span>Custom instructions & memory</button>
 <div class="side-title">PRODUCTIVITY</div>
 <button class="side-link" data-panel="tools"><span class="ico">⌘</span>Calculator & converters</button>
 <button class="side-link" data-panel="timer"><span class="ico">⏱️</span>Focus timer</button>
@@ -559,9 +559,24 @@ body.theme-light .assistant-message th{background:#e2edff!important;color:#12345
 <h3 style="margin:18px 0 8px">Quick subject practice</h3><div class="tool-row"><button class="tool-button alt" type="button" data-exam-subject="Mathematics">Mathematics</button><button class="tool-button alt" type="button" data-exam-subject="English Language">English</button><button class="tool-button alt" type="button" data-exam-subject="Chemistry">Chemistry</button><button class="tool-button alt" type="button" data-exam-subject="Biology">Biology</button><button class="tool-button alt" type="button" data-exam-subject="Physics">Physics</button></div>
 </section>
 <section class="tool-panel" id="panel-projects">
-<h2>My study projects</h2><p>Keep track of your study goals, assignments, research and revision projects on this device.</p>
+<h2>My projects</h2><p>Projects are saved to your ORYNQIA account and sync when you sign in on another device. Create one for a subject, assignment, business idea or research task, then select it before chatting to keep the work together.</p>
 <div class="tool-row"><input class="tool-input" id="projectName" maxlength="100" placeholder="e.g. JAMB 2027 Chemistry revision"><button class="tool-button" id="projectCreate" type="button">＋ Create project</button></div>
+<div id="activeProjectNote" class="fine" style="margin:10px 0">No project selected. New chats will stay in your general workspace.</div>
 <div id="projectList" class="tool-list" style="margin-top:14px"></div></section>
+<section class="tool-panel" id="panel-preferences">
+<h2>Custom instructions & long-term memory</h2>
+<p>Tell CLOVEN how you want answers written. These instructions apply to future chats on your account.</p>
+<label for="clovenCustomInstructions"><strong>Your custom instructions</strong></label>
+<textarea id="clovenCustomInstructions" maxlength="4000" rows="5" class="tool-input" style="width:100%;min-height:120px;resize:vertical" placeholder="Example: Explain difficult topics in simple English, use Nigerian examples, show calculations step by step, and finish with a short recap."></textarea>
+<div class="tool-row" style="justify-content:flex-end;margin-top:8px"><button class="tool-button" id="saveClovenInstructions" type="button">Save instructions</button></div>
+<hr style="border:0;border-top:1px solid #dce6ef;margin:22px 0">
+<h3>Long-term memory</h3>
+<p>Memory is off until you enable it. When enabled, CLOVEN may use only the details you choose to save here in future conversations. You can edit or delete them at any time.</p>
+<label style="display:flex;gap:10px;align-items:center"><input id="clovenMemoryEnabled" type="checkbox"> Enable my saved memory</label>
+<div id="clovenMemoryStatus" class="fine" aria-live="polite">Memory is currently off.</div>
+<div class="tool-row" style="margin-top:12px"><input class="tool-input" id="clovenMemoryInput" maxlength="1200" placeholder="Add a detail you want CLOVEN to remember"><button class="tool-button" id="addClovenMemory" type="button">＋ Save memory</button></div>
+<div id="clovenMemoryList" class="tool-list" style="margin-top:12px"></div>
+</section>
 </section>
 </div>
 <div class="composer" id="composerArea"><div id="conversationActions" style="display:none;justify-content:flex-end;margin:0 0 10px"><button type="button" id="shareActiveConversation" class="tool-button alt">↗ Share conversation</button></div><div id="chatLog" aria-live="polite" style="display:grid;gap:12px;margin-bottom:12px"></div><div id="attachmentPreview"></div><form id="chatForm" class="input-wrap"><button class="composer-tool" id="attachButton" type="button" hidden>＋</button><button class="composer-tool" id="thinkButton" type="button" hidden>◎ Think</button><input id="fileInput" type="file" accept=".txt,.md,.csv,.json,.pdf,text/plain,text/markdown,text/csv,application/json,application/pdf" hidden><input id="message" type="text" placeholder="Ask CLOVEN AI a question…" maxlength="8000" autocomplete="off"><button class="composer-tool" id="micButton" type="button" hidden>🎙</button><button id="sendButton" type="submit" aria-label="Send message">↑</button></form><p class="fine" id="chatFine"></p></div><div class="foot">CLOVEN AI · An academic assistant from ORYNQIA</div>
@@ -733,6 +748,8 @@ async function createConversationShare(conversationId,button){
 }
 document.getElementById('shareActiveConversation')?.addEventListener('click',event=>createConversationShare(activeConversation,event.currentTarget));
 async function openConversation(id,button){
+ const {data:conversation}=await sb.from('cloven_conversations').select('project_id').eq('id',id).eq('user_id',session.user.id).maybeSingle();
+ activeProjectId=conversation?.project_id||null;updateActiveProjectNote();
  const {data,error}=await sb.from('cloven_messages').select('role,content').eq('conversation_id',id).eq('user_id',session.user.id).order('created_at',{ascending:true}).limit(80);
  if(error){chatFine.textContent='Could not load that conversation.';return;}
  activeConversation=id;document.getElementById('conversationActions').style.display='flex';panelEls.forEach(p=>p.classList.remove('active'));document.querySelectorAll('[data-panel]').forEach(x=>x.classList.remove('active'));const composer=document.getElementById('composerArea');if(composer)composer.style.display='block';chatLog.replaceChildren();
@@ -1018,7 +1035,7 @@ chatForm.addEventListener('submit',async(event)=>{
  thinking.scrollIntoView({behavior:'smooth',block:'nearest'});
 
  try{
-  const result=await sb.functions.invoke('cloven-chat',{body:{message,mode:activeMode,conversationId:activeConversation}});
+  const result=await sb.functions.invoke('cloven-chat',{body:{message,mode:activeMode,conversationId:activeConversation,projectId:activeProjectId}});
   if(result.error){
    let detail='',failureCode='';
    try{
@@ -1319,9 +1336,60 @@ function renderSavedVocabulary(){
 renderSavedVocabulary();
 document.getElementById('examStart').addEventListener('click',()=>{const exam=document.getElementById('examChoice').value;sendPromptToCloven('Create a practical '+exam+' preparation plan. Ask me for my subjects, target score and exam date if needed. Include a weekly timetable, topic priorities and revision strategy.','exam_prep');});
 document.querySelectorAll('[data-exam-subject]').forEach(b=>b.addEventListener('click',()=>{const exam=document.getElementById('examChoice').value;sendPromptToCloven('Help me prepare for '+exam+' '+b.dataset.examSubject+'. Teach the key topics in sequence and give me practice questions with explanations.','exam_prep');}));
-const projectKey='cloven-projects-'+(session?.user?.id||'guest');
-function renderProjects(){const list=document.getElementById('projectList');const items=JSON.parse(localStorage.getItem(projectKey)||'[]');list.replaceChildren();if(!items.length){const p=document.createElement('p');p.textContent='No projects yet. Create one to get started.';list.appendChild(p);return;}items.forEach((item,index)=>{const row=document.createElement('div');row.className='tool-item';const name=document.createElement('strong');name.textContent=item.name;const del=document.createElement('button');del.className='tool-button alt';del.textContent='Delete';del.addEventListener('click',()=>{const next=JSON.parse(localStorage.getItem(projectKey)||'[]');next.splice(index,1);localStorage.setItem(projectKey,JSON.stringify(next));renderProjects();});row.append(name,del);list.appendChild(row);});}
-document.getElementById('projectCreate').addEventListener('click',()=>{const input=document.getElementById('projectName');const name=input.value.trim();if(!name)return;const items=JSON.parse(localStorage.getItem(projectKey)||'[]');items.push({name,createdAt:new Date().toISOString()});localStorage.setItem(projectKey,JSON.stringify(items));input.value='';renderProjects();});renderProjects();
+let clovenProjects=[];
+let activeProjectId=null;
+const projectListEl=document.getElementById('projectList');
+const activeProjectNote=document.getElementById('activeProjectNote');
+function updateActiveProjectNote(){
+ const p=clovenProjects.find(x=>x.id===activeProjectId);
+ if(activeProjectNote)activeProjectNote.textContent=p?'Active project: '+p.name+'. New chats and replies will use this project context.':'No project selected. New chats will stay in your general workspace.';
+}
+async function loadProjects(){
+ if(!session||!projectListEl)return;
+ projectListEl.textContent='Loading your cloud projects…';
+ const {data,error}=await sb.from('cloven_projects').select('id,name,description,project_instructions,archived,created_at,updated_at').eq('user_id',session.user.id).eq('archived',false).order('updated_at',{ascending:false}).limit(100);
+ if(error){projectListEl.textContent='Projects could not be loaded. Please try again.';return;}
+ clovenProjects=data||[];renderProjects();
+}
+function renderProjects(){
+ if(!projectListEl)return;
+ projectListEl.replaceChildren();
+ if(!clovenProjects.length){const p=document.createElement('p');p.textContent='No projects yet. Create your first cloud-synced project.';projectListEl.appendChild(p);updateActiveProjectNote();return;}
+ clovenProjects.forEach(item=>{
+  const row=document.createElement('div');row.className='tool-item';row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap';
+  const name=document.createElement('strong');name.textContent=item.name;
+  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:7px;flex-wrap:wrap';
+  const use=document.createElement('button');use.type='button';use.className='tool-button'+(activeProjectId===item.id?'':' alt');use.textContent=activeProjectId===item.id?'Selected':'Use project';
+  use.addEventListener('click',async()=>{
+   activeProjectId=activeProjectId===item.id?null:item.id;updateActiveProjectNote();
+   if(activeConversation&&activeProjectId){const {error}=await sb.from('cloven_conversations').update({project_id:activeProjectId}).eq('id',activeConversation).eq('user_id',session.user.id);if(error)chatFine.textContent='Could not attach this conversation to the project.';}
+   else if(activeConversation&&!activeProjectId){const {error}=await sb.from('cloven_conversations').update({project_id:null}).eq('id',activeConversation).eq('user_id',session.user.id);if(error)chatFine.textContent='Could not remove the project from this conversation.';}
+   chatFine.textContent=activeProjectId?'Project selected for your next messages.':'Project selection cleared.';
+  });
+  const edit=document.createElement('button');edit.type='button';edit.className='tool-button alt';edit.textContent='Instructions';
+  edit.addEventListener('click',async()=>{
+   const value=prompt('Project instructions for CLOVEN AI (up to 2,000 characters):',item.project_instructions||'');
+   if(value===null)return;
+   const {error}=await sb.from('cloven_projects').update({project_instructions:value.slice(0,2000)}).eq('id',item.id).eq('user_id',session.user.id);
+   if(error){chatFine.textContent='Could not save project instructions.';return;}
+   item.project_instructions=value.slice(0,2000);chatFine.textContent='Project instructions saved.';
+  });
+  const del=document.createElement('button');del.type='button';del.className='tool-button alt';del.textContent='Delete';
+  del.addEventListener('click',async()=>{if(!confirm('Delete this project? Its conversations will be kept, but will no longer be attached to the project.'))return;del.disabled=true;const {error}=await sb.from('cloven_projects').delete().eq('id',item.id).eq('user_id',session.user.id);if(error){del.disabled=false;chatFine.textContent='Could not delete this project.';return;}if(activeProjectId===item.id)activeProjectId=null;await loadProjects();});
+  actions.append(use,edit,del);row.append(name,actions);projectListEl.appendChild(row);
+ });
+ updateActiveProjectNote();
+}
+document.getElementById('projectCreate')?.addEventListener('click',async()=>{
+ if(!session){chatFine.textContent='Sign in to save projects to your account.';return;}
+ const input=document.getElementById('projectName'),name=input.value.trim();if(!name)return;
+ const button=document.getElementById('projectCreate');button.disabled=true;
+ const {data,error}=await sb.from('cloven_projects').insert({user_id:session.user.id,name}).select('id,name,description,project_instructions,archived,created_at,updated_at').single();
+ button.disabled=false;
+ if(error){chatFine.textContent='Project could not be saved: '+error.message;return;}
+ input.value='';clovenProjects.unshift(data);activeProjectId=data.id;renderProjects();chatFine.textContent='Project created and synced to your ORYNQIA account.';
+});
+if(session)loadProjects();
 function showResult(id,value){const el=document.getElementById(id);el.hidden=false;el.textContent=value;}
 document.getElementById('calcRun').addEventListener('click',()=>{const raw=document.getElementById('calcInput').value.trim();if(!raw){showResult('calcResult','Enter a calculation.');return;}try{if(!/^[0-9+\-*/().,%\sA-Za-z]+$/.test(raw)||/(?:constructor|window|document|fetch|alert|eval|Function)/i.test(raw))throw new Error('Use numbers and supported functions only.');const expr=raw.replace(/\^/g,'**').replace(/\bsqrt\s*\(/g,'Math.sqrt(').replace(/\bsin\s*\(/g,'Math.sin(').replace(/\bcos\s*\(/g,'Math.cos(').replace(/\btan\s*\(/g,'Math.tan(').replace(/\blog\s*\(/g,'Math.log10(').replace(/\bln\s*\(/g,'Math.log(').replace(/\babs\s*\(/g,'Math.abs(').replace(/\bpi\b/gi,'Math.PI').replace(/\be\b/g,'Math.E');if(!/^[0-9+\-*/().,%\sA-Za-z]+$/.test(expr))throw new Error('Unsupported expression.');const fn=new Function('Math','return ('+expr+')');const result=fn(Math);if(typeof result!=='number'||!Number.isFinite(result))throw new Error('That calculation is not a finite number.');showResult('calcResult','Result: '+Number(result.toPrecision(12)));}catch(e){showResult('calcResult',e.message||'Could not calculate that expression.');}});
 const conversions={'km-mi':v=>v*.621371,'mi-km':v=>v/ .621371,'kg-lb':v=>v*2.2046226218,'lb-kg':v=>v/2.2046226218,'c-f':v=>v*9/5+32,'f-c':v=>(v-32)*5/9,'m-cm':v=>v*100,'cm-m':v=>v/100};
