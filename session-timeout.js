@@ -18,6 +18,22 @@ const now = () => Date.now();
 const readActivity = () => {
   try { const m = document.cookie.match(new RegExp("(?:^|; )" + ACTIVITY_COOKIE + "=([^;]*)")); const shared = m ? Number(decodeURIComponent(m[1])) : 0; return shared || Number(localStorage.getItem(ACTIVITY_KEY)) || now(); } catch { return now(); }
 };
+async function rejectStaleSession(session) {
+  if (!session?.access_token) return false;
+  const markerMatch = document.cookie.match(/(?:^|; )orynqia_logout_at=([^;]*)/);
+  const marker = markerMatch ? Number(decodeURIComponent(markerMatch[1])) : 0;
+  if (!marker) return false;
+  try {
+    const encoded = session.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(atob(encoded));
+    if (Number(payload.iat || 0) < marker) {
+      await client.auth.signOut({ scope: "local" });
+      location.replace(loginUrl());
+      return true;
+    }
+  } catch (e) { console.warn("ORYNQIA shared sign-out validation:", e); }
+  return false;
+}
 const writeActivity = (force = false) => {
   const t = now();
   if (!force && t - lastWrite < 4000) return;
@@ -70,7 +86,14 @@ function start() {
   writeActivity(true);
   const activity = () => { if (!active) return; writeActivity(); hideWarning(); };
   ["pointerdown","keydown","touchstart","scroll","click"].forEach(ev => window.addEventListener(ev, activity, { passive: true }));
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkIdle(); });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      checkIdle();
+      client.auth.getSession().then(({ data, error }) => {
+        if (!error && data?.session) rejectStaleSession(data.session);
+      }).catch(e => console.warn("ORYNQIA session recheck:", e));
+    }
+  });
   window.addEventListener("storage", e => { if (e.key === ACTIVITY_KEY) hideWarning(); });
   try {
     const channel = new BroadcastChannel("orynqia-dashboard-activity");
@@ -93,9 +116,16 @@ document.addEventListener("click", event => {
   signOut();
 }, true);
 client.auth.onAuthStateChange((event, session) => {
-  if (session?.user) start();
+  if (session?.user) {
+    // Defer Supabase calls until after its auth callback completes.
+    if (document.cookie.includes("orynqia_logout_at=")) {
+      setTimeout(() => rejectStaleSession(session).then(stale => { if (!stale) start(); }), 0);
+    } else start();
+  }
   if (event === "SIGNED_OUT" && active && !signingOut) location.replace(loginUrl());
 });
-client.auth.getSession().then(({ data, error }) => {
-  if (!error && data?.session?.user) start();
+client.auth.getSession().then(async ({ data, error }) => {
+  if (!error && data?.session?.user) {
+    if (!await rejectStaleSession(data.session)) start();
+  }
 }).catch(e => console.warn("ORYNQIA inactivity monitor could not initialize:", e));
