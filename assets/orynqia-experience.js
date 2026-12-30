@@ -1,6 +1,9 @@
 (()=>{'use strict';
 // Shared visual system for every main ORYNQIA-domain page that loads this experience bundle.
-if(location.hostname==='orynqia.name.ng'&&!document.getElementById('orynqia-brand-system')){const l=document.createElement('link');l.id='orynqia-brand-system';l.rel='stylesheet';l.href='/assets/orynqia-brand-system.css?v=1';document.head.appendChild(l)}
+// Public pages with a fully authored page theme must not receive the generic brand stylesheet
+// after their own CSS: late-loading generic rules can override the page palette and text contrast.
+const pageHasOwnTheme=location.hostname==='orynqia.name.ng'&&['/exams.html'].includes(location.pathname.toLowerCase());
+if(location.hostname==='orynqia.name.ng'&&!pageHasOwnTheme&&!document.getElementById('orynqia-brand-system')){const l=document.createElement('link');l.id='orynqia-brand-system';l.rel='stylesheet';l.href='/assets/orynqia-brand-system.css?v=2';document.head.appendChild(l)}
 
 // Wallet activation gate permanently removed. ORYNQIA services use ONE identity and product-specific entitlements.
 const KEY='orynqia_tour_v2_homepage_seen';
