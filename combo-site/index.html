@@ -48,7 +48,7 @@
 <div class="side-label">Workspace</div>
 <nav class="nav">
 <a class="active" href="#overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Overview</a>
-<a href="https://students.orynqia.name.ng/dashboard.html"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6"/></svg>Student dashboard</a>
+<a href="https://students.orynqia.name.ng/"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6"/></svg>Student dashboard</a>
 <a href="https://cbt.orynqia.name.ng/"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2"/></svg>CBT practice</a>
 <a href="https://clovenai.orynqia.name.ng/"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg>CLOVEN AI assistant</a>
 </nav>
@@ -70,7 +70,7 @@
 <section class="services">
 <article class="service">
 <div class="service-photo student-photo" role="img" aria-label="Student preparing for examinations with books and notes"><span class="photo-label">Exam preparation · Student workspace</span></div>
-<div class="service-body"><div class="service-heading"><h3>Student & CBT</h3><span id="studentBadge" class="badge">Checking access</span></div><p>Prepare for JAMB, WAEC, NECO and other examinations with timed practice, explanations and progress tracking.</p><div class="usage"><label>Your question allowance</label><strong id="studentInfo">Checking your Student plan and remaining practice questions…</strong><span>Questions and CBT activity are tracked separately from CLOVEN AI.</span></div><div class="service-actions"><a href="https://students.orynqia.name.ng/dashboard.html">Student dashboard ↗</a><a class="alt" href="https://cbt.orynqia.name.ng/">Start CBT</a></div></div>
+<div class="service-body"><div class="service-heading"><h3>Student & CBT</h3><span id="studentBadge" class="badge">Checking access</span></div><p>Prepare for JAMB, WAEC, NECO and other examinations with timed practice, explanations and progress tracking.</p><div class="usage"><label>Your question allowance</label><strong id="studentInfo">Checking your Student plan and remaining practice questions…</strong><span>Questions and CBT activity are tracked separately from CLOVEN AI.</span></div><div class="service-actions"><a href="https://students.orynqia.name.ng/">Student dashboard ↗</a><a class="alt" href="https://cbt.orynqia.name.ng/">Start CBT</a></div></div>
 </article>
 <article class="service">
 <div class="service-photo ai-photo" role="img" aria-label="Artificial intelligence technology illustration"><span class="photo-label">Academic AI · CLOVEN AI</span></div>
@@ -118,6 +118,5 @@ $("logout").addEventListener("click",async()=>{await supabase.auth.signOut();loc
  }catch(e){status(e.message||"We could not load your membership. Refresh the page or sign in again.",true)}
 })();
 </script><script src="https://orynqia.name.ng/assets/orynqia-experience.js" defer></script>
-</body></html>
 <script src="/assets/orynqia-dashboard-notifications.js?v=20261230-2" defer></script>
 </body></html>
