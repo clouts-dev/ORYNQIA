@@ -8,7 +8,6 @@ const host=location.hostname.toLowerCase();
 const path=location.pathname.toLowerCase();
 function dashboardCode(){
  if(host.startsWith('clovenai-dashboard.'))return 'cloven';
- if(host.startsWith('combo.'))return 'ecosystem';
  if(host.startsWith('students.'))return 'students';
  if(host.startsWith('atlas-dashboard.'))return 'atlas';
  if(host.startsWith('ajoora-dashboard.'))return 'ajoora';
@@ -53,7 +52,7 @@ function makeUi(){
  #orynqiaDashboardNotifyButton{position:fixed;z-index:10030;right:20px;top:18px;border:1px solid #d8e6e8;border-radius:999px;background:rgba(255,255,255,.96);color:#173b40;box-shadow:0 8px 28px #173b401c;padding:10px 14px;font:700 14px system-ui;cursor:pointer}
  #orynqiaDashboardNotifyBadge{display:inline-grid;place-items:center;min-width:19px;height:19px;margin-left:5px;border-radius:20px;background:#e84b67;color:#fff;font-size:11px}
  #orynqiaDashboardNotifyBadge[hidden]{display:none}
- #orynqiaDashboardNotifications{position:fixed;z-index:10031;right:18px;top:68px;width:min(420px,calc(100vw - 24px));max-height:min(78vh,700px);overflow:auto;background:#fff;color:#1b3038;border:1px solid #dce8e9;border-radius:20px;box-shadow:0 24px 75px #102b3b38}
+ #orynqiaDashboardNotifications{position:fixed;z-index:10031;right:18px;top:68px;width:min(460px,calc(100vw - 24px));max-height:min(82vh,760px);overflow:auto;background:#fff;color:#1b3038;border:1px solid #dce8e9;border-radius:20px;box-shadow:0 24px 75px #102b3b38;overscroll-behavior:contain}
  #orynqiaDashboardNotifications[hidden]{display:none}
  #orynqiaDashboardNotifications .odn-head{position:sticky;top:0;background:linear-gradient(110deg,#fff 0%,#f4fbfa 100%);padding:16px;border-bottom:1px solid #e7eeee;display:flex;align-items:center;justify-content:space-between;gap:12px}
  #orynqiaDashboardNotifications .odn-title{font-size:15px;font-weight:850}
@@ -65,6 +64,11 @@ function makeUi(){
  #orynqiaDashboardNotifications .odn-item strong{font-size:13px}
  #orynqiaDashboardNotifications .odn-body{font-size:12px;line-height:1.6;white-space:pre-line;color:#50646b}
  #orynqiaDashboardNotifications .odn-date{font-size:10px;color:#819096}
+ #orynqiaDashboardNotifications .odn-detail{font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;color:#354c55;border-top:1px solid #e8eeee;padding-top:10px}
+ #orynqiaDashboardNotifications .odn-actions{display:flex;gap:8px;flex-wrap:wrap}
+ #orynqiaDashboardNotifications .odn-action{border:0;border-radius:9px;padding:9px 12px;background:#e7f6f1;color:#176c5b;font-weight:800;cursor:pointer;text-decoration:none;font-size:12px}
+ #orynqiaDashboardNotifications .odn-action.secondary{background:#f0f3f5;color:#425760}
+ #orynqiaDashboardNotifications .odn-body{white-space:pre-wrap;overflow-wrap:anywhere}
  @media(max-width:560px){#orynqiaDashboardNotifyButton{top:10px;right:10px;padding:8px 11px}#orynqiaDashboardNotifications{right:8px;top:55px}}
  `;
  document.head.append(style);
@@ -80,6 +84,7 @@ async function start(){
  ui.button.addEventListener('click',async()=>{ui.panel.hidden=!ui.panel.hidden;ui.button.setAttribute('aria-expanded',String(!ui.panel.hidden));if(!ui.panel.hidden)await refresh();});
  document.addEventListener('click',event=>{if(!ui.panel.hidden&&!ui.panel.contains(event.target)&&!ui.button.contains(event.target)){ui.panel.hidden=true;ui.button.setAttribute('aria-expanded','false');}});
  let client=null,user=null,rows=[];
+ async function refreshBadgeOnly(){const unread=rows.filter(x=>!x.read_at).length;ui.badge.textContent=unread>99?'99+':String(unread);ui.badge.hidden=!unread;ui.summary.textContent=unread?unread+' unread · '+rows.length+' recent':'All caught up · '+rows.length+' recent';ui.readAll.disabled=!unread;}
  async function refresh(){
   if(!client||!user){ui.summary.textContent='Sign in to see your updates';ui.list.textContent='Please sign in through your ORYNQIA account to view notifications.';ui.readAll.disabled=true;ui.badge.hidden=true;return;}
   const code=dashboardCode();
@@ -94,23 +99,33 @@ async function start(){
   rows=[...(personalResult.data||[]).map(x=>({...x,kind:'personal'})),...announcements.map(x=>({...x,kind:'announcement',read_at:readMap.get(x.id)||null}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,60);
   const unread=rows.filter(x=>!x.read_at).length;
   ui.badge.textContent=unread>99?'99+':String(unread);ui.badge.hidden=!unread;
-  ui.summary.textContent=unread?unread+' unread · '+rows.length+' recent':'All caught up · '+rows.length+' recent';
-  ui.readAll.disabled=!unread;ui.list.replaceChildren();
+  refreshBadgeOnly();ui.list.replaceChildren();
   if(!rows.length){const empty=document.createElement('p');empty.className='odn-sub';empty.style.cssText='text-align:center;padding:22px;line-height:1.6';empty.textContent='You’re all caught up. New account, membership, service and admin updates will appear here.';ui.list.append(empty);return;}
   rows.forEach(item=>{
-   const card=document.createElement('button');card.type='button';card.className='odn-item'+(item.read_at?'':' unread');
-   const title=document.createElement('strong');title.textContent=item.title;
-   const body=document.createElement('span');body.className='odn-body';body.textContent=item.body;
+   const card=document.createElement('article');card.className='odn-item'+(item.read_at?'':' unread');
+   const title=document.createElement('strong');title.textContent=item.title||'ORYNQIA update';
+   const body=document.createElement('span');body.className='odn-body';const raw=String(item.body||'');body.textContent=raw.length>190?raw.slice(0,190).trimEnd()+'…':raw;
+   const detail=document.createElement('div');detail.className='odn-detail';detail.hidden=true;detail.textContent=raw;
    const date=document.createElement('span');date.className='odn-date';date.textContent=(item.kind==='announcement'?(item.author_name||'ORYNQIA Admin')+' · ':'')+new Date(item.created_at).toLocaleString();
-   card.append(title,body,date);card.addEventListener('click',async()=>{
-    if(!item.read_at){
-     const now=new Date().toISOString();let error=null;
-     if(item.kind==='announcement'){const result=await client.from('dashboard_announcement_reads').upsert({user_id:user.id,announcement_id:item.id,read_at:now},{onConflict:'user_id,announcement_id'});error=result.error;}
-     else{const result=await client.from('dashboard_notifications').update({read_at:now}).eq('id',item.id).eq('user_id',user.id);error=result.error;}
-     if(error){ui.summary.textContent='Could not mark this update as read.';return;}
-    }
-    const target=safeUrl(item.action_url);if(target)location.assign(target);else await refresh();
-   });ui.list.append(card);
+   const actions=document.createElement('div');actions.className='odn-actions';
+   const open=document.createElement('button');open.type='button';open.className='odn-action';open.textContent='Read full message';
+   const target=safeUrl(item.action_url);let link=null;
+   if(target){link=document.createElement('a');link.className='odn-action secondary';link.href=target;link.textContent='Open service';}
+   async function markRead(){
+    if(item.read_at)return true;
+    const now=new Date().toISOString();let error=null;
+    if(item.kind==='announcement'){const result=await client.from('dashboard_announcement_reads').upsert({user_id:user.id,announcement_id:item.id,read_at:now},{onConflict:'user_id,announcement_id'});error=result.error;}
+    else{const result=await client.from('dashboard_notifications').update({read_at:now}).eq('id',item.id).eq('user_id',user.id);error=result.error;}
+    if(error){ui.summary.textContent='Could not mark this update as read. Please try again.';return false;}
+    item.read_at=now;card.classList.remove('unread');return true;
+   }
+   open.addEventListener('click',async()=>{
+    const ok=await markRead();if(!ok)return;
+    detail.hidden=!detail.hidden;open.textContent=detail.hidden?'Read full message':'Show less';body.hidden=!detail.hidden;
+    refreshBadgeOnly();
+   });
+   actions.append(open);if(link)actions.append(link);
+   card.append(title,body,detail,date,actions);ui.list.append(card);
   });
  }
  ui.readAll.addEventListener('click',async()=>{
