@@ -81,7 +81,7 @@ setTimeout(function(){
  const e=window.__ORYNQIA_RESULTS_SCRIPT_ERROR;
  const detail=e?'Browser JavaScript error: '+e.message+' (line '+e.line+', column '+e.column+').':'The results page script did not start. This is a page-side JavaScript error, not missing saved results.';
  if(list)list.innerHTML='<div class="empty">'+detail+' <button type="button" id="retryResultsWatchdog">Retry loading results</button></div>';
- if(insight)insight.textContent='Learning insights are paused until the page script starts. Your saved attempts remain unchanged.';
+ if(insight)insight.textContent=detail+' Your saved attempts remain unchanged.';
  document.getElementById('retryResultsWatchdog')?.addEventListener('click',function(){location.reload();});
 },12000);
 </script>
