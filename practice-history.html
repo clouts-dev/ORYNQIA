@@ -67,7 +67,28 @@ body.has-student-shell{padding-top:68px!important;background:#050817!important;c
 </div>
 </main>
 <script>
+window.__ORYNQIA_RESULTS_SCRIPT_STARTED=false;
+window.__ORYNQIA_RESULTS_SCRIPT_ERROR=null;
+window.addEventListener('error',function(event){
+ if(!window.__ORYNQIA_RESULTS_SCRIPT_STARTED){
+  window.__ORYNQIA_RESULTS_SCRIPT_ERROR={message:event.message||'Unknown browser script error',line:event.lineno||0,column:event.colno||0,source:event.filename||''};
+ }
+});
+setTimeout(function(){
+ if(window.__ORYNQIA_RESULTS_SCRIPT_STARTED)return;
+ const list=document.getElementById('attemptList');
+ const insight=document.getElementById('insightSummary');
+ const e=window.__ORYNQIA_RESULTS_SCRIPT_ERROR;
+ const detail=e?'Browser JavaScript error: '+e.message+' (line '+e.line+', column '+e.column+').':'The results page script did not start. This is a page-side JavaScript error, not missing saved results.';
+ if(list)list.innerHTML='<div class="empty">'+detail+' <button type="button" id="retryResultsWatchdog">Retry loading results</button></div>';
+ if(insight)insight.textContent='Learning insights are paused until the page script starts. Your saved attempts remain unchanged.';
+ document.getElementById('retryResultsWatchdog')?.addEventListener('click',function(){location.reload();});
+},12000);
+</script>
+<script>
 const $=id=>document.getElementById(id);
+window.__ORYNQIA_RESULTS_SCRIPT_STARTED=true;
+$('attemptList').textContent='Starting secure results connection…';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function loadSupabaseSDK(){
  if(window.supabase&&typeof window.supabase.createClient==='function')return window.supabase;
