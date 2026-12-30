@@ -1390,6 +1390,61 @@ document.getElementById('projectCreate')?.addEventListener('click',async()=>{
  input.value='';clovenProjects.unshift(data);activeProjectId=data.id;renderProjects();chatFine.textContent='Project created and synced to your ORYNQIA account.';
 });
 if(session)loadProjects();
+
+let clovenMemoryEnabled=false;
+async function loadClovenPreferences(){
+ if(!session)return;
+ const {data,error}=await sb.from('cloven_user_settings').select('custom_instructions,memory_enabled').eq('user_id',session.user.id).maybeSingle();
+ if(error){document.getElementById('clovenMemoryStatus').textContent='Preferences could not be loaded. Please try again.';return;}
+ const settings=data||{custom_instructions:'',memory_enabled:false};
+ document.getElementById('clovenCustomInstructions').value=settings.custom_instructions||'';
+ clovenMemoryEnabled=settings.memory_enabled===true;
+ document.getElementById('clovenMemoryEnabled').checked=clovenMemoryEnabled;
+ document.getElementById('clovenMemoryStatus').textContent=clovenMemoryEnabled?'Memory is on. Only the details you save here are supplied as context to future chats.':'Memory is off. CLOVEN will not use saved long-term memories.';
+ await loadClovenMemories();
+}
+async function saveClovenSettings(){
+ if(!session)return;
+ const button=document.getElementById('saveClovenInstructions');button.disabled=true;
+ const {error}=await sb.from('cloven_user_settings').upsert({user_id:session.user.id,custom_instructions:document.getElementById('clovenCustomInstructions').value.trim().slice(0,4000),memory_enabled:clovenMemoryEnabled},{onConflict:'user_id'});
+ button.disabled=false;
+ document.getElementById('clovenMemoryStatus').textContent=error?'Could not save your preferences. Please try again.':'Your CLOVEN preferences have been saved to your account.';
+}
+async function loadClovenMemories(){
+ const list=document.getElementById('clovenMemoryList');if(!list||!session)return;
+ list.replaceChildren();
+ if(!clovenMemoryEnabled){const p=document.createElement('p');p.className='fine';p.textContent='Enable memory to add and manage details you want CLOVEN to remember.';list.append(p);return;}
+ const {data,error}=await sb.from('cloven_memories').select('id,content,source,created_at').eq('user_id',session.user.id).order('updated_at',{ascending:false}).limit(50);
+ if(error){list.textContent='Saved memories could not be loaded.';return;}
+ if(!data?.length){const p=document.createElement('p');p.className='fine';p.textContent='No saved memories yet. Add only useful details you want CLOVEN to remember.';list.append(p);return;}
+ data.forEach(memory=>{
+  const row=document.createElement('div');row.className='tool-item';row.style.cssText='display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap';
+  const content=document.createElement('span');content.textContent=memory.content;content.style.cssText='flex:1;min-width:180px;white-space:pre-wrap';
+  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:6px';
+  const edit=document.createElement('button');edit.type='button';edit.className='tool-button alt';edit.textContent='Edit';
+  edit.addEventListener('click',async()=>{const value=prompt('Edit saved memory:',memory.content);if(value===null)return;const next=value.trim().slice(0,1200);if(!next)return;const {error}=await sb.from('cloven_memories').update({content:next}).eq('id',memory.id).eq('user_id',session.user.id);if(error){chatFine.textContent='Could not update that memory.';return;}await loadClovenMemories();});
+  const del=document.createElement('button');del.type='button';del.className='tool-button alt';del.textContent='Delete';
+  del.addEventListener('click',async()=>{if(!confirm('Delete this saved memory?'))return;const {error}=await sb.from('cloven_memories').delete().eq('id',memory.id).eq('user_id',session.user.id);if(error){chatFine.textContent='Could not delete that memory.';return;}await loadClovenMemories();});
+  actions.append(edit,del);row.append(content,actions);list.append(row);
+ });
+}
+document.getElementById('saveClovenInstructions')?.addEventListener('click',saveClovenSettings);
+document.getElementById('clovenMemoryEnabled')?.addEventListener('change',async event=>{
+ clovenMemoryEnabled=event.currentTarget.checked;
+ await saveClovenSettings();
+ await loadClovenMemories();
+});
+document.getElementById('addClovenMemory')?.addEventListener('click',async()=>{
+ if(!session||!clovenMemoryEnabled){document.getElementById('clovenMemoryStatus').textContent='Enable memory before saving a detail.';return;}
+ const input=document.getElementById('clovenMemoryInput'),content=input.value.trim();if(!content)return;
+ const button=document.getElementById('addClovenMemory');button.disabled=true;
+ const {error}=await sb.from('cloven_memories').insert({user_id:session.user.id,content:content.slice(0,1200),source:'user_added'});
+ button.disabled=false;
+ if(error){document.getElementById('clovenMemoryStatus').textContent='Could not save memory. Please try again.';return;}
+ input.value='';document.getElementById('clovenMemoryStatus').textContent='Memory saved. CLOVEN can use it in future chats while memory is enabled.';await loadClovenMemories();
+});
+if(session)loadClovenPreferences();
+
 function showResult(id,value){const el=document.getElementById(id);el.hidden=false;el.textContent=value;}
 document.getElementById('calcRun').addEventListener('click',()=>{const raw=document.getElementById('calcInput').value.trim();if(!raw){showResult('calcResult','Enter a calculation.');return;}try{if(!/^[0-9+\-*/().,%\sA-Za-z]+$/.test(raw)||/(?:constructor|window|document|fetch|alert|eval|Function)/i.test(raw))throw new Error('Use numbers and supported functions only.');const expr=raw.replace(/\^/g,'**').replace(/\bsqrt\s*\(/g,'Math.sqrt(').replace(/\bsin\s*\(/g,'Math.sin(').replace(/\bcos\s*\(/g,'Math.cos(').replace(/\btan\s*\(/g,'Math.tan(').replace(/\blog\s*\(/g,'Math.log10(').replace(/\bln\s*\(/g,'Math.log(').replace(/\babs\s*\(/g,'Math.abs(').replace(/\bpi\b/gi,'Math.PI').replace(/\be\b/g,'Math.E');if(!/^[0-9+\-*/().,%\sA-Za-z]+$/.test(expr))throw new Error('Unsupported expression.');const fn=new Function('Math','return ('+expr+')');const result=fn(Math);if(typeof result!=='number'||!Number.isFinite(result))throw new Error('That calculation is not a finite number.');showResult('calcResult','Result: '+Number(result.toPrecision(12)));}catch(e){showResult('calcResult',e.message||'Could not calculate that expression.');}});
 const conversions={'km-mi':v=>v*.621371,'mi-km':v=>v/ .621371,'kg-lb':v=>v*2.2046226218,'lb-kg':v=>v/2.2046226218,'c-f':v=>v*9/5+32,'f-c':v=>(v-32)*5/9,'m-cm':v=>v*100,'cm-m':v=>v/100};
