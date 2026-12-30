@@ -102,9 +102,9 @@ Deno.serve(async (req: Request) => {
       }
       const {data:project} = await admin.from("orynqia_developer_projects").select("id,owner_id,status").eq("id",projectId).eq("owner_id",user.id).maybeSingle();
       if (!project || project.status !== "active") return reply({error:"PROJECT_NOT_FOUND"},404);
-      const {data:existing} = await admin.schema("private").from("orynqia_developer_commerce_profiles").select("webhook_secret").eq("project_id",projectId).maybeSingle();
+      const {data:existing} = await admin.from("orynqia_developer_commerce_profiles").select("webhook_secret").eq("project_id",projectId).maybeSingle();
       const webhookSecret = existing?.webhook_secret || ("ory_whsec_" + randomHex(32));
-      const {error} = await admin.schema("private").from("orynqia_developer_commerce_profiles").upsert({
+      const {error} = await admin.from("orynqia_developer_commerce_profiles").upsert({
         project_id:projectId,owner_id:user.id,merchant_name:merchantName,
         paystack_subaccount_code:subaccount || null,webhook_url:webhookUrl || null,
         webhook_secret:webhookSecret,updated_at:new Date().toISOString()
@@ -121,7 +121,7 @@ Deno.serve(async (req: Request) => {
       const projectId = String(body.project_id || "");
       const {data:project} = await admin.from("orynqia_developer_projects").select("id").eq("id",projectId).eq("owner_id",user.id).maybeSingle();
       if (!project) return reply({error:"PROJECT_NOT_FOUND"},404);
-      const {data,error} = await admin.schema("private").from("orynqia_developer_commerce_profiles")
+      const {data,error} = await admin.from("orynqia_developer_commerce_profiles")
         .select("project_id,merchant_name,paystack_subaccount_code,webhook_url,currency,live_enabled,platform_fee_minor,created_at,updated_at")
         .eq("project_id",projectId).maybeSingle();
       if(error) return reply({error:"MERCHANT_PROFILE_READ_FAILED"},500);
@@ -151,7 +151,7 @@ Deno.serve(async (req: Request) => {
         try { callback = new URL(callbackUrl); } catch { return reply({error:"INVALID_CALLBACK_URL"},400); }
         if(callback.protocol!=="https:" || callback.username || callback.password) return reply({error:"CALLBACK_MUST_USE_HTTPS"},400);
       }
-      const {data:profile} = await admin.schema("private").from("orynqia_developer_commerce_profiles")
+      const {data:profile} = await admin.from("orynqia_developer_commerce_profiles")
         .select("merchant_name,paystack_subaccount_code,platform_fee_minor,currency,live_enabled")
         .eq("project_id",key.project_id).maybeSingle();
       if(!profile) return reply({error:"MERCHANT_ONBOARDING_REQUIRED",message:"Configure your merchant profile before initializing payments."},409);
@@ -171,7 +171,7 @@ Deno.serve(async (req: Request) => {
       });
       const result = await response.json();
       if(!response.ok || !result.status || !result.data?.authorization_url) return reply({error:"PAYSTACK_INITIALIZATION_FAILED",message:result.message || "Payment initialization failed."},502);
-      const {error:saveError}=await admin.schema("private").from("orynqia_developer_payment_sessions").insert({
+      const {error:saveError}=await admin.from("orynqia_developer_payment_sessions").insert({
         project_id:key.project_id,owner_id:key.owner_id,reference,amount_minor:amount,currency:profile.currency || "NGN",
         customer_email:email,checkout_url:result.data.authorization_url,status:"pending",provider_payload:{access_code:result.data.access_code,environment:key.environment}
       });
@@ -199,30 +199,30 @@ Deno.serve(async (req: Request) => {
       const verified=await verifyResponse.json();
       const tx=verified.data;
       if(!verifyResponse.ok || !verified.status || tx?.status!=="success" || tx?.reference!==reference || tx?.currency!=="NGN") return reply({error:"TRANSACTION_NOT_VERIFIED"},400);
-      const {data:session}=await admin.schema("private").from("orynqia_developer_payment_sessions").select("id,project_id,amount_minor,currency,status").eq("reference",reference).maybeSingle();
+      const {data:session}=await admin.from("orynqia_developer_payment_sessions").select("id,project_id,amount_minor,currency,status").eq("reference",reference).maybeSingle();
       if(!session) return reply({error:"PAYMENT_SESSION_NOT_FOUND"},404);
       if(session.status==="paid") return reply({received:true,duplicate:true});
       if(Number(tx.requested_amount)!==Number(session.amount_minor) || Number(tx.amount)!==Number(tx.requested_amount)+Number(tx.fees||0) || tx.currency!==session.currency) return reply({error:"PAYMENT_AMOUNT_MISMATCH"},400);
-      const {data:profile}=await admin.schema("private").from("orynqia_developer_commerce_profiles").select("webhook_url,webhook_secret").eq("project_id",session.project_id).maybeSingle();
+      const {data:profile}=await admin.from("orynqia_developer_commerce_profiles").select("webhook_url,webhook_secret").eq("project_id",session.project_id).maybeSingle();
       const eventKey="paystack:charge.success:"+reference;
-      const {data:eventRow,error:eventError}=await admin.schema("private").from("orynqia_developer_payment_events").insert({
+      const {data:eventRow,error:eventError}=await admin.from("orynqia_developer_payment_events").insert({
         provider_event_key:eventKey,project_id:session.project_id,reference,event_type:"payment.succeeded",payload:{id:eventKey,type:"payment.succeeded",data:{reference,amount_minor:session.amount_minor,currency:session.currency,paid_at:tx.paid_at,provider:"paystack"}},verified:true
       }).select("id").single();
       if(eventError && !String(eventError.message).toLowerCase().includes("duplicate")) return reply({error:"EVENT_RECORD_FAILED"},500);
-      await admin.schema("private").from("orynqia_developer_payment_sessions").update({status:"paid",provider_transaction_id:Number(tx.id),paid_at:tx.paid_at || new Date().toISOString()}).eq("id",session.id);
+      await admin.from("orynqia_developer_payment_sessions").update({status:"paid",provider_transaction_id:Number(tx.id),paid_at:tx.paid_at || new Date().toISOString()}).eq("id",session.id);
       if(profile?.webhook_url && profile?.webhook_secret && eventRow?.id) {
         const body=JSON.stringify({id:eventKey,type:"payment.succeeded",created_at:new Date().toISOString(),data:{reference,amount_minor:session.amount_minor,currency:session.currency,paid_at:tx.paid_at,provider:"paystack"}});
         const hkey=await crypto.subtle.importKey("raw",new TextEncoder().encode(profile.webhook_secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
         const sig=await crypto.subtle.sign("HMAC",hkey,new TextEncoder().encode(body));
         const signatureHex=Array.from(new Uint8Array(sig)).map(b=>b.toString(16).padStart(2,"0")).join("");
-        const delivery=await admin.schema("private").from("orynqia_developer_webhook_deliveries").insert({event_id:eventRow.id,project_id:session.project_id,destination_url:profile.webhook_url,status:"pending"});
+        const delivery=await admin.from("orynqia_developer_webhook_deliveries").insert({event_id:eventRow.id,project_id:session.project_id,destination_url:profile.webhook_url,status:"pending"});
         try {
           const controller=new AbortController(); const timer=setTimeout(()=>controller.abort(),5000);
           const deliveryResponse=await fetch(profile.webhook_url,{method:"POST",headers:{"Content-Type":"application/json","X-ORYNQIA-Event":eventKey,"X-ORYNQIA-Signature":"sha256="+signatureHex},body,signal:controller.signal,redirect:"error"});
           clearTimeout(timer);
-          await admin.schema("private").from("orynqia_developer_webhook_deliveries").update({attempt_count:1,response_status:deliveryResponse.status,response_excerpt:(await deliveryResponse.text()).slice(0,500),status:deliveryResponse.ok?"delivered":"retry",delivered_at:deliveryResponse.ok?new Date().toISOString():null,next_attempt_at:new Date(Date.now()+60000).toISOString()}).eq("event_id",eventRow.id).eq("project_id",session.project_id);
+          await admin.from("orynqia_developer_webhook_deliveries").update({attempt_count:1,response_status:deliveryResponse.status,response_excerpt:(await deliveryResponse.text()).slice(0,500),status:deliveryResponse.ok?"delivered":"retry",delivered_at:deliveryResponse.ok?new Date().toISOString():null,next_attempt_at:new Date(Date.now()+60000).toISOString()}).eq("event_id",eventRow.id).eq("project_id",session.project_id);
         } catch(e) {
-          await admin.schema("private").from("orynqia_developer_webhook_deliveries").update({attempt_count:1,status:"retry",response_excerpt:String(e).slice(0,500),next_attempt_at:new Date(Date.now()+60000).toISOString()}).eq("event_id",eventRow.id).eq("project_id",session.project_id);
+          await admin.from("orynqia_developer_webhook_deliveries").update({attempt_count:1,status:"retry",response_excerpt:String(e).slice(0,500),next_attempt_at:new Date(Date.now()+60000).toISOString()}).eq("event_id",eventRow.id).eq("project_id",session.project_id);
         }
       }
       return reply({received:true,processed:true,reference});
