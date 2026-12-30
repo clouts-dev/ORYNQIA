@@ -7,6 +7,8 @@ on:
     paths:
       - "blog/**"
       - "clovenai/**"
+      - "combo-site/**"
+      - "assets/orynqia-dashboard-notifications.js"
       - "admin.html"
       - "supabase/migrations/**"
       - ".github/workflows/deploy-pages.yml"
@@ -84,3 +86,25 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: a64da415106b420f99a784b12d94dc9c
         run: npx --yes wrangler@4 pages deploy ./clovenai --project-name=orynqia-clovenai --branch=main
+
+  deploy-orynqia-combo:
+    name: Deploy ORYNQIA Combo dashboard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate Combo dashboard notification assets
+        run: |
+          test -f ./combo-site/index.html
+          test -f ./combo-site/assets/orynqia-dashboard-notifications.js
+          node --check ./combo-site/assets/orynqia-dashboard-notifications.js
+          grep -q "orynqia-dashboard-notifications.js" ./combo-site/index.html
+      - name: Deploy Combo dashboard to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: a64da415106b420f99a784b12d94dc9c
+        run: npx --yes wrangler@4 pages deploy ./combo-site --project-name=orynqia-combo --branch=main
