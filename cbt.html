@@ -453,6 +453,7 @@ async function syncQueuedAttempts(){
      if(selected!==null&&(!Number.isInteger(selected)||selected<0||selected>4))throw new Error('This saved attempt contains an invalid answer selection.');
      return {question_id:row.question_id,selected_option:selected};
     });
+    if(answers.length<1||answers.length>40)throw new Error('This saved attempt contains '+answers.length+' questions. ORYNQIA now accepts a maximum of 40 questions per practice session. Your saved attempt has been kept on this device and was not charged.');
     const {data,error}=await db.rpc('sync_offline_cbt_attempt',{
      p_client_attempt_id:entry.client_attempt_id,
      p_exam:payload.exam,
