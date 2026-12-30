@@ -91,5 +91,5 @@ db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')location.rep
 $('year').textContent=new Date().getFullYear();
 try{await loadProfile();await loadServiceAccess();await loadPreferences()}catch(e){message(e.message||'Unable to load your profile.','error')}
 }
-</script><script src="/assets/orynqia-experience.js" defer></script>
+</script><script type="module" src="/session-timeout.js"></script><script src="/assets/orynqia-experience.js" defer></script>
 </body></html>
