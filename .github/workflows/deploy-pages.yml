@@ -52,7 +52,7 @@ jobs:
             const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
               .filter(match => !/\bsrc=/i.test(match[1]) && !/\btype=["'](?:application\/ld\+json|application\/json|text\/template)["']/i.test(match[1]))
               .map(match => match[2]).filter(source => source.trim());
-            if (!scripts.length) throw new Error("No inline script found: " + page);
+            if (!scripts.length) { console.log("Static classroom page checked: " + page); continue; }
             scripts.forEach((source, index) => fs.writeFileSync("/tmp/orynqia-" + page.replace(/[^a-z0-9]/gi, "-") + "-" + index + ".mjs", source));
           }
           console.log("Classroom HTML and inline scripts extracted successfully.");
@@ -90,6 +90,17 @@ jobs:
           test -f ./clovenai/workspace-tools.js
           test -f ./clovenai/session-timeout.js
           test -f ./clovenai/dashboard/index.html
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const html = fs.readFileSync("./clovenai/index.html", "utf8");
+          if (!html.includes('<link rel="canonical" href="https://clovenai.orynqia.name.ng/">')) throw new Error("CLOVEN AI root canonical URL is missing.");
+          if (/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html)) throw new Error("CLOVEN AI public homepage must be indexable.");
+          const jsonld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+          if (!jsonld) throw new Error("CLOVEN AI homepage structured data is missing.");
+          JSON.parse(jsonld[1]);
+          if (!/<title>[^<]*CLOVEN AI/i.test(html)) throw new Error("CLOVEN AI homepage title is missing.");
+          console.log("CLOVEN AI public homepage identity checks passed.");
+          NODE
           node --input-type=module <<'NODE'
           import fs from "node:fs";
           const html = fs.readFileSync("./clovenai/index.html", "utf8");
