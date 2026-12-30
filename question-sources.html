@@ -19,7 +19,7 @@
 <label>Access level<select id="pdfPremium"><option value="true">Premium membership</option><option value="false">Free access</option></select></label>
 <label>Reuse rights<select id="pdfRights"><option value="unverified">Unverified</option><option value="licensed">Licensed</option><option value="permission_granted">Permission granted</option><option value="original">Original content</option><option value="public_domain">Public domain</option><option value="restricted">Restricted / no reuse</option></select></label>
 <label>Content review<select id="pdfVerification"><option value="unverified">Unverified</option><option value="pending">Pending review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>
-<label>PDF file<input id="pdfFile" type="file" accept="application/pdf,.pdf"></label>
+<label>PDF files (select multiple)<input id="pdfFile" type="file" accept="application/pdf,.pdf" multiple></label>
 </div><button id="uploadPdf" class="btn" style="background:#16845b">Upload PDF to private storage</button><div id="pdfUploadStatus" class="status">Choose a PDF. Uploads are private and not automatically published.</div></section>
 <section class="panel"><h2>PDF publication and access control</h2><button id="refreshPdfAdmin" class="btn">Refresh PDF catalogue</button><div id="pdfAdminStatus" class="status">Loading PDF records…</div><div id="pdfAdminQueue"></div></section></main>
 <script type="module">
@@ -58,17 +58,31 @@ async function loadPdfAdmin(){
 }
 $('refreshPdfAdmin').onclick=loadPdfAdmin;
 $('uploadPdf').onclick=async()=>{
- const b=$('uploadPdf'),file=$('pdfFile').files[0],title=$('pdfTitle').value.trim(),exam=$('pdfExam').value.trim(),subject=$('pdfSubject').value.trim(),year=$('pdfYear').value?Number($('pdfYear').value):null,rights=$('pdfRights').value,verification=$('pdfVerification').value;
- if(!file||!title||!exam||!subject){alert('Enter the PDF title, exam, subject and choose a PDF file.');return;}
- if(file.type!=='application/pdf'||!file.name.toLowerCase().endsWith('.pdf')){alert('Only PDF files are accepted.');return;}if(file.size>50*1024*1024){alert('The PDF exceeds the 50 MB upload limit.');return;}
+ const b=$('uploadPdf'),files=[...$('pdfFile').files],exam=$('pdfExam').value.trim(),subjectOverride=$('pdfSubject').value.trim(),yearInput=$('pdfYear').value,year=yearInput?Number(yearInput):null,rights=$('pdfRights').value,verification=$('pdfVerification').value;
+ if(!files.length||!exam){alert('Choose one or more PDF files and enter the examination.');return;}
+ if(files.some(f=>f.type!=='application/pdf'||!f.name.toLowerCase().endsWith('.pdf'))){alert('Only PDF files are accepted.');return;}
+ if(files.some(f=>f.size>50*1024*1024)){alert('Each PDF must be 50 MB or smaller.');return;}
  if(year!==null&&(!Number.isInteger(year)||year<1900||year>2100)){alert('Enter a valid examination year.');return;}
- b.disabled=true;$('pdfUploadStatus').textContent='Uploading PDF securely to private storage…';
- const slug=s=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
- const path='past-questions/'+slug(exam)+'/'+(year||'general')+'/'+slug(subject)+'/'+crypto.randomUUID()+'.pdf';let uploaded=false;
- try{const {error:up}=await db.storage.from('study-pdfs').upload(path,file,{contentType:'application/pdf',upsert:false});if(up)throw up;uploaded=true;
- const {error:ins}=await db.from('study_materials').insert({title,exam,subject,year,file_path:path,is_premium:$('pdfPremium').value==='true',published:false,rights_status:rights,verification_status:verification});if(ins)throw ins;
- $('pdfUploadStatus').textContent='PDF uploaded and catalogued as an unpublished record. Review rights and content, then publish it below.';$('pdfUploadStatus').className='status good';$('pdfFile').value='';$('pdfTitle').value='';await loadPdfAdmin();
- }catch(e){if(uploaded)await db.storage.from('study-pdfs').remove([path]).catch(()=>{});$('pdfUploadStatus').textContent='PDF upload failed: '+(e.message||String(e));$('pdfUploadStatus').className='status warn';}finally{b.disabled=false;}
+ b.disabled=true;const slug=s=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ const subjectFromName=f=>{const n=f.name.replace(/\.pdf$/i,'').replace(/^JAMB-/i,'').replace(/-20\d{2}-Objective-StudentFirst$/i,'').replace(/-/g,' ').trim();return n.replace(/\b\w/g,x=>x.toUpperCase());};
+ let done=0,failed=[];
+ try{
+  for(const file of files){
+   const subject=subjectOverride||subjectFromName(file),title=file.name.replace(/\.pdf$/i,'').replace(/-/g,' ');
+   const path='past-questions/'+slug(exam)+'/'+(year||'general')+'/'+slug(subject)+'/'+crypto.randomUUID()+'.pdf';
+   $('pdfUploadStatus').textContent='Uploading '+(done+1)+' of '+files.length+': '+file.name;
+   const {error:up}=await db.storage.from('study-pdfs').upload(path,file,{contentType:'application/pdf',upsert:false});
+   if(up){failed.push(file.name+': '+up.message);continue;}
+   const {error:ins}=await db.from('study_materials').insert({title,exam,subject,year,file_path:path,is_premium:$('pdfPremium').value==='true',published:false,rights_status:rights,verification_status:verification});
+   if(ins){await db.storage.from('study-pdfs').remove([path]);failed.push(file.name+': '+ins.message);continue;}
+   done++;
+  }
+  $('pdfUploadStatus').textContent=done+' of '+files.length+' PDF(s) uploaded and catalogued privately. All remain unpublished. '+(failed.length?'Failures: '+failed.join(' | '):'Review rights and content before publication.');
+  $('pdfUploadStatus').className=failed.length?'status warn':'status good';
+  if(done===files.length){$('pdfFile').value='';$('pdfTitle').value='';}
+  await loadPdfAdmin();
+ }catch(e){$('pdfUploadStatus').textContent='Bulk upload stopped: '+(e.message||String(e));$('pdfUploadStatus').className='status warn';}
+ finally{b.disabled=false;}
 };
 
 setup().then(()=>Promise.all([loadReviewQueue(),loadArchiveReport(),loadDrafts(),loadPdfAdmin(),loadPdfDownloadReport()])).catch(e=>$('status').textContent=e.message);
