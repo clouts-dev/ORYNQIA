@@ -201,28 +201,41 @@ Deno.serve(async (req: Request) => {
       if(!verifyResponse.ok || !verified.status || tx?.status!=="success" || tx?.reference!==reference || tx?.currency!=="NGN") return reply({error:"TRANSACTION_NOT_VERIFIED"},400);
       const {data:session}=await admin.from("orynqia_developer_payment_sessions").select("id,project_id,amount_minor,currency,status").eq("reference",reference).maybeSingle();
       if(!session) return reply({error:"PAYMENT_SESSION_NOT_FOUND"},404);
-      if(session.status==="paid") return reply({received:true,duplicate:true});
       if(Number(tx.requested_amount)!==Number(session.amount_minor) || Number(tx.amount)!==Number(tx.requested_amount)+Number(tx.fees||0) || tx.currency!==session.currency) return reply({error:"PAYMENT_AMOUNT_MISMATCH"},400);
       const {data:profile}=await admin.from("orynqia_developer_commerce_profiles").select("webhook_url,webhook_secret").eq("project_id",session.project_id).maybeSingle();
       const eventKey="paystack:charge.success:"+reference;
-      const {data:eventRow,error:eventError}=await admin.from("orynqia_developer_payment_events").insert({
-        provider_event_key:eventKey,project_id:session.project_id,reference,event_type:"payment.succeeded",payload:{id:eventKey,type:"payment.succeeded",data:{reference,amount_minor:session.amount_minor,currency:session.currency,paid_at:tx.paid_at,provider:"paystack"}},verified:true
+      const eventPayload={id:eventKey,type:"payment.succeeded",data:{reference,amount_minor:session.amount_minor,currency:session.currency,paid_at:tx.paid_at,provider:"paystack"}};
+      let {data:eventRow,error:eventError}=await admin.from("orynqia_developer_payment_events").insert({
+        provider_event_key:eventKey,project_id:session.project_id,reference,event_type:"payment.succeeded",payload:eventPayload,verified:true
       }).select("id").single();
-      if(eventError && !String(eventError.message).toLowerCase().includes("duplicate")) return reply({error:"EVENT_RECORD_FAILED"},500);
-      await admin.from("orynqia_developer_payment_sessions").update({status:"paid",provider_transaction_id:Number(tx.id),paid_at:tx.paid_at || new Date().toISOString()}).eq("id",session.id);
-      if(profile?.webhook_url && profile?.webhook_secret && eventRow?.id) {
+      if(eventError && String(eventError.message).toLowerCase().includes("duplicate")) {
+        const existingEvent=await admin.from("orynqia_developer_payment_events").select("id").eq("provider_event_key",eventKey).single();
+        eventRow=existingEvent.data; eventError=existingEvent.error;
+      }
+      if(eventError || !eventRow?.id) return reply({error:"EVENT_RECORD_FAILED"},500);
+      if(session.status!=="paid") {
+        const {error:paidError}=await admin.from("orynqia_developer_payment_sessions").update({status:"paid",provider_transaction_id:Number(tx.id),paid_at:tx.paid_at || new Date().toISOString()}).eq("id",session.id).eq("status","pending");
+        if(paidError) return reply({error:"PAYMENT_STATUS_UPDATE_FAILED"},500);
+      }
+      if(profile?.webhook_url && profile?.webhook_secret) {
         const body=JSON.stringify({id:eventKey,type:"payment.succeeded",created_at:new Date().toISOString(),data:{reference,amount_minor:session.amount_minor,currency:session.currency,paid_at:tx.paid_at,provider:"paystack"}});
         const hkey=await crypto.subtle.importKey("raw",new TextEncoder().encode(profile.webhook_secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
         const sig=await crypto.subtle.sign("HMAC",hkey,new TextEncoder().encode(body));
         const signatureHex=Array.from(new Uint8Array(sig)).map(b=>b.toString(16).padStart(2,"0")).join("");
-        const delivery=await admin.from("orynqia_developer_webhook_deliveries").insert({event_id:eventRow.id,project_id:session.project_id,destination_url:profile.webhook_url,status:"pending"});
-        try {
-          const controller=new AbortController(); const timer=setTimeout(()=>controller.abort(),5000);
-          const deliveryResponse=await fetch(profile.webhook_url,{method:"POST",headers:{"Content-Type":"application/json","X-ORYNQIA-Event":eventKey,"X-ORYNQIA-Signature":"sha256="+signatureHex},body,signal:controller.signal,redirect:"error"});
-          clearTimeout(timer);
-          await admin.from("orynqia_developer_webhook_deliveries").update({attempt_count:1,response_status:deliveryResponse.status,response_excerpt:(await deliveryResponse.text()).slice(0,500),status:deliveryResponse.ok?"delivered":"retry",delivered_at:deliveryResponse.ok?new Date().toISOString():null,next_attempt_at:new Date(Date.now()+60000).toISOString()}).eq("event_id",eventRow.id).eq("project_id",session.project_id);
-        } catch(e) {
-          await admin.from("orynqia_developer_webhook_deliveries").update({attempt_count:1,status:"retry",response_excerpt:String(e).slice(0,500),next_attempt_at:new Date(Date.now()+60000).toISOString()}).eq("event_id",eventRow.id).eq("project_id",session.project_id);
+        const {data:delivery,error:deliveryError}=await admin.from("orynqia_developer_webhook_deliveries").upsert(
+          {event_id:eventRow.id,project_id:session.project_id,destination_url:profile.webhook_url},
+          {onConflict:"event_id,project_id"}
+        ).select("id,status,attempt_count").single();
+        if(deliveryError || !delivery?.id) return reply({error:"WEBHOOK_DELIVERY_RECORD_FAILED"},500);
+        if(delivery.status!=="delivered") {
+          try {
+            const controller=new AbortController(); const timer=setTimeout(()=>controller.abort(),5000);
+            const deliveryResponse=await fetch(profile.webhook_url,{method:"POST",headers:{"Content-Type":"application/json","X-ORYNQIA-Event":eventKey,"X-ORYNQIA-Signature":"sha256="+signatureHex},body,signal:controller.signal,redirect:"error"});
+            clearTimeout(timer);
+            await admin.from("orynqia_developer_webhook_deliveries").update({attempt_count:Number(delivery.attempt_count||0)+1,response_status:deliveryResponse.status,response_excerpt:(await deliveryResponse.text()).slice(0,500),status:deliveryResponse.ok?"delivered":"retry",delivered_at:deliveryResponse.ok?new Date().toISOString():null,next_attempt_at:new Date(Date.now()+60000).toISOString()}).eq("id",delivery.id);
+          } catch(e) {
+            await admin.from("orynqia_developer_webhook_deliveries").update({attempt_count:Number(delivery.attempt_count||0)+1,status:"retry",response_excerpt:String(e).slice(0,500),next_attempt_at:new Date(Date.now()+60000).toISOString()}).eq("id",delivery.id);
+          }
         }
       }
       return reply({received:true,processed:true,reference});
