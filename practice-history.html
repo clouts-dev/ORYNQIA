@@ -101,7 +101,9 @@ let activeResultFilter='all';
 function resultType(a){
  const mode=String(a.practice_mode||'').toLowerCase();
  if(mode.includes('ai'))return 'ai_generated';
- if(mode.includes('offline'))return 'offline';
+ // Offline sync records retain the original practice mode (timed/practice/etc.);
+ // the server-owned settings flag is the authoritative offline indicator.
+ if(mode.includes('offline')||a.settings?.offline_sync===true)return 'offline';
  return 'published';
 }
 function renderAttemptList(){
