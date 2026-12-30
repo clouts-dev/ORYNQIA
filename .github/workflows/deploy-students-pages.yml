@@ -1,0 +1,60 @@
+name: Deploy ORYNQIA Students to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - "**"
+    paths:
+      - "*.html"
+      - "*.js"
+      - "*.css"
+      - "*.json"
+      - "*.svg"
+      - "*.xml"
+      - "*.txt"
+      - "*.webmanifest"
+      - "assets/**"
+      - "services/**"
+      - "images/**"
+      - "media/**"
+      - "fonts/**"
+      - "scripts/build-students-site.sh"
+      - ".github/workflows/deploy-students-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orynqia-students-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build Students site
+        run: bash scripts/build-students-site.sh
+
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: a64da415106b420f99a784b12d94dc9c
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN repository secret is missing."
+            exit 1
+          fi
+          deploy_branch="${GITHUB_REF_NAME//\//-}"
+          npx --yes wrangler@4 pages deploy students-build \
+            --project-name orynqia-students \
+            --branch "$deploy_branch"
