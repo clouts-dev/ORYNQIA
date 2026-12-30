@@ -72,9 +72,9 @@ function makeUi(){
  @media(max-width:560px){#orynqiaDashboardNotifyButton{top:10px;right:10px;padding:8px 11px}#orynqiaDashboardNotifications{right:8px;top:55px}}
  `;
  document.head.append(style);
- const button=document.createElement('button');button.id='orynqiaDashboardNotifyButton';button.type='button';button.setAttribute('aria-expanded','false');button.setAttribute('aria-label','Open dashboard notifications');button.innerHTML='🔔 Notifications <span id="orynqiaDashboardNotifyBadge" hidden>0</span>';
+ const button=document.createElement('button');button.id='orynqiaDashboardNotifyButton';button.type='button';button.setAttribute('aria-expanded','false');button.setAttribute('aria-label','Open dashboard notifications');button.innerHTML='📣 Welcome &amp; updates <span id="orynqiaDashboardNotifyBadge" hidden>0</span>';
  const panel=document.createElement('aside');panel.id='orynqiaDashboardNotifications';panel.hidden=true;panel.setAttribute('aria-label','Dashboard notifications');
- panel.innerHTML='<div class="odn-head"><div><div class="odn-title">Your dashboard updates ✨</div><div class="odn-sub" id="odnSummary">Loading notifications…</div></div><button class="odn-readall" id="odnReadAll" type="button">Mark all read</button></div><div class="odn-list" id="odnList"><p class="odn-sub">Loading your updates…</p></div>';
+ panel.innerHTML='<div class="odn-head"><div><div class="odn-title">Welcome messages &amp; dashboard updates ✨</div><div class="odn-sub" id="odnSummary">Loading notifications…</div></div><button class="odn-readall" id="odnReadAll" type="button">Mark all read</button></div><div class="odn-list" id="odnList"><p class="odn-sub">Loading your updates…</p></div>';
  document.body.append(button,panel);
  return {button,panel,list:panel.querySelector('#odnList'),summary:panel.querySelector('#odnSummary'),badge:button.querySelector('#orynqiaDashboardNotifyBadge'),readAll:panel.querySelector('#odnReadAll')};
 }
