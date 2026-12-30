@@ -44,6 +44,8 @@ async function signOut() {
   if (signingOut) return;
   signingOut = true;
   if (tick) clearInterval(tick);
+  // Mark this browser as signed out across ORYNQIA subdomains before revoking tokens.
+  try { document.cookie = "orynqia_logout_at=" + Math.floor(now() / 1000) + "; Domain=.orynqia.name.ng; Path=/; Max-Age=31536000; SameSite=Lax; Secure"; } catch {}
   try { const result = await client.auth.signOut({ scope: "global" }); if (result?.error) await client.auth.signOut({ scope: "local" }); } catch (e) { console.warn("ORYNQIA sign-out:", e); try { await client.auth.signOut({ scope: "local" }); } catch {} }
   try { document.cookie = ACTIVITY_COOKIE + "=; Domain=.orynqia.name.ng; Path=/; Max-Age=0; SameSite=Lax; Secure"; } catch {}
   location.replace(loginUrl());
