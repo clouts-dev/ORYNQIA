@@ -558,7 +558,33 @@ async function applyQuestionBankPreset(){
  $('practiceMode').dispatchEvent(new Event('change'));
  setStatus('Your AI question-bank selection is ready. Check the examination, stream and subjects, then start to generate a fresh original practice set.');
 }
-$('practiceMode').addEventListener('change',()=>{const mode=$('practiceMode').value;const prescribed=mode==='wounds',aiMode=mode==='ai_general'||mode==='ai_single',single=mode==='single'||mode==='ai_single';$('generalFields').style.display=prescribed?'none':'contents';$('aiPracticeNote').hidden=!aiMode;$('aiAllowancePanel').hidden=!aiMode;const yearLabel=document.querySelector('label[for="questionYear"]');if(yearLabel)yearLabel.textContent=aiMode?'Target practice year':'Examination year';if(prescribed){$('exam').value='JAMB UTME';$('exam').disabled=true;setStatus('Wounds to Wings is the prescribed JAMB UTME 2027 Literature-in-English text. This dedicated practice mode is specifically for the 2027 examination, not 2026.');}else{$('exam').disabled=false;for(let n=2;n<=4;n++)$('subject'+n+'Field').style.display=single?'none':'block';if(single){fillSubjects();if(!$('subject1').value)$('subject1').value=streams[$('stream').value][0];}setStatus(aiMode?'AI-generated practice creates fresh, original exam-style questions for your selected subjects. These are not official past questions or guaranteed predictions.':'Choose your subjects and year. Published-question modes use the reviewed ORYNQIA question bank.');}});
+let allowanceRequest=null;
+async function refreshAIAllowance(){
+ const panel=$('aiAllowancePanel');if(!panel)return;
+ panel.hidden=false;
+ if(allowanceRequest)return allowanceRequest;
+ $('aiAllowancePlan').textContent='Checking membership…';
+ $('aiAllowanceUsed').textContent='Used: —';
+ $('aiAllowanceRemaining').textContent='Remaining: —';
+ allowanceRequest=(async()=>{
+  try{
+   await acceptCentralSession();
+   const {data:{session},error:sessionError}=await db.auth.getSession();
+   if(sessionError)throw sessionError;
+   if(!session){$('aiAllowancePlan').textContent='Sign in required';$('aiAllowanceSummary').textContent='Sign in to view your live membership balance. No allowance will be used until a practice session is successfully started.';return;}
+   const {data,error}=await db.rpc('get_my_question_allowance');
+   if(error)throw error;
+   if(!data||typeof data.plan!=='string'||typeof data.unlimited!=='boolean')throw new Error('The allowance service returned incomplete membership data.');
+   questionAllowance=data;renderAIAllowance(data);
+  }catch(error){
+   console.error('AI practice allowance lookup failed:',error);
+   $('aiAllowancePlan').textContent='Balance temporarily unavailable';
+   $('aiAllowanceSummary').textContent='ORYNQIA could not verify your live membership balance. Your allowance has not been changed. Retry shortly; AI practice will remain blocked until the balance is verified.';
+  }finally{allowanceRequest=null;}
+ })();
+ return allowanceRequest;
+}
+$('practiceMode').addEventListener('change',()=>{const mode=$('practiceMode').value;const prescribed=mode==='wounds',aiMode=mode==='ai_general'||mode==='ai_single',single=mode==='single'||mode==='ai_single';$('generalFields').style.display=prescribed?'none':'contents';$('aiPracticeNote').hidden=!aiMode;$('aiAllowancePanel').hidden=!aiMode;const yearLabel=document.querySelector('label[for="questionYear"]');if(yearLabel)yearLabel.textContent=aiMode?'Target practice year':'Examination year';if(prescribed){$('exam').value='JAMB UTME';$('exam').disabled=true;setStatus('Wounds to Wings is the prescribed JAMB UTME 2027 Literature-in-English text. This dedicated practice mode is specifically for the 2027 examination, not 2026.');}else{$('exam').disabled=false;for(let n=2;n<=4;n++)$('subject'+n+'Field').style.display=single?'none':'block';if(single){fillSubjects();if(!$('subject1').value)$('subject1').value=streams[$('stream').value][0];}setStatus(aiMode?'AI-generated practice creates fresh, original exam-style questions for your selected subjects. These are not official past questions or guaranteed predictions.':'Choose your subjects and year. Published-question modes use the reviewed ORYNQIA question bank.');}if(aiMode)refreshAIAllowance();});
 applyQuestionBankPreset().catch(error=>console.warn('AI question-bank preset could not be loaded:',error));
 function refreshAiStudyLinks(){
  const exam=$('exam')?.value||'your examination',year=$('questionYear')?.value||'the selected year',stream=$('stream')?.value||'General',course=$('course')?.value||'not specified';
