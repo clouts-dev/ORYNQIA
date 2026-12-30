@@ -9,7 +9,7 @@ on:
       - "clovenai/**"
       - "combo-site/**"
       - "assets/orynqia-dashboard-notifications.js"
-      - "admin.html"
+      - "admin.html"\n      - "classroom.html"\n      - "classroom-topic.html"\n      - "classroom-question.html"\n      - "learn.html"\n      - "sitemap.xml"\n      - "sitemap-index.xml"\n      - "robots.txt"
       - "supabase/migrations/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
