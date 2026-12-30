@@ -51,6 +51,16 @@ body.has-student-shell{padding-top:68px!important;background:#050817!important;c
  <div id="subjectInsights" style="display:grid;gap:12px"></div>
  <div id="weeklyInsights" style="margin-top:16px"></div>
 </section>
+<section class="panel" style="margin:0 0 16px">
+ <h2 style="margin:0 0 10px">Filter your results</h2>
+ <div id="resultFilters" style="display:flex;gap:8px;flex-wrap:wrap">
+  <button type="button" class="report-button primary" data-result-filter="all" aria-pressed="true">All results</button>
+  <button type="button" class="report-button" data-result-filter="ai_generated" aria-pressed="false">AI-generated practice</button>
+  <button type="button" class="report-button" data-result-filter="published" aria-pressed="false">Published CBT</button>
+  <button type="button" class="report-button" data-result-filter="offline" aria-pressed="false">Offline synced</button>
+ </div>
+ <p class="muted" id="resultFilterSummary" style="margin:10px 0 0;font-size:.82rem">Showing all completed practice attempts.</p>
+</section>
 <div class="layout">
  <section class="panel"><h2>Recent attempts</h2><div id="attemptList" class="loading">Loading your results…</div></section>
  <section class="panel" id="reviewPanel"><h2>Answer review</h2><div id="reviewContent" class="empty">Choose an attempt to see your answers, correct options and explanations.</div></section>
@@ -87,6 +97,25 @@ async function acceptCentralSession(client){const p=new URLSearchParams(location
 
 const date=s=>s?new Date(s).toLocaleString():'Date unavailable';
 let attempts=[],activeUserId=null,reviewRequest=0;
+let activeResultFilter='all';
+function resultType(a){
+ const mode=String(a.practice_mode||'').toLowerCase();
+ if(mode.includes('ai'))return 'ai_generated';
+ if(mode.includes('offline'))return 'offline';
+ return 'published';
+}
+function renderAttemptList(){
+ const filtered=activeResultFilter==='all'?attempts:attempts.filter(a=>resultType(a)===activeResultFilter);
+ const labels={all:'all completed practice attempts',ai_generated:'AI-generated exam-style practice attempts',published:'published-question CBT attempts',offline:'offline-synchronised attempts'};
+ $('resultFilterSummary').textContent='Showing '+filtered.length+' of '+attempts.length+' '+labels[activeResultFilter]+'.';
+ if(!filtered.length){$('attemptList').innerHTML='<div class="empty">No '+(activeResultFilter==='ai_generated'?'AI-generated':activeResultFilter==='offline'?'offline-synchronised':'published CBT')+' results have been saved yet. Complete and submit a practice session to see its result here.</div>';return;}
+ const recent=filtered.slice(0,50);
+ $('attemptList').innerHTML=recent.map(a=>{
+  const type=resultType(a),label=type==='ai_generated'?'AI-generated practice':type==='offline'?'Offline synced':'Published CBT';
+  return '<article class="attempt"><div class="attempt-top"><strong>'+esc(a.exam)+' · '+esc(a.subject||'Practice')+'</strong><span class="pct">'+Math.round(Number(a.percentage??(a.total?100*a.score/a.total:0)))+'%</span></div><p>'+esc(date(a.completed_at||a.created_at))+' · '+Number(a.score||0)+'/'+Number(a.total||0)+' correct'+(a.duration_seconds!=null?' · '+Math.floor(a.duration_seconds/60)+'m '+(a.duration_seconds%60)+'s':'')+'</p><p><span class="pill">'+label+'</span></p><button type="button" data-attempt="'+esc(a.id)+'">Review answers</button></article>';
+ }).join('')+(filtered.length>50?'<p class="muted">Showing the 50 most recent matching attempts.</p>':'');
+ document.querySelectorAll('[data-attempt]').forEach(b=>b.addEventListener('click',()=>loadReview(b.dataset.attempt)));
+}
 async function init(){
  try{
   await acceptCentralSession(db);
@@ -111,9 +140,12 @@ async function init(){
   $('bestScore').textContent=attempts.length?Math.max(...attempts.map(a=>Number(a.percentage??(a.total?100*a.score/a.total:0))))+'%':'0%';
   $('questionsDone').textContent=attempts.reduce((n,a)=>n+Number(a.total||0),0);
   if(!attempts.length){$('attemptList').innerHTML='<div class="empty">No saved attempts were found for this signed-in account. If you just completed a test, refresh once to sync the latest result.</div>';$('insightSummary').textContent='Complete your first practice test to unlock personal learning insights.';return;}
-  const recentAttempts=attempts.slice(0,50);
-  $('attemptList').innerHTML=recentAttempts.map(a=>'<article class="attempt"><div class="attempt-top"><strong>'+esc(a.exam)+' · '+esc(a.subject||'Practice')+'</strong><span class="pct">'+Math.round(Number(a.percentage??(a.total?100*a.score/a.total:0)))+'%</span></div><p>'+esc(date(a.completed_at||a.created_at))+' · '+Number(a.score||0)+'/'+Number(a.total||0)+' correct'+(a.duration_seconds!=null?' · '+Math.floor(a.duration_seconds/60)+'m '+(a.duration_seconds%60)+'s':'')+'</p><p><span class="pill">'+esc(a.practice_mode||'CBT')+'</span></p><button type="button" data-attempt="'+esc(a.id)+'">Review answers</button></article>').join('')+(attempts.length>50?'<p class="muted">Showing the 50 most recent attempts. Summary statistics and learning insights include your full saved history.</p>':'');
-  document.querySelectorAll('[data-attempt]').forEach(b=>b.addEventListener('click',()=>loadReview(b.dataset.attempt)));
+  renderAttemptList();
+  document.querySelectorAll('[data-result-filter]').forEach(b=>b.addEventListener('click',()=>{
+   activeResultFilter=b.dataset.resultFilter||'all';
+   document.querySelectorAll('[data-result-filter]').forEach(x=>{const active=x.dataset.resultFilter===activeResultFilter;x.classList.toggle('primary',active);x.setAttribute('aria-pressed',String(active));});
+   renderAttemptList();
+  }));
   await loadLearningInsights(user.id);
  }catch(e){$('attemptList').innerHTML='<div class="empty">Could not load your results: '+esc(e.message||'Please refresh and try again.')+'</div>';}
 }
