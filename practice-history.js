@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-window.__ORYNQIA_RESULTS_SCRIPT_STARTED=true;
+window.__ORYNQIA_RESULTS_READY=false;
 $('attemptList').textContent='Starting secure results connection…';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function loadSupabaseSDK(){
@@ -13,7 +13,7 @@ async function loadSupabaseSDK(){
   try{
    await new Promise((resolve,reject)=>{
     const script=document.createElement('script');
-    const timer=setTimeout(()=>{script.remove();reject(new Error('Secure results library timed out.'));},10000);
+    const timer=setTimeout(()=>{script.remove();reject(new Error('Secure results library timed out.'));},6000);
     script.src=source;script.async=true;
     script.onload=()=>{clearTimeout(timer);if(window.supabase&&typeof window.supabase.createClient==='function')resolve();else reject(new Error('Secure results library did not expose its client.'));};
     script.onerror=()=>{clearTimeout(timer);script.remove();reject(new Error('Secure results library could not be downloaded.'));};
@@ -30,6 +30,7 @@ async function bootResults(){
   const sdk=await loadSupabaseSDK();
   db=sdk.createClient('https://mekiuquhbnorwigijsqa.supabase.co','sb_publishable_9hi8b3lyf-V3XGnJRa0u2g_UWiLNOsF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
  }catch(error){
+  window.__ORYNQIA_RESULTS_READY=true;
   console.error('ORYNQIA results initialisation failed:',error);
   $('attemptList').innerHTML='<div class="empty">The secure results service could not connect. <button type="button" id="retryResults">Retry loading results</button></div>';
   $('insightSummary').textContent='Learning insights are temporarily unavailable. Your saved attempts have not been changed.';
@@ -80,7 +81,7 @@ async function init(){
   ]);
   if(sessionResult.error)throw sessionResult.error;
   const user=sessionResult.data?.session?.user;
-  if(!user){const returnUrl=location.origin+location.pathname+location.search;location.replace('https://one.orynqia.name.ng/auth.html?return='+encodeURIComponent(returnUrl));return;}
+  if(!user){window.__ORYNQIA_RESULTS_READY=true;const returnUrl=location.origin+location.pathname+location.search;location.replace('https://one.orynqia.name.ng/auth.html?return='+encodeURIComponent(returnUrl));return;}
   activeUserId=user.id;
   $('attemptList').textContent='Loading your saved attempts…';
   const resultQuery=await Promise.race([
@@ -89,6 +90,7 @@ async function init(){
   ]);
   if(resultQuery.error)throw resultQuery.error;
   attempts=resultQuery.data||[];
+  window.__ORYNQIA_RESULTS_READY=true;
   $('totalAttempts').textContent=attempts.length;
   $('averageScore').textContent=attempts.length?Math.round(attempts.reduce((n,a)=>n+Number(a.percentage??(a.total?100*a.score/a.total:0)),0)/attempts.length)+'%':'0%';
   $('bestScore').textContent=attempts.length?Math.max(...attempts.map(a=>Number(a.percentage??(a.total?100*a.score/a.total:0))))+'%':'0%';
@@ -101,7 +103,7 @@ async function init(){
    renderAttemptList();
   }));
   await loadLearningInsights(user.id);
- }catch(e){$('attemptList').innerHTML='<div class="empty">Could not load your results: '+esc(e.message||'Please refresh and try again.')+' <button type="button" id="retryResults">Retry loading results</button></div>'; $('totalAttempts').textContent='—';$('averageScore').textContent='—';$('bestScore').textContent='—';$('questionsDone').textContent='—';$('insightSummary').textContent='Learning insights are temporarily unavailable. Your saved attempts have not been changed.';$('retryResults')?.addEventListener('click',()=>location.reload());}
+ }catch(e){window.__ORYNQIA_RESULTS_READY=true;$('attemptList').innerHTML='<div class="empty">Could not load your results: '+esc(e.message||'Please refresh and try again.')+' <button type="button" id="retryResults">Retry loading results</button></div>'; $('totalAttempts').textContent='—';$('averageScore').textContent='—';$('bestScore').textContent='—';$('questionsDone').textContent='—';$('insightSummary').textContent='Learning insights are temporarily unavailable. Your saved attempts have not been changed.';$('retryResults')?.addEventListener('click',()=>location.reload());}
 }
 async function loadLearningInsights(userId){
  const summary=$('insightSummary'),subjects=$('subjectInsights'),weekly=$('weeklyInsights');
